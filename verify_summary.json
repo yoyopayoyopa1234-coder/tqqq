@@ -1,19 +1,19 @@
 {
- "at": "2026-12-02T21:02+00:00",
- "at_kst": "12/03 06:02",
+ "at": "2026-12-02T21:16+00:00",
+ "at_kst": "12/03 06:16",
  "market": "unknown",
- "verdict": "신호 판단은 일치, 수치 2건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
- "level": "minor",
+ "verdict": "전부 일치 (6/6) — 신호판 수치와 판단을 그대로 믿어도 됩니다.",
+ "level": "ok",
  "checks": [
   {
    "name": "SPX 가격",
-   "ok": false,
-   "detail": "-0.079%"
+   "ok": true,
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 200일선",
    "ok": true,
-   "detail": "-0.001%"
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 밴드 위치",
@@ -27,35 +27,33 @@
   },
   {
    "name": "TQQQ 가격",
-   "ok": false,
-   "detail": "+0.134%"
+   "ok": true,
+   "detail": "+0.000%"
   },
   {
    "name": "공포·탐욕 지수",
    "ok": true,
-   "detail": "AgiTQ 33 / 사이트 33"
+   "detail": "AgiTQ 32 / 사이트 33"
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 밴드 안 (상단 대비 -1.79%, 하단 대비 +3.24%).",
-  "차이: SPX 가격 — -0.079%",
-  "차이: TQQQ 가격 — +0.134%"
+  "SPX: TradingView 기준 밴드 안 (상단 대비 -1.92%, 하단 대비 +3.10%)."
  ],
  "items": {
   "spx": {
-   "tv_px": 7411.21,
-   "tv_ma": 7362.52,
-   "my_px": 7405.32,
-   "my_ma": 7362.48,
+   "tv_px": 7401.26,
+   "tv_ma": 7362.46,
+   "my_px": 7401.26,
+   "my_ma": 7362.46,
    "my_zone": "band",
    "my_state": "OUT",
-   "tv_up": 7546.58,
-   "tv_lo": 7178.46,
+   "tv_up": 7546.52,
+   "tv_lo": 7178.4,
    "tv_zone": "band",
-   "tv_dist_up": -1.79,
-   "tv_dist_lo": 3.24,
-   "px_diff_pct": -0.079,
-   "ma_diff_pct": -0.001,
+   "tv_dist_up": -1.92,
+   "tv_dist_lo": 3.1,
+   "px_diff_pct": 0.0,
+   "ma_diff_pct": 0.0,
    "zone_match": true,
    "ag_state": "OUT",
    "ag_days": null,
@@ -67,11 +65,11 @@
   }
  },
  "tqqq_tv": 52.27,
- "tqqq_my": 52.34,
+ "tqqq_my": 52.27,
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.03. 06:01 기준",
+  "26.12.03. 06:14 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
@@ -85,17 +83,11 @@
   "TQQQ 최고점 대비 N/A",
   "공포와 탐욕 지수 (CNN FGI)",
   "공포 (Fear)",
-  "현재 33",
+  "현재 32",
   "/",
   "30일 평균 27"
  ],
  "history": [
-  {
-   "at": "12/02 18:22",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/02 18:37",
    "level": "ok",
@@ -376,6 +368,12 @@
    "at": "12/03 06:02",
    "level": "minor",
    "ok": 4,
+   "n": 6
+  },
+  {
+   "at": "12/03 06:16",
+   "level": "ok",
+   "ok": 6,
    "n": 6
   }
  ]
