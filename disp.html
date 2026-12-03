@@ -77,7 +77,7 @@
     <div class="plotbox"><div class="plot" id="plot-mstr"></div></div>
   </div>
 
-  <div class="status">데이터: Yahoo Finance(달러, 분할 반영) · 15분마다 갱신 · 이격도 점선은 +60 / 0 / −50 · ▼ 표시는 과거 바닥의 이격도 · 투자 자문 아님</div>
+  <div class="status">데이터: Yahoo Finance(달러, 분할 반영) · 15분마다 갱신 · 이격도 점선은 +60 / 0 / −50 · 세로 점선은 과거 바닥(노랑은 최근 1년 저점), 숫자는 그날 이격도 · 투자 자문 아님</div>
 </div>
 
 <script>
@@ -140,17 +140,16 @@ function chart(t){
     yaxis:ax({domain:[0.50,1], type:'log'}),
     yaxis2:ax({domain:[0,0.44], range:[-100,top], ticksuffix:'%', fixedrange:false, dtick:50}) };
   L.shapes=[hline(60,'#f23645','dash'), {type:'line',xref:'paper',x0:0,x1:1,yref:'y2',y0:0,y1:0,line:{color:'#5d6675',width:1}}, hline(-50,'#2962ff','dash')];
+  // 저점 표시: 봉·선을 가리지 않게 동그라미 대신 가는 세로 점선(주가~이격도 관통) + 이격도 숫자만
+  lows.forEach(l=>L.shapes.push({type:'line',xref:'x',x0:l.t,x1:l.t,yref:'paper',y0:0,y1:1,layer:'below',line:{color:l.live?'rgba(240,180,41,.55)':'rgba(143,176,255,.45)',width:1,dash:'dot'}}));
   L.annotations=[[60,'#f23645','+60'],[0,'#8a93a3','0'],[-50,'#2962ff','−50']].map(([y,col,lb])=>({xref:'paper',x:0,yref:'y2',y,text:lb,showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:10,color:col}}))
     .concat(lows.map(l=>({x:l.t,y:l.v,yref:'y2',text:`${mn(l.v)}%`,showarrow:false,yanchor:'top',yshift:-7,font:{size:10,color:l.live?'#f0b429':'#8fb0ff'}})));
-  const mark=(arr,col,name,yk,ya)=>({ x:arr.map(l=>l.t), y:arr.map(l=>l[yk]), name, mode:'markers', yaxis:ya, hoverinfo:'skip',
-    marker:{symbol:ya==='y2'?'triangle-down':'circle-open', size:ya==='y2'?8:10, color:col, line:{width:2,color:col}} });
   Plotly.react('plot-'+t.id, [
     { type:'candlestick', x, open:r.map(d=>d.o), high:r.map(d=>d.h), low:r.map(d=>d.l), close:c, name:t.name,
       increasing:{line:{color:C.up},fillcolor:C.up}, decreasing:{line:{color:C.dn},fillcolor:C.dn} },
     { x, y:ma, name:'200일선', mode:'lines', line:{color:'#ff9800',width:2.6} },
     { x, y:disp, name:'이격도', mode:'lines', yaxis:'y2', hovertemplate:'%{y:+.1f}%', line:{color:'#2bb58f',width:1.4} },
-    mark(past,'#8fb0ff','과거 바닥','c','y'), mark(live,'#f0b429','최근 저점','c','y'),
-    mark(past,'#8fb0ff','과거 바닥','v','y2'), mark(live,'#f0b429','최근 저점','v','y2') ], L, cfg);
+ ], L, cfg);
 }
 
 /* ── 한눈에 표 ── */
