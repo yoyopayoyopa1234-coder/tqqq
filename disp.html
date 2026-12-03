@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이격도</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --fg:#e6e9ee; --muted:#8a93a3; --accent:#f0b429; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif; }
+  .wrap { padding:12px 12px 40px; max-width:1650px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px; }
+  h1 { font-size:18px; margin:0; }
+  .date { color:var(--muted); font-size:12px; }
+  .btn { font:inherit; font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; text-decoration:none; }
+  .right { margin-left:auto; display:flex; gap:6px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; overflow:hidden; }
+  .panel h2 { margin:0; padding:9px 12px; font-size:14px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; border-bottom:1px solid var(--line); }
+  .panel h2 .desc { color:var(--muted); font-weight:400; font-size:12px; }
+  .panel h2 .tools { margin-left:auto; display:flex; gap:4px; align-items:center; font-weight:400; font-size:12px; color:var(--muted); }
+  .sum { padding:8px 12px; font-size:13px; font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); line-height:1.6; }
+  .sum b { font-weight:600; }
+  .up { color:#089981; } .dn { color:#f23645; } .on { color:#5ad445; font-weight:600; } .hot { color:#f23645; font-weight:600; }
+  .plot { width:100%; }
+  .status { font-size:12px; color:var(--muted); padding:6px 2px; line-height:1.6; }
+  .err { color:#f23645; }
+  .note { color:var(--muted); font-size:11px; }
+  input[type=range] { width:90px; vertical-align:middle; }
+  .al { display:grid; gap:4px; }
+  .al .row { display:flex; gap:8px; align-items:baseline; }
+  .al .ok { color:#5ad445; } .al .no { color:#5d6675; } .al .wr { color:#f0a030; }
+  .al .v { color:var(--muted); font-size:12px; margin-left:auto; text-align:right; }
+  .stage { display:inline-block; padding:1px 9px; border-radius:999px; font-weight:700; font-size:12px; margin-right:6px; }
+  .s-투매 { background:rgba(90,212,69,.15); color:#8be37a; } .s-회복 { background:rgba(90,212,69,.22); color:#a6f095; }
+  .s-전환 { background:rgba(41,98,255,.2); color:#8fb0ff; } .s-과열 { background:rgba(242,54,69,.18); color:#ff8a8d; } .s-관망 { background:rgba(139,148,162,.18); color:#c9cfd8; }
+  .nav { display:flex; flex-wrap:wrap; gap:4px; } .nav a { font-size:12px; padding:5px 10px; border-radius:6px; color:var(--muted); text-decoration:none; border:1px solid transparent; } .nav a.cur { color:var(--fg); border-color:var(--line); background:var(--panel); }
+  .plot { height:640px; }
+  @media (max-width:599px){ .plot { height:540px; } }
+  table.cmp { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; } table.cmp th, table.cmp td { padding:7px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; } table.cmp th { color:var(--muted); font-weight:400; font-size:12px; } table.cmp td:first-child, table.cmp th:first-child { text-align:left; font-weight:600; } table.cmp tr:last-child td { border-bottom:0; } .tblbox { overflow-x:auto; }
+  /* 휴대폰: 그래프를 화면의 3배 너비로 — 옆으로 밀어서 봄 */
+  @media (max-width:599px){ .plotbox { overflow-x:auto; -webkit-overflow-scrolling:touch; } .plotbox .plot { width:300%; } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="mstr.html">MSTR</a><a href="disp.html" class="cur">이격도</a><a href="btc.html">BTC</a><a href="plan.html">목표 계획서</a><a href="fg.html">공탐</a><a href="fedwatch.html">FedWatch</a><details class="more"><summary>기타 ▾</summary><div><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a><a href="tax.html">절세</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
+    <span style="flex-basis:100%;height:0"></span>
+    <h1>200일선 이격도</h1>
+    <span class="date" id="today"></span>
+    <span class="right">
+      <button class="btn" id="refresh" type="button">새로고침</button>
+    </span>
+  </header>
+
+  <div class="panel">
+    <h2>한눈에<span class="desc">종가 ÷ 200일 이동평균 − 1 · 과거 바닥은 앞뒤 1년 안에서 가장 낮았던 날</span></h2>
+    <div class="tblbox"><div class="sum" id="sum-all" style="border-bottom:0;padding:4px 2px">불러오는 중…</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>SOXL<span class="desc">주가(로그) · 200일선 · 이격도</span></h2>
+    <div class="sum" id="sum-soxl">불러오는 중…</div>
+    <div class="plotbox"><div class="plot" id="plot-soxl"></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>TQQQ<span class="desc">주가(로그) · 200일선 · 이격도</span></h2>
+    <div class="sum" id="sum-tqqq">불러오는 중…</div>
+    <div class="plotbox"><div class="plot" id="plot-tqqq"></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>MSTR<span class="desc">주가(로그) · 200일선 · 이격도</span></h2>
+    <div class="sum" id="sum-mstr">불러오는 중…</div>
+    <div class="plotbox"><div class="plot" id="plot-mstr"></div></div>
+  </div>
+
+  <div class="status">데이터: Yahoo Finance(달러, 분할 반영) · 15분마다 갱신 · 이격도 점선은 +60 / 0 / −50 · ▼ 표시는 과거 바닥의 이격도 · 투자 자문 아님</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const today = () => new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+$('#today').textContent = today();
+
+/* ── 데이터 (서버가 미리 받아둔 *_data.json) ── */
+const TK = [ {id:'soxl', name:'SOXL', file:'soxl_data.json', key:'SOXL_1d'},
+             {id:'tqqq', name:'TQQQ', file:'tqqq_data.json', key:'TQQQ_1d'},
+             {id:'mstr', name:'MSTR', file:'mstr_data.json', key:'MSTR_1d'} ];
+let DATA=null;
+async function loadData(){ const q='?'+Math.floor(Date.now()/600000);
+  const got=await Promise.all(TK.map(t=>fetch(t.file+q).then(r=>r.ok?r.json():null).catch(()=>null)));
+  DATA={}; TK.forEach((t,i)=>{ DATA[t.id]=got[i]; }); }
+function ohlc(t){
+  const d=DATA && DATA[t.id], k=d && d.ohlc && d.ohlc[t.key];
+  if(!k || !k.length) throw new Error('데이터 준비 중');
+  return k.map(a=>({t:new Date(a[0]*1000),o:a[1],h:a[2],l:a[3],c:a[4]}));
+}
+
+/* ── 계산 ── */
+function sma(a,n){ const o=new Array(a.length).fill(null); let s=0; for(let i=0;i<a.length;i++){ s+=a[i]; if(i>=n) s-=a[i-n]; if(i>=n-1) o[i]=s/n; } return o; }
+// 이격도(%) = 종가 ÷ 200일선 − 1
+function calc(t){
+  const r=ohlc(t), c=r.map(d=>d.c), ma=sma(c,200), disp=c.map((v,k)=>ma[k]==null?null:(v/ma[k]-1)*100);
+  return { r, c, ma, disp, lows:troughs(disp,r) };
+}
+// 과거 바닥: 앞뒤 250거래일(약 1년) 안에서 이격도가 가장 낮고 −20% 이하인 날. 최근 250일 안의 저점은 '진행 중'으로 따로 표시
+function troughs(disp,r,W=250,th=-20){
+  const out=[], n=disp.length;
+  for(let i=0;i<n;i++){ const v=disp[i]; if(v==null || v>th) continue; let ok=true;
+    for(let k=Math.max(0,i-W); k<=Math.min(n-1,i+W); k++){ const u=disp[k]; if(u!=null && (u<v || (u===v && k<i))){ ok=false; break; } }
+    if(ok) out.push({i, t:r[i].t, v, c:r[i].c, live:i>n-1-W}); }
+  return out;
+}
+
+/* ── 그리기 ── */
+const C = { grid:'#262c35', txt:'#c9cfd8', up:'#089981', dn:'#f23645' };
+const PH = (pc, mob) => window.innerWidth < 600 ? mob : pc;
+const cfg = { responsive:true, displaylogo:false, scrollZoom:true, modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d','toImage'] };
+const ax = o => ({ gridcolor:C.grid, zeroline:false, side:'right', tickfont:{size:10}, ...o });
+const sgn = (p,d=1) => `<span class="${p>=0?'up':'dn'}">${p>=0?'+':'−'}${Math.abs(p).toFixed(d)}%</span>`;
+const fmt = v => v.toLocaleString('en-US',{maximumFractionDigits:2});
+const mn = v => v.toFixed(0).replace('-','−');
+const ymd = t => `${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
+const hline = (y,color,dash='dot') => ({type:'line',xref:'paper',x0:0,x1:1,yref:'y2',y0:y,y1:y,line:{color,width:1,dash}});
+const state = v => v>=60?' <span class="hot">과열</span>':v<=-50?' <span class="on">과매도</span>':'';
+
+const RES={};
+function chart(t){
+  const m=RES[t.id]=calc(t), {r,c,ma,disp,lows}=m, x=r.map(d=>d.t), i=r.length-1;
+  const past=lows.filter(l=>!l.live), live=lows.filter(l=>l.live);
+  $('#sum-'+t.id).innerHTML = `<b>${fmt(c[i])}</b> ${sgn((c[i]/c[i-1]-1)*100,2)} · 200일선 ${fmt(ma[i])} · 이격도 <b>${sgn(disp[i])}</b>${state(disp[i])}`
+    + (past.length?` · 과거 바닥 ${past.map(l=>`${l.t.getFullYear()} ${mn(l.v)}%`).join(' / ')}`:'');
+  const first=disp.findIndex(v=>v!=null), dv=disp.filter(v=>v!=null), top=Math.min(250, Math.max(100, Math.max(...dv)*1.08));
+  const L = { paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', font:{color:C.txt,size:11}, height:PH(640,540),
+    margin:{l:8,r:56,t:10,b:28}, showlegend:false, hovermode:'x unified', dragmode: window.innerWidth < 600 ? false : 'pan',
+    xaxis:{rangeslider:{visible:false}, gridcolor:C.grid, range:[x[first], new Date(x[i].getTime()+20*86400000)]},
+    yaxis:ax({domain:[0.50,1], type:'log'}),
+    yaxis2:ax({domain:[0,0.44], range:[-100,top], ticksuffix:'%', fixedrange:false, dtick:50}) };
+  L.shapes=[hline(60,'#f23645','dash'), {type:'line',xref:'paper',x0:0,x1:1,yref:'y2',y0:0,y1:0,line:{color:'#5d6675',width:1}}, hline(-50,'#2962ff','dash')];
+  L.annotations=[[60,'#f23645','+60'],[0,'#8a93a3','0'],[-50,'#2962ff','−50']].map(([y,col,lb])=>({xref:'paper',x:0,yref:'y2',y,text:lb,showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:10,color:col}}))
+    .concat(lows.map(l=>({x:l.t,y:l.v,yref:'y2',text:`${mn(l.v)}%`,showarrow:false,yanchor:'top',yshift:-7,font:{size:10,color:l.live?'#f0b429':'#8fb0ff'}})));
+  const mark=(arr,col,name,yk,ya)=>({ x:arr.map(l=>l.t), y:arr.map(l=>l[yk]), name, mode:'markers', yaxis:ya, hoverinfo:'skip',
+    marker:{symbol:ya==='y2'?'triangle-down':'circle-open', size:ya==='y2'?8:10, color:col, line:{width:2,color:col}} });
+  Plotly.react('plot-'+t.id, [
+    { type:'candlestick', x, open:r.map(d=>d.o), high:r.map(d=>d.h), low:r.map(d=>d.l), close:c, name:t.name,
+      increasing:{line:{color:C.up},fillcolor:C.up}, decreasing:{line:{color:C.dn},fillcolor:C.dn} },
+    { x, y:ma, name:'200일선', mode:'lines', line:{color:'#ff9800',width:2.6} },
+    { x, y:disp, name:'이격도', mode:'lines', yaxis:'y2', hovertemplate:'%{y:+.1f}%', line:{color:'#2bb58f',width:1.4} },
+    mark(past,'#8fb0ff','과거 바닥','c','y'), mark(live,'#f0b429','최근 저점','c','y'),
+    mark(past,'#8fb0ff','과거 바닥','v','y2'), mark(live,'#f0b429','최근 저점','v','y2') ], L, cfg);
+}
+
+/* ── 한눈에 표 ── */
+function table(){
+  const rows=TK.map(t=>{ const m=RES[t.id]; if(!m) return `<tr><td>${t.name}</td><td colspan="6" class="note">데이터 준비 중</td></tr>`;
+    const i=m.c.length-1, past=m.lows.filter(l=>!l.live), live=m.lows.filter(l=>l.live)[0];
+    const dv=m.disp.filter(v=>v!=null), rank=dv.filter(v=>v<=m.disp[i]).length/dv.length*100;
+    const med=past.length?[...past.map(l=>l.v)].sort((a,b)=>a-b)[Math.floor((past.length-1)/2)]:null;
+    const deep=past.length?past.reduce((a,b)=>b.v<a.v?b:a):null;
+    return `<tr><td>${t.name}</td><td>${fmt(m.c[i])}</td><td>${sgn(m.disp[i])}${state(m.disp[i])}</td>`
+      + `<td>${rank<1?'하위 1% 안':'하위 '+rank.toFixed(0)+'%'}</td>`
+      + `<td>${live?`${mn(live.v)}% <span class="note">${ymd(live.t)}</span>`:'<span class="note">—</span>'}</td>`
+      + `<td>${med==null?'—':mn(med)+'%'}</td>`
+      + `<td>${deep?`${mn(deep.v)}% <span class="note">${ymd(deep.t)}</span>`:'—'}</td></tr>`; }).join('');
+  $('#sum-all').innerHTML = `<table class="cmp"><tr><th>종목</th><th>종가</th><th>현재 이격도</th><th>역대 위치</th><th>최근 1년 저점</th><th>과거 바닥 중앙값</th><th>과거 최저</th></tr>${rows}</table>`;
+}
+
+function safe(fn, id){ try{ fn(); }catch(e){ $(id).innerHTML=`<span class="err">오류: ${e.message} — 새로고침을 눌러주세요.</span>`; } }
+async function init(){
+  if(!DATA) await loadData();
+  const ups=TK.map(t=>DATA[t.id]&&DATA[t.id].updated).filter(Boolean).map(u=>+new Date(u));
+  if(ups.length){ const u=new Date(Math.min(...ups)), hrs=(Date.now()-u)/36e5;
+    $('#today').innerHTML = today() + ' · 데이터 ' + u.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 기준'
+      + (hrs>26 ? ' <span class="err">(갱신이 멈춤 — 확인 필요)</span>' : ''); }
+  TK.forEach(t=>safe(()=>chart(t),'#sum-'+t.id)); safe(table,'#sum-all');
+}
+$('#refresh').addEventListener('click',()=>{ DATA=null; init(); });
+
+/* ── 차트마다 기간 버튼 (2년·5년·10년·15년·전체) — 누르면 그 기간으로 가로 범위를 바꾸고 세로를 보이는 봉에 맞춤 ── */
+(function(){
+  const YRS=[['2년',2],['5년',5],['10년',10],['15년',15],['전체',0]], SEL={}, DEF={'plot-b':document.title.includes('TQQQ')&&location.pathname.includes('analysis')?2:0};
+  const st=document.createElement('style'); st.textContent='.yr{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px 0}.yr button{font-size:12px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit}.yr button.on{color:#0f1216;background:#9ad0f5;border-color:#9ad0f5;font-weight:700;box-shadow:0 0 10px rgba(154,208,245,.5)}';
+  document.head.appendChild(st);
+  const span=g=>{ let mn=Infinity, mx=-Infinity; for(const t of g.data||[]){ if(!t.x||!t.x.length) continue; const a=+new Date(t.x[0]), b=+new Date(t.x[t.x.length-1]); if(a<mn) mn=a; if(b>mx) mx=b; } return [mn,mx]; };
+  const fitY=(g,a,b)=>{ const c=(g.data||[]).find(t=>t.type==='candlestick'); if(!c) return {}; let lo=Infinity, hi=-Infinity;
+    for(let k=0;k<c.x.length;k++){ const t=+new Date(c.x[k]); if(t<a||t>b) continue; if(c.low[k]<lo) lo=c.low[k]; if(c.high[k]>hi) hi=c.high[k]; }
+    if(!(hi>lo)) return {}; const ya=g.layout.yaxis||{};
+    if(ya.type==='log'){ const A=Math.log10(lo), B=Math.log10(hi), s=(B-A)||0.1; return {'yaxis.range':[A-s*0.06, B+s*0.06]}; }
+    const s=hi-lo; return {'yaxis.range':[Math.max(0,lo-s*0.06), hi+s*0.06]}; };
+  const fitM2=(g,a,b)=>{ const m=(g.data||[]).find(t=>t.name==='Global M2 3일 평균'); if(!m) return {}; const w=[]; for(let k=0;k<m.x.length;k++){ const t=+new Date(m.x[k]); if(t>=a&&t<=b&&m.y[k]!=null) w.push(m.y[k]); }
+    if(w.length<2) return {}; const sp=((Math.max(...w)-Math.min(...w))||1)/2, top=w[w.length-1]+sp*0.3; return {'yaxis2.range':[top-sp, top]}; };   // M2 세로 2배
+  const apply=(id,y)=>{ const g=document.getElementById(id); if(!g||!g.data) return; const [mn,mx]=span(g); if(!isFinite(mn)) return;
+    const a=y?Math.max(mn, mx-y*365.25*864e5):mn, pad=(mx-a)*0.02, u={'xaxis.range':[new Date(a), new Date(mx+pad)]};
+    if(!g.__fitOn) Object.assign(u, fitY(g,a,mx), fitM2(g,a,mx)); g.__yrBusy=true; Plotly.relayout(g,u).then(()=>{ g.__yrBusy=false; }); };
+  const paint=id=>{ const v=SEL[id]??DEF[id]??0; document.querySelectorAll(`.yr[data-for="${id}"] button`).forEach(b=>b.classList.toggle('on',+b.dataset.y===v)); };
+  document.querySelectorAll('.plotbox > .plot').forEach(p=>{ const id=p.id, bar=document.createElement('div'); bar.className='yr'; bar.dataset.for=id;
+    bar.innerHTML=YRS.map(([t,y])=>`<button type="button" data-y="${y}">${t}</button>`).join('');
+    bar.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; SEL[id]=+b.dataset.y; paint(id); apply(id,SEL[id]); });
+    p.parentNode.parentNode.insertBefore(bar,p.parentNode); paint(id); });
+  // 다시 그려질 때(기간 토글·오프셋·새로고침)마다 고른 기간을 다시 적용 · 확대·이동하면 세로 자동 맞춤
+  const hook=()=>{ if(!window.Plotly||Plotly.__yrHooked) return !!(window.Plotly&&Plotly.__yrHooked); const orig=Plotly.react; Plotly.__yrHooked=true;
+    Plotly.react=function(id,...r){ return orig.call(this,id,...r).then(g=>{ const k=typeof id==='string'?id:g.id;
+      if(!g.__yrOn){ g.__yrOn=true; g.on('plotly_relayout',ev=>{ if(!ev||g.__yrBusy||g.__fitOn) return; let a=ev['xaxis.range[0]'], b=ev['xaxis.range[1]']; if(ev['xaxis.range']) [a,b]=ev['xaxis.range']; if(a==null||b==null) return;
+        const u={...fitY(g,+new Date(a),+new Date(b)), ...fitM2(g,+new Date(a),+new Date(b))}; if(Object.keys(u).length){ g.__yrBusy=true; Plotly.relayout(g,u).then(()=>{ g.__yrBusy=false; }); } }); }
+      const y=SEL[k]; if(y!=null) apply(k,y); return g; }); }; return true; };
+  if(!hook()){ const t=setInterval(()=>{ if(hook()) clearInterval(t); },150); setTimeout(()=>clearInterval(t),60000); }
+})();
+const PLOTLY_SRC = [
+  'https://cdn.jsdelivr.net/npm/plotly.js-finance-dist-min@2.35.2/plotly-finance.min.js',
+  'https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js',
+  'https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js',
+  'https://cdn.plot.ly/plotly-2.35.2.min.js',
+];
+const loadScript = src => new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+(async()=>{
+  const dataP = loadData();
+  for(const src of PLOTLY_SRC){ try{ await loadScript(src); if(window.Plotly) break; }catch(e){} }
+  if(!window.Plotly){ TK.forEach(t=>$('#sum-'+t.id).innerHTML='<span class="err">차트 라이브러리를 불러오지 못했습니다. 새로고침하세요.</span>'); return; }
+  await dataP; init();
+})();
+</script>
+<script>
+// 휴대폰: 넓힌 그래프는 최근 쪽(오른쪽 끝)부터 보이게
+(function(){ let n=0; const go=()=>{ document.querySelectorAll('.plotbox').forEach(b=>{ if(b.scrollWidth>b.clientWidth && !b.dataset.moved){ b.scrollLeft=b.scrollWidth; b.dataset.moved=1; } }); if(++n<20) setTimeout(go,500); }; setTimeout(go,800); })();
+</script>
+</body>
+</html>
