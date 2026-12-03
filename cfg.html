@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>가상자산 공포·탐욕 지수</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --fg:#e6e9ee; --muted:#8a93a3; --accent:#f0b429; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif; }
+  .wrap { padding:12px 12px 40px; max-width:1100px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px; }
+  h1 { font-size:18px; margin:0; }
+  .date { color:var(--muted); font-size:12px; }
+  .btn { font:inherit; font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; text-decoration:none; }
+  .right { margin-left:auto; display:flex; gap:6px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; overflow:hidden; }
+  .panel h2 { margin:0; padding:9px 12px; font-size:14px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; border-bottom:1px solid var(--line); }
+  .panel h2 .desc { color:var(--muted); font-weight:400; font-size:12px; }
+  .panel h2 .tools { margin-left:auto; display:flex; gap:4px; align-items:center; font-weight:400; font-size:12px; color:var(--muted); }
+  .sum { padding:8px 12px; font-size:13px; font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); line-height:1.6; }
+  .sum b { font-weight:600; }
+  .up { color:#089981; } .dn { color:#f23645; } .on { color:#5ad445; font-weight:600; } .hot { color:#f23645; font-weight:600; }
+  .plot { width:100%; }
+  .status { font-size:12px; color:var(--muted); padding:6px 2px; line-height:1.6; }
+  .err { color:#f23645; }
+  .note { color:var(--muted); font-size:11px; }
+  input[type=range] { width:90px; vertical-align:middle; }
+  .al { display:grid; gap:4px; }
+  .al .row { display:flex; gap:8px; align-items:baseline; }
+  .al .ok { color:#5ad445; } .al .no { color:#5d6675; } .al .wr { color:#f0a030; }
+  .al .v { color:var(--muted); font-size:12px; margin-left:auto; text-align:right; }
+  .stage { display:inline-block; padding:1px 9px; border-radius:999px; font-weight:700; font-size:12px; margin-right:6px; }
+  .s-투매 { background:rgba(90,212,69,.15); color:#8be37a; } .s-회복 { background:rgba(90,212,69,.22); color:#a6f095; }
+  .s-전환 { background:rgba(41,98,255,.2); color:#8fb0ff; } .s-과열 { background:rgba(242,54,69,.18); color:#ff8a8d; } .s-관망 { background:rgba(139,148,162,.18); color:#c9cfd8; }
+  .nav { display:flex; flex-wrap:wrap; gap:4px; } .nav a { font-size:12px; padding:5px 10px; border-radius:6px; color:var(--muted); text-decoration:none; border:1px solid transparent; } .nav a.cur { color:var(--fg); border-color:var(--line); background:var(--panel); }
+</style>
+<style>table.t{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin:8px 0 4px} table.t td{padding:3px 2px;text-align:right} table.t td:first-child{text-align:left} table.t tr.h td{color:var(--muted)} .big{font-size:20px;font-weight:700;color:var(--accent)}</style>
+<style>.gauge{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#f23645,#f0a030,#8a93a3,#8be37a,#5ad445);margin:10px 0 4px}
+.gauge .mark{position:absolute;top:-5px;width:4px;height:22px;background:var(--fg);border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px rgba(255,255,255,.5);transition:left 1s ease}
+.gauge .tk{position:absolute;top:14px;font-size:10px;color:var(--muted);transform:translateX(-50%)}
+.fgrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.fgrow .score{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}
+.btn.fr.on{border-color:var(--accent);color:var(--accent)} .panel h2 .tools{margin-left:auto;display:flex;gap:4px} #plot-fg{margin:0 4px}
+.cap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:14px}</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="mstr.html">MSTR</a><a href="disp.html">이격도</a><a href="btc.html">BTC</a><a href="plan.html">목표 계획서</a><a href="fg.html">공탐</a><a href="cfg.html" class="cur">가상자산 공탐</a><a href="fedwatch.html">FedWatch</a><details class="more"><summary>기타 ▾</summary><div><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a><a href="tax.html">절세</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
+    <span style="flex-basis:100%;height:0"></span>
+    <h1>가상자산 공포·탐욕 지수</h1>
+    <span class="date" id="today"></span>
+  </header>
+  <div class="panel"><h2>오늘 가상자산 공포·탐욕 지수<span class="desc">CoinMarketCap Crypto Fear &amp; Greed</span></h2><div class="sum" id="fg">불러오는 중…</div></div>
+  <div class="panel"><h2>지수 추이 · 비트코인<span class="desc" id="fgh-desc"></span>
+    <span class="tools"><button class="btn fr" data-y="1" type="button">1년</button><button class="btn fr" data-y="2" type="button">2년</button><button class="btn fr" data-y="0" type="button">전체</button></span></h2>
+    <div id="plot-fg" style="height:560px"></div>
+    <div class="sum note" id="fgh-note">위 = 비트코인 종가(달러, 로그) · 아래 = 가상자산 공포·탐욕 지수 · 배경색 = 구간(빨강 극단적 공포 0~20 · 주황 공포 20~40 · 회색 중립 40~60 · 연두 탐욕 60~80 · 초록 극단적 탐욕 80~100) · 위쪽 붉은 띠 = 지수가 20 미만이던 날 · 투자 자문 아님</div></div>
+  <div class="panel"><h2>극단적 공포(20 미만) 구간 기록<span class="desc">7일 넘게 끊기면 다른 구간으로 셈</span></h2><div class="sum" id="ep" style="overflow-x:auto">불러오는 중…</div></div>
+  <div class="status">데이터: CoinMarketCap 공개 API(매일 UTC 0시 값) · 비트코인은 Yahoo Finance · 15분마다 갱신</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const KR=v=>v<20?'극단적 공포':v<40?'공포':v<60?'중립':v<80?'탐욕':'극단적 탐욕';
+const COL=v=>v<20?'#f23645':v<40?'#f0a030':v<60?'#c9cfd8':v<80?'#8be37a':'#5ad445';
+const fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:0});
+const sgn=p=>`<span class="${p>=0?'up':'dn'}">${p>=0?'+':'−'}${Math.abs(p).toFixed(0)}%</span>`;
+let H=null, BTC=null, FGY=1; try{ FGY=+(localStorage.getItem('cfg-years')??1); }catch(e){}
+
+function today(){
+  const n=H.d.length, y=H.v, last=y[n-1], now=H.now&&H.now.v!=null?H.now.v:last;
+  const ago=k=>n>k?y[n-1-k]:null, yr=y.slice(-365), lo=Math.min(...yr), hi=Math.max(...yr);
+  const dOf=v=>H.d[n-yr.length+yr.lastIndexOf(v)];
+  $('#fg').innerHTML=`<div class="fgrow"><span class="score" style="color:${COL(now)}">${now}</span><div><b>${KR(now)}</b>
+      <div class="note">어제 ${ago(1)??'—'} · 1주 전 ${ago(7)??'—'} · 1달 전 ${ago(30)??'—'}</div>
+      <div class="note">최근 1년 최저 ${lo} (${dOf(lo)}) · 최고 ${hi} (${dOf(hi)})</div></div></div>
+    <div class="gauge"><span class="mark" style="left:0%"></span></div>
+    <div class="cap"><span>0 극단적 공포</span><span>50</span><span>100 극단적 탐욕</span></div>`;
+  requestAnimationFrame(()=>setTimeout(()=>{ $('.gauge .mark').style.left=now+'%'; },50));
+  const u=new Date(H.updated), hrs=(Date.now()-u)/36e5;
+  $('#today').innerHTML=`${H.d[0]} ~ ${H.d[n-1]} · 데이터 ${u.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준`+(hrs>26?' <span class="err">(갱신이 멈춤 — 확인 필요)</span>':'');
+}
+
+/* 날짜(YYYY-MM-DD) → 비트코인 종가 */
+function btcMap(){ const m=new Map(); if(BTC&&BTC.ohlc&&BTC.ohlc.BTC_1d) for(const a of BTC.ohlc.BTC_1d) m.set(new Date(a[0]*1000).toISOString().slice(0,10), a[4]); return m; }
+
+/* 극단적 공포 구간: 지수 20 미만인 날들을 묶음 (7일 넘게 끊기면 새 구간) */
+function episodes(){
+  const out=[]; let cur=null;
+  H.d.forEach((d,i)=>{ if(H.v[i]>=20) return; const t=+new Date(d+'T00:00:00Z');
+    if(cur && t-cur.endT<=7*864e5){ cur.end=d; cur.endT=t; cur.days++; if(H.v[i]<cur.min){ cur.min=H.v[i]; cur.minD=d; } }
+    else { cur={start:d,end:d,endT:t,days:1,min:H.v[i],minD:d}; out.push(cur); } });
+  return out;
+}
+function epTable(){
+  const eps=episodes(), m=btcMap(), lastD=H.d[H.d.length-1];
+  if(!eps.length){ $('#ep').innerHTML='<span class="note">기록 기간 동안 지수가 20 아래로 내려간 적이 없습니다.</span>'; return; }
+  const add=(d,k)=>new Date(+new Date(d+'T00:00:00Z')+k*864e5).toISOString().slice(0,10);
+  const rows=eps.slice().reverse().map(e=>{ const p0=m.get(e.minD), live=(+new Date(lastD+'T00:00:00Z')-e.endT)<=7*864e5;
+    const f=k=>{ const p=m.get(add(e.minD,k)); return p0&&p?sgn((p/p0-1)*100):'<span class="note">—</span>'; };
+    return `<tr><td>${e.start} ~ ${e.end}${live?' <span class="hot">진행 중</span>':''}</td><td>${e.days}일</td><td><b style="color:${COL(e.min)}">${e.min}</b> <span class="note">${e.minD}</span></td><td>${p0?fmt(p0):'—'}</td><td>${f(30)}</td><td>${f(90)}</td><td>${f(180)}</td></tr>`; }).join('');
+  $('#ep').innerHTML=`<table class="t" style="white-space:nowrap"><tr class="h"><td>기간</td><td>일수</td><td>최저 지수</td><td>그날 BTC</td><td>30일 뒤</td><td>90일 뒤</td><td>180일 뒤</td></tr>${rows}</table>
+    <div class="note">수익률은 지수가 가장 낮았던 날의 비트코인 종가 기준 · 지수 기록이 ${H.d[0]}부터라 표본이 적습니다.</div>`;
+}
+
+function draw(){
+  if(!H||!window.Plotly) return;
+  const x=H.d.map(s=>new Date(s+'T00:00:00Z')), y=H.v, n=x.length, m=btcMap();
+  const x0=FGY?new Date(Math.max(+x[0], x[n-1].getTime()-FGY*365.25*864e5)):x[0], k0=x.findIndex(t=>t>=x0), vis=y.slice(k0);
+  document.querySelectorAll('.fr').forEach(b=>b.classList.toggle('on',+b.dataset.y===FGY));
+  $('#fgh-desc').textContent=`${H.d[k0]} ~ ${H.d[n-1]} · 지금 ${y[n-1]} · 기간 평균 ${(vis.reduce((a,b)=>a+b,0)/vis.length).toFixed(0)} · 최저 ${Math.min(...vis)} · 최고 ${Math.max(...vis)} · 20 미만 ${vis.filter(v=>v<20).length}일`;
+  const bx=[], by=[]; if(BTC&&BTC.ohlc&&BTC.ohlc.BTC_1d) for(const a of BTC.ohlc.BTC_1d){ const t=new Date(a[0]*1000); if(t>=x[0]){ bx.push(t); by.push(a[4]); } }
+  const band=(a,b,c)=>({type:'rect',xref:'paper',x0:0,x1:1,yref:'y2',y0:a,y1:b,fillcolor:c,line:{width:0},layer:'below'});
+  const shapes=[band(0,20,'rgba(242,54,69,.16)'),band(20,40,'rgba(240,160,48,.12)'),band(40,60,'rgba(138,147,163,.10)'),band(60,80,'rgba(139,227,122,.10)'),band(80,100,'rgba(90,212,69,.16)')];
+  // 지수 20 미만이던 날을 비트코인 쪽에 옅은 붉은 띠로 (봉·선을 가리지 않게 배경에만)
+  let s=null; const day=864e5, push=(a,b)=>shapes.push({type:'rect',xref:'x',x0:new Date(+a-day/2),x1:new Date(+b+day/2),yref:'paper',y0:0.42,y1:1,fillcolor:'rgba(242,54,69,.13)',line:{width:0},layer:'below'});
+  for(let i=0;i<n;i++){ if(y[i]<20){ if(s==null) s=i; } else if(s!=null){ push(x[s],x[i-1]); s=null; } } if(s!=null) push(x[s],x[n-1]);
+  const bv=by.filter((_,i)=>bx[i]>=x0), yr=bv.length?[Math.log10(Math.min(...bv))-0.03, Math.log10(Math.max(...bv))+0.03]:undefined;
+  Plotly.react('plot-fg',[
+    {x:bx,y:by,type:'scatter',mode:'lines',name:'비트코인',line:{color:'#f0b429',width:1.6},hovertemplate:'$%{y:,.0f}'},
+    {x,y,yaxis:'y2',type:'scatter',mode:'lines',name:'공포·탐욕',line:{color:'#e6e9ee',width:1.5},hovertemplate:'%{y}'} ],
+    {paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c9cfd8',size:11},margin:{l:34,r:52,t:10,b:28},showlegend:false,hovermode:'x unified',dragmode:window.innerWidth<600?false:'pan',
+     xaxis:{gridcolor:'#262c35',range:[x0,new Date(x[n-1].getTime()+(FGY===1?7:20)*864e5)]},
+     yaxis:{domain:[0.42,1],type:'log',side:'right',gridcolor:'#262c35',tickfont:{size:10},range:yr},
+     yaxis2:{domain:[0,0.36],range:[0,100],gridcolor:'rgba(0,0,0,0)',tickvals:[0,20,40,60,80,100],tickfont:{size:10}},
+     shapes},
+    {displayModeBar:false,responsive:true,scrollZoom:true});
+}
+document.querySelectorAll('.fr').forEach(b=>b.addEventListener('click',()=>{ FGY=+b.dataset.y; try{localStorage.setItem('cfg-years',FGY);}catch(e){} draw(); }));
+(async()=>{
+  const SRC=['https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js','https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js','https://cdn.plot.ly/plotly-2.35.2.min.js'];
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+  const q='?'+Math.floor(Date.now()/600000), get=u=>fetch(u+q).then(r=>r.ok?r.json():null).catch(()=>null);
+  const hp=get('cfg_hist.json'), bp=get('btc_data.json');
+  H=await hp; BTC=await bp;
+  if(!H||!H.d||!H.d.length){ ['#fg','#ep'].forEach(id=>$(id).innerHTML='<span class="note">데이터 준비 중 — 첫 수집이 끝나면 표시됩니다.</span>'); return; }
+  try{ today(); }catch(e){ $('#fg').innerHTML=`<span class="err">오류: ${e.message}</span>`; }
+  try{ epTable(); }catch(e){ $('#ep').innerHTML=`<span class="err">오류: ${e.message}</span>`; }
+  for(const s of SRC){ try{ await load(s); if(window.Plotly) break; }catch(e){} }
+  if(!window.Plotly){ $('#fgh-desc').textContent='차트 라이브러리를 불러오지 못했습니다. 새로고침하세요.'; return; }
+  draw();
+})();
+</script>
+</body></html>
