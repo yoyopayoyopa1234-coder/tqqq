@@ -1,19 +1,19 @@
 {
- "at": "2026-12-08T21:06+00:00",
- "at_kst": "12/09 06:06",
- "market": "unknown",
- "verdict": "신호 판단은 일치, 수치 1건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
- "level": "minor",
+ "at": "2026-12-08T21:21+00:00",
+ "at_kst": "12/09 06:21",
+ "market": "closed",
+ "verdict": "전부 일치 (6/6) — 신호판 수치와 판단을 그대로 믿어도 됩니다.",
+ "level": "ok",
  "checks": [
   {
    "name": "SPX 가격",
-   "ok": false,
-   "detail": "-0.061%"
+   "ok": true,
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 200일선",
    "ok": true,
-   "detail": "-0.001%"
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 밴드 위치",
@@ -28,7 +28,7 @@
   {
    "name": "TQQQ 가격",
    "ok": true,
-   "detail": "-0.041%"
+   "detail": "+0.000%"
   },
   {
    "name": "공포·탐욕 지수",
@@ -37,24 +37,23 @@
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 밴드 안 (상단 대비 -3.89%, 하단 대비 +1.04%).",
-  "차이: SPX 가격 — -0.061%"
+  "SPX: TradingView 기준 밴드 안 (상단 대비 -3.95%, 하단 대비 +0.98%)."
  ],
  "items": {
   "spx": {
-   "tv_px": 7261.42,
-   "tv_ma": 7370.96,
-   "my_px": 7256.97,
+   "tv_px": 7257.08,
+   "tv_ma": 7370.92,
+   "my_px": 7257.08,
    "my_ma": 7370.92,
    "my_zone": "band",
    "my_state": "OUT",
-   "tv_up": 7555.23,
-   "tv_lo": 7186.69,
+   "tv_up": 7555.19,
+   "tv_lo": 7186.65,
    "tv_zone": "band",
-   "tv_dist_up": -3.89,
-   "tv_dist_lo": 1.04,
-   "px_diff_pct": -0.061,
-   "ma_diff_pct": -0.001,
+   "tv_dist_up": -3.95,
+   "tv_dist_lo": 0.98,
+   "px_diff_pct": 0.0,
+   "ma_diff_pct": 0.0,
    "zone_match": true,
    "ag_state": "OUT",
    "ag_days": null,
@@ -65,12 +64,12 @@
    "my_ts": false
   }
  },
- "tqqq_tv": 48.21,
+ "tqqq_tv": 48.19,
  "tqqq_my": 48.19,
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.09. 06:04 기준",
+  "26.12.09. 06:18 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
@@ -89,12 +88,6 @@
   "30일 평균 28"
  ],
  "history": [
-  {
-   "at": "12/08 18:18",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/08 18:34",
    "level": "ok",
@@ -375,6 +368,12 @@
    "at": "12/09 06:06",
    "level": "minor",
    "ok": 5,
+   "n": 6
+  },
+  {
+   "at": "12/09 06:21",
+   "level": "ok",
+   "ok": 6,
    "n": 6
   }
  ]
