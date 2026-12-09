@@ -91,7 +91,36 @@
     <div id="cards"><div class="sum">불러오는 중…</div></div>
     <div class="rl note">현재가는 정규장 종가(장중엔 실시간가) · 15분마다 갱신 · 막대는 로그 눈금(같은 비율 = 같은 길이) · "마지막으로 그 가격이었던 날"은 종가 기준 · TQQQ·SOXL 과거 가격은 액면분할 반영 · 본인이 정한 목표를 표시하는 화면이며 투자 자문 아님</div>
   </div>
+  <div class="panel">
+    <h2>자금 계획<span class="desc">얼마를 넣어 얼마로 만들지 · 1차 → 2차</span></h2>
+    <div id="fund"></div>
+    <div class="rl note">본인이 정한 금액 계획을 적어둔 칸 · 금액을 바꾸려면 아래 FUND 숫자(만원 단위)만 고치면 됨 · 투자 자문 아님</div>
+  </div>
 </div>
+<style>
+  .fd { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; padding:12px; }
+  .fd .box { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:rgba(255,255,255,.02); }
+  .fd .box h3 { margin:0 0 8px; font-size:15px; display:flex; align-items:baseline; gap:8px; } .fd .box h3 .note { font-weight:400; }
+  .fd table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  .fd td { padding:6px 2px; text-align:right; border-top:1px solid var(--line); white-space:nowrap; } .fd td:first-child { text-align:left; font-weight:700; }
+  .fd tr.h td { color:var(--muted); font-size:11px; font-weight:400; border-top:0; padding-top:0; } .fd tr.sum td { font-weight:800; border-top:2px solid var(--line); }
+  .fd .to { color:#f0b429; font-weight:800; } .fd .x { color:#5ad445; }
+</style>
+<script>
+/* ── 자금 계획 (단위: 만원) ── in=넣는 돈, out=목표 금액, cash=현금으로 두는 돈 */
+const FUND=[
+  {name:'1차', rows:[{t:'MSTR',c:'#f0b429',in:4000,out:14000},{t:'SOXL',c:'#5aa9ff',in:2700,out:13000}]},
+  {name:'2차', rows:[{t:'SOXL',c:'#5aa9ff',in:7000,out:56000},{t:'현금',c:'#c9cfd8',in:14000,out:14000,cash:true}]} ];
+(()=>{
+  const won=v=>v>=10000?(v/10000).toFixed(2).replace(/\.?0+$/,'')+'억':v.toLocaleString('en-US')+'만';
+  document.getElementById('fund').innerHTML='<div class="fd">'+FUND.map(g=>{
+    const si=g.rows.reduce((a,r)=>a+r.in,0), so=g.rows.reduce((a,r)=>a+r.out,0);
+    return `<div class="box"><h3>${g.name}<span class="note">${won(si)} → ${won(so)}</span></h3><table>
+      <tr class="h"><td>종목</td><td>넣는 돈</td><td>목표 금액</td><td>배수</td></tr>`
+      + g.rows.map(r=>`<tr><td style="color:${r.c}">${r.t}</td><td>${won(r.in)}</td><td class="${r.cash?'':'to'}">${r.cash?'그대로 보유':won(r.out)}</td><td class="x">${r.cash?'—':(r.out/r.in).toFixed(1)+'배'}</td></tr>`).join('')
+      + `<tr class="sum"><td>합계</td><td>${won(si)}</td><td class="to">${won(so)}</td><td class="x">${(so/si).toFixed(1)}배</td></tr></table></div>`; }).join('')+'</div>';
+})();
+</script>
 <script>
 const $=s=>document.querySelector(s);
 $('#today').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
