@@ -87,14 +87,9 @@
     <span class="date" id="today"></span>
   </header>
   <div class="panel">
-    <h2>자금 계획<span class="desc">얼마를 넣어 얼마로 만들지 · 1차 → 2차</span></h2>
+    <h2>자금 계획<span class="desc">MSTR 100→350달러 · SOXL 30→150→240달러</span></h2>
     <div id="fund"></div>
     <div class="rl note">본인이 정한 금액 계획을 적어둔 칸 · 금액을 바꾸려면 아래 FUND 숫자(만원 단위)만 고치면 됨 · 투자 자문 아님</div>
-  </div>
-  <div class="panel">
-    <h2>매수·매도 목표<span class="desc">매수 목표가 근처에서 사서 매도 목표가에 파는 계획 · SOXL 25→1차 150달러(6.0배)·2차 240달러(9.6배) · MSTR 110→350달러(3.2배)</span></h2>
-    <div id="cards"><div class="sum">불러오는 중…</div></div>
-    <div class="rl note">현재가는 정규장 종가(장중엔 실시간가) · 15분마다 갱신 · 막대는 로그 눈금(같은 비율 = 같은 길이) · "마지막으로 그 가격이었던 날"은 종가 기준 · SOXL 과거 가격은 액면분할 반영 · 본인이 정한 목표를 표시하는 화면이며 투자 자문 아님</div>
   </div>
 </div>
 <style>
@@ -107,52 +102,20 @@
   .fd .to { color:#f0b429; font-weight:800; } .fd .x { color:#5ad445; }
 </style>
 <script>
-/* ── 자금 계획 (단위: 만원) ── in=넣는 돈, out=목표 금액, cash=현금으로 두는 돈 */
+/* ── 자금 계획 (단위: 만원) ── px=[매수가, 매도가](달러), in=넣는 돈, out=목표 금액, cash=현금으로 두는 돈 */
 const FUND=[
-  {name:'1차', rows:[{t:'MSTR',c:'#f0b429',in:4000,out:14000},{t:'SOXL',c:'#5aa9ff',in:2700,out:13000}]},
-  {name:'2차', rows:[{t:'SOXL',c:'#5aa9ff',in:7000,out:56000},{t:'현금',c:'#c9cfd8',in:14000,out:14000,cash:true}]} ];
+  {name:'1차', rows:[{t:'MSTR',c:'#f0b429',px:[100,350],in:4000,out:14000},{t:'SOXL',c:'#5aa9ff',px:[30,150],in:2700,out:13000}]},
+  {name:'2차', rows:[{t:'SOXL',c:'#5aa9ff',px:[30,240],in:7000,out:56000},{t:'현금',c:'#c9cfd8',in:14000,out:14000,cash:true}]} ];
 (()=>{
   const won=v=>v>=10000?(v/10000).toFixed(2).replace(/\.?0+$/,'')+'억':v.toLocaleString('en-US')+'만';
   document.getElementById('fund').innerHTML='<div class="fd">'+FUND.map(g=>{
     const si=g.rows.reduce((a,r)=>a+r.in,0), so=g.rows.reduce((a,r)=>a+r.out,0);
     return `<div class="box"><h3>${g.name}<span class="note">${won(si)} → ${won(so)}</span></h3><table>
       <tr class="h"><td>종목</td><td>넣는 돈</td><td>목표 금액</td><td>배수</td></tr>`
-      + g.rows.map(r=>`<tr><td style="color:${r.c}">${r.t}</td><td>${won(r.in)}</td><td class="${r.cash?'':'to'}">${r.cash?'그대로 보유':won(r.out)}</td><td class="x">${r.cash?'—':(r.out/r.in).toFixed(1)+'배'}</td></tr>`).join('')
+      + g.rows.map(r=>`<tr><td style="color:${r.c}">${r.t}${r.px?`<div class="note" style="font-weight:400">$${r.px[0]} → $${r.px[1]}</div>`:''}</td><td>${won(r.in)}</td><td class="${r.cash?'':'to'}">${r.cash?'그대로 보유':won(r.out)}</td><td class="x">${r.cash?'—':(r.out/r.in).toFixed(1)+'배'}</td></tr>`).join('')
       + `<tr class="sum"><td>합계</td><td>${won(si)}</td><td class="to">${won(so)}</td><td class="x">${(so/si).toFixed(1)}배</td></tr></table></div>`; }).join('')+'</div>';
 })();
 </script>
-<script>
-const $=s=>document.querySelector(s);
-$('#today').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
-const PLAN=[{t:'SOXL',src:'soxl_data.json',buy:25,sell:150,sell2:240,c:'#5aa9ff',link:'soxl.html'},{t:'MSTR',src:'mstr_data.json',buy:110,sell:350,c:'#f0b429',link:'mstr.html'}];
-const f2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}), pc=(v,d=1)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d)+'%', d10=t=>new Date(t*1000).toISOString().slice(0,10);
-(async()=>{
-  const q='?'+Math.floor(Date.now()/600000); let html='';
-  for(const p of PLAN){
-    let r=null; try{ const j=await fetch(p.src+q).then(x=>x.ok?x.json():null); r=j&&j.ohlc&&j.ohlc[p.t+'_1d']; }catch(e){}
-    if(!r||!r.length){ html+=`<div class="pc" style="--c:${p.c}"><span class="tk">${p.t}</span> <span class="note">데이터 준비 중</span></div>`; continue; }
-    const n=r.length, c=r[n-1][4], prev=r[n-2][4], y=r.slice(-252), hi52=Math.max(...y.map(a=>a[4])), lo52=Math.min(...y.map(a=>a[4]));
-    const S=p.sell2?[p.sell,p.sell2]:[p.sell], two=S.length>1, fin=S[S.length-1], nx=S.find(v=>c<v)??fin, nm=k=>two?(k+1)+'차 ':'';   // 매도 목표가 1차·2차로 나뉜 종목 지원
-    let lastBuy=null; const lastS=S.map(()=>null); for(let k=n-1;k>=0;k--){ if(lastBuy==null&&r[k][4]<=p.buy) lastBuy=k; S.forEach((v,j)=>{ if(lastS[j]==null&&r[k][4]>=v) lastS[j]=k; }); }
-    const toBuy=(p.buy/c-1)*100, zone=c<=p.buy*1.1&&c>=p.buy*0.9;
-    const st=c>=fin?[(two?'2차 ':'')+'매도 목표 도달 — 매도','#f0b429']:two&&c>=p.sell?['1차 매도 목표 도달 — 2차 대기','#f0b429']:c<=p.buy?['매수 목표가 이하 — 매수 구간','#5ad445']:zone?['매수 목표 근처 (±10%)','#a6d96a']:c<nx*0.9&&c>p.buy*1.1?['매수 대기 / 보유 중이면 유지','#8a93a3']:[nm(S.indexOf(nx))+'매도 목표 근처','#ffb74d'];
-    const lo=Math.log(Math.min(p.buy*0.6,c*0.9)), hi=Math.log(Math.max(fin*1.25,c*1.1)), P=v=>Math.max(1,Math.min(99,(Math.log(v)-lo)/(hi-lo)*100));
-    html+=`<div class="pc ${c<=p.buy*1.1||c>=nx*0.9?'hot':''}" style="--c:${st[1]};--bg2:${st[1]}22">
-      <div class="top"><a class="tk" href="${p.link}" style="color:${p.c};text-decoration:none">${p.t}</a><span class="px">$${f2(c)}</span><span class="${c>=prev?'up':'dn'}">${pc((c/prev-1)*100,2)}</span><span class="st">${st[0]}</span><span class="note">${d10(r[n-1][0])} 기준</span></div>
-      <div class="pbar" style="--b:${P(p.buy)}%;--s:${P(p.sell)}%${two?';margin-bottom:48px':''}">
-        <span class="mk" style="left:${P(p.buy)}%">매수 <b>$${p.buy}</b></span>${S.map((v,j)=>`<span class="mk" style="left:${P(v)}%${j?';top:30px':''}">${nm(j)}매도 <b>$${v}</b></span>`).join('')}
-        <span class="pin" data-l="${P(c)}" style="left:${P(p.buy)}%"><b>$${f2(c)}</b>지금</span></div>
-      <div class="kv4">
-        <div><div class="l" style="color:#5ad445">매수 목표 $${p.buy}</div><div class="v">${c<=p.buy?'도달':pc(toBuy)}</div><div class="s">${c<=p.buy?'목표가보다 '+pc((c/p.buy-1)*100)+' 쌈':'이만큼 더 빠져야 함'}</div></div>
-        <div><div class="l" style="color:#f0b429">매도 목표 ${S.map((v,j)=>nm(j)+'$'+v).join(' · ')}</div><div class="v"${two?' style="font-size:15px"':''}>${S.map(v=>c>=v?'도달':pc((v/c-1)*100,two?0:1)).join(' / ')}</div><div class="s">${c>=fin?'':'지금 가격에서 이만큼 올라야 함'}</div></div>
-        <div><div class="l">계획 수익 ($${p.buy} → ${S.map(v=>'$'+v).join(' · ')})</div><div class="v"${two?' style="font-size:15px"':''}>${S.map(v=>'+'+((v/p.buy-1)*100).toFixed(0)+'%').join(' / ')}</div><div class="s">${S.map(v=>(v/p.buy).toFixed(1)).join(' / ')}배 · 지금 사면 ${S.map(v=>(v/c).toFixed(1)).join(' / ')}배</div></div>
-        <div><div class="l">52주 저 / 고 (종가)</div><div class="v" style="font-size:15px">$${f2(lo52)} / $${f2(hi52)}</div><div class="s">고점 대비 ${pc((c/hi52-1)*100)}</div></div>
-      </div>
-      <div class="note" style="margin-top:8px">마지막으로 $${p.buy} 이하였던 날: <b style="color:#c9cfd8">${lastBuy==null?'데이터 기간 안에 없음':d10(r[lastBuy][0])+' ($'+f2(r[lastBuy][4])+')'}</b> · ${S.map((v,j)=>`마지막으로 $${v} 이상이었던 날: <b style="color:#c9cfd8">${lastS[j]==null?'데이터 기간('+d10(r[0][0]).slice(0,4)+'~) 안에 없음':d10(r[lastS[j]][0])+' ($'+f2(r[lastS[j]][4])+')'}</b>`).join(' · ')}</div></div>`;
-  }
-  $('#cards').innerHTML=html;
-  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.pbar .pin').forEach(e=>e.style.left=e.dataset.l+'%'),60));
-})();
-</script>
+<script>document.getElementById('today').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});</script>
 </body>
 </html>
