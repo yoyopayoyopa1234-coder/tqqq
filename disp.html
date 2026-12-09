@@ -45,7 +45,7 @@
 <body>
 <div class="wrap">
   <header>
-    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="mstr.html">MSTR</a><a href="disp.html" class="cur">이격도</a><a href="btc.html">BTC</a><a href="plan.html">목표 계획서</a><a href="fg.html">공탐</a><a href="cfg.html">가상자산 공탐</a><a href="fedwatch.html">FedWatch</a><details class="more"><summary>기타 ▾</summary><div><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a><a href="tax.html">절세</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
+    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="mstr.html">MSTR</a><a href="disp.html" class="cur">이격도</a><a href="btc.html">BTC</a><a href="fg.html">공탐</a><a href="cfg.html">가상자산 공탐</a><a href="fedwatch.html">FedWatch</a><details class="more"><summary>기타 ▾</summary><div><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a><a href="tax.html">절세</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
     <span style="flex-basis:100%;height:0"></span>
     <h1>200일선 이격도</h1>
     <span class="date" id="today"></span>
@@ -54,6 +54,11 @@
     </span>
   </header>
 
+  <div class="panel">
+    <h2>자금 계획<span class="desc">MSTR 100→350달러 · SOXL 30→150→240달러</span></h2>
+    <div id="fund"></div>
+    <div class="note" style="padding:0 14px 12px;line-height:1.6">본인이 정한 금액 계획을 적어둔 칸 · 금액을 바꾸려면 아래 FUND 숫자(만원 단위)만 고치면 됨 · 투자 자문 아님</div>
+  </div>
   <div class="panel">
     <h2>한눈에<span class="desc">종가 ÷ 200일 이동평균 − 1 · 과거 바닥은 앞뒤 1년 안에서 가장 낮았던 날</span></h2>
     <div class="tblbox"><div class="sum" id="sum-all" style="border-bottom:0;padding:4px 2px">불러오는 중…</div></div>
@@ -80,6 +85,30 @@
   <div class="status">데이터: Yahoo Finance(달러, 분할 반영) · 15분마다 갱신 · 이격도 점선은 +60 / 0 / −50 · 세로 점선은 과거 바닥(노랑은 최근 1년 저점), 숫자는 그날 이격도 · 투자 자문 아님</div>
 </div>
 
+<style>
+  .fd { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; padding:12px; }
+  .fd .box { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:rgba(255,255,255,.02); }
+  .fd .box h3 { margin:0 0 8px; font-size:15px; display:flex; align-items:baseline; gap:8px; } .fd .box h3 .note { font-weight:400; }
+  .fd table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  .fd td { padding:6px 2px; text-align:right; border-top:1px solid var(--line); white-space:nowrap; } .fd td:first-child { text-align:left; font-weight:700; }
+  .fd tr.h td { color:var(--muted); font-size:11px; font-weight:400; border-top:0; padding-top:0; } .fd tr.sum td { font-weight:800; border-top:2px solid var(--line); }
+  .fd .to { color:#f0b429; font-weight:800; } .fd .x { color:#5ad445; }
+</style>
+<script>
+/* ── 자금 계획 (단위: 만원) ── px=[매수가, 매도가](달러), in=넣는 돈, out=목표 금액, cash=현금으로 두는 돈 */
+const FUND=[
+  {name:'1차', rows:[{t:'MSTR',c:'#f0b429',px:[100,350],in:4000,out:14000},{t:'SOXL',c:'#5aa9ff',px:[30,150],in:2700,out:13000}]},
+  {name:'2차', rows:[{t:'SOXL',c:'#5aa9ff',px:[30,240],in:7000,out:56000},{t:'현금',c:'#c9cfd8',in:14000,out:14000,cash:true}]} ];
+(()=>{
+  const won=v=>v>=10000?(v/10000).toFixed(2).replace(/\.?0+$/,'')+'억':v.toLocaleString('en-US')+'만';
+  document.getElementById('fund').innerHTML='<div class="fd">'+FUND.map(g=>{
+    const si=g.rows.reduce((a,r)=>a+r.in,0), so=g.rows.reduce((a,r)=>a+r.out,0);
+    return `<div class="box"><h3>${g.name}<span class="note">${won(si)} → ${won(so)}</span></h3><table>
+      <tr class="h"><td>종목</td><td>넣는 돈</td><td>목표 금액</td><td>배수</td></tr>`
+      + g.rows.map(r=>`<tr><td style="color:${r.c}">${r.t}${r.px?`<div class="note" style="font-weight:400">$${r.px[0]} → $${r.px[1]}</div>`:''}</td><td>${won(r.in)}</td><td class="${r.cash?'':'to'}">${r.cash?'그대로 보유':won(r.out)}</td><td class="x">${r.cash?'—':(r.out/r.in).toFixed(1)+'배'}</td></tr>`).join('')
+      + `<tr class="sum"><td>합계</td><td>${won(si)}</td><td class="to">${won(so)}</td><td class="x">${(so/si).toFixed(1)}배</td></tr></table></div>`; }).join('')+'</div>';
+})();
+</script>
 <script>
 const $ = s => document.querySelector(s);
 const today = () => new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
