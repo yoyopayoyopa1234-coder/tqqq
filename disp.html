@@ -56,7 +56,17 @@
 
   <div class="panel">
     <h2>자금 계획<span class="desc">MSTR 100→350달러 · SOXL 30→150→240달러</span></h2>
-    <div style="margin:12px 12px 0;padding:8px 14px;border:1px solid #f0b429;border-radius:10px;background:rgba(240,180,41,.10);text-align:center;font-size:16px;font-weight:700;line-height:1.35;color:#f0b429">MSTR · S&amp;P 엄마 알림 주기</div>
+    <style>
+      .memo { display:inline-flex; align-items:center; gap:8px; margin:10px 12px 0; padding:5px 12px 5px 10px; border:1px solid rgba(240,180,41,.6); border-radius:999px;
+        font-size:13px; font-weight:700; color:#f0b429; position:relative; overflow:hidden; background:rgba(240,180,41,.08); animation:memoGlow 2.4s ease-in-out infinite; }
+      .memo .dot { width:8px; height:8px; border-radius:50%; background:#f0b429; flex:none; animation:memoPing 1.4s ease-out infinite; }
+      .memo::after { content:""; position:absolute; top:0; bottom:0; left:-40%; width:40%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent); animation:memoSweep 3s ease-in-out infinite; }
+      @keyframes memoPing { 0%{ box-shadow:0 0 0 0 rgba(240,180,41,.75); } 100%{ box-shadow:0 0 0 9px rgba(240,180,41,0); } }
+      @keyframes memoGlow { 0%,100%{ box-shadow:0 0 0 rgba(240,180,41,0); } 50%{ box-shadow:0 0 12px rgba(240,180,41,.35); } }
+      @keyframes memoSweep { 0%,55%{ left:-40%; } 100%{ left:110%; } }
+      @media (prefers-reduced-motion:reduce){ .memo, .memo .dot, .memo::after { animation:none; } }
+    </style>
+    <div><span class="memo"><span class="dot"></span>MSTR · S&amp;P 엄마 알림 주기</span></div>
     <div id="fund"></div>
     <div class="note" style="padding:0 14px 12px;line-height:1.6">본인이 정한 금액 계획을 적어둔 칸 · 금액을 바꾸려면 아래 FUND 숫자(만원 단위)만 고치면 됨 · 투자 자문 아님</div>
   </div>
