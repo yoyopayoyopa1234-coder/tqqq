@@ -1,19 +1,19 @@
 {
- "at": "2026-12-11T14:30+00:00",
- "at_kst": "12/11 23:30",
- "market": "closed",
+ "at": "2026-12-11T14:40+00:00",
+ "at_kst": "12/11 23:40",
+ "market": "unknown",
  "verdict": "신호 판단은 일치, 수치 1건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
  "level": "minor",
  "checks": [
   {
    "name": "SPX 가격",
-   "ok": true,
-   "detail": "+0.000%"
+   "ok": false,
+   "detail": "+0.140%"
   },
   {
    "name": "SPX 200일선",
    "ok": true,
-   "detail": "+0.000%"
+   "detail": "+0.010%"
   },
   {
    "name": "SPX 밴드 위치",
@@ -27,8 +27,8 @@
   },
   {
    "name": "TQQQ 가격",
-   "ok": false,
-   "detail": "-0.202%"
+   "ok": true,
+   "detail": "-0.022%"
   },
   {
    "name": "공포·탐욕 지수",
@@ -37,24 +37,24 @@
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 하단 밴드 아래 (상단 대비 -6.76%, 하단 대비 -1.98%).",
-  "차이: TQQQ 가격 — -0.202%"
+  "SPX: TradingView 기준 하단 밴드 아래 (상단 대비 -6.81%, 하단 대비 -2.03%).",
+  "차이: SPX 가격 — +0.140%"
  ],
  "items": {
   "spx": {
-   "tv_px": 7046.57,
+   "tv_px": 7042.73,
    "tv_ma": 7373.26,
-   "my_px": 7046.57,
-   "my_ma": 7373.26,
+   "my_px": 7052.6,
+   "my_ma": 7373.98,
    "my_zone": "below",
    "my_state": "OUT",
    "tv_up": 7557.59,
    "tv_lo": 7188.93,
    "tv_zone": "below",
-   "tv_dist_up": -6.76,
-   "tv_dist_lo": -1.98,
-   "px_diff_pct": 0.0,
-   "ma_diff_pct": 0.0,
+   "tv_dist_up": -6.81,
+   "tv_dist_lo": -2.03,
+   "px_diff_pct": 0.14,
+   "ma_diff_pct": 0.01,
    "zone_match": true,
    "ag_state": "OUT",
    "ag_days": null,
@@ -65,36 +65,30 @@
    "my_ts": false
   }
  },
- "tqqq_tv": 44.47,
- "tqqq_my": 44.38,
+ "tqqq_tv": 44.48,
+ "tqqq_my": 44.47,
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.11. 06:26 기준",
+  "26.12.11. 23:37 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
   "TQQQ 최고점 대비 N/A",
   "아기티큐 200큐큐단 (QQQ)",
   "v3.0-γ (26.08.12)",
-  "26.12.11. 06:00 기준",
+  "26.12.11. 23:37 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
   "TQQQ 최고점 대비 N/A",
   "공포와 탐욕 지수 (CNN FGI)",
-  "공포 (Fear)",
+  "극공포 (Extreme Fear)",
   "현재 25",
   "/",
   "30일 평균 28"
  ],
  "history": [
-  {
-   "at": "12/11 11:41",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/11 11:56",
    "level": "ok",
@@ -373,6 +367,12 @@
   },
   {
    "at": "12/11 23:30",
+   "level": "minor",
+   "ok": 5,
+   "n": 6
+  },
+  {
+   "at": "12/11 23:40",
    "level": "minor",
    "ok": 5,
    "n": 6
