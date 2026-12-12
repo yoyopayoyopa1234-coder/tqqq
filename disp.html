@@ -170,12 +170,12 @@ function troughs(disp,r,W=250,th=-20){
   return out;
 }
 
-// 시기별 낙폭: 직전 바닥 이후의 최고가(전고점, 장중) → 이번 바닥 부근 최저가(장중, 바닥일 뒤 10거래일까지)
+// 시기별 낙폭: 직전 바닥 이후의 최고가(전고점, 장중) → 다음 고점 전까지의 최저가(장중)
 function drawdowns(lows,r){
-  lows.forEach((l,j)=>{ const a=j?lows[j-1].i+1:0, n=r.length; let pk=a, lo;
-    for(let k=a;k<=l.i;k++) if(r[k].h>r[pk].h) pk=k;
-    lo=pk; for(let k=pk;k<=Math.min(n-1,l.i+10);k++) if(r[k].l<r[lo].l) lo=k;
-    l.pk=pk; l.lo=lo; l.dd=(r[lo].l/r[pk].h-1)*100; });
+  const n=r.length;
+  lows.forEach((l,j)=>{ const a=j?lows[j-1].i+1:0; let pk=a; for(let k=a;k<=l.i;k++) if(r[k].h>r[pk].h) pk=k; l.pk=pk; });
+  lows.forEach((l,j)=>{ const end=j+1<lows.length?lows[j+1].pk-1:n-1; let lo=l.pk; for(let k=l.pk;k<=end;k++) if(r[k].l<r[lo].l) lo=k;   // 다음 고점 전까지의 최저가
+    l.lo=lo; l.dd=(r[lo].l/r[l.pk].h-1)*100; });
 }
 
 /* ── 그리기 ── */

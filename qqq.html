@@ -73,7 +73,7 @@
   </div>
 
 
-  <div class="status">데이터: Yahoo Finance(QQQ = 나스닥100 ETF, 달러) · 15분마다 갱신 · Global M2는 MSTR 대시보드와 같은 데이터를 씁니다.</div>
+  <div class="status">일봉의 '고점 대비 −○%'는 직전 바닥 이후 최고가에서 그 시기 최저가까지(장중 기준) 낙폭 · 데이터: Yahoo Finance(QQQ = 나스닥100 ETF, 달러) · 15분마다 갱신 · Global M2는 MSTR 대시보드와 같은 데이터를 씁니다.</div>
 </div>
 
 <script>
@@ -118,6 +118,17 @@ const cfg = { responsive:true, displaylogo:false, scrollZoom:true, modeBarButton
 const pct = (a,b) => { const p=(a/b-1)*100; return `<span class="${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(2)}%</span>`; };
 const fmt = v => v.toLocaleString('en-US',{maximumFractionDigits:2});
 
+// 시기별 낙폭 표시용 — 바닥: 앞뒤 250거래일 안에서 이격도가 가장 낮고 −7% 이하인 날 / 낙폭: 직전 바닥 이후 최고가 → 다음 고점 전까지의 최저가(장중)
+function ddLows(disp,r,W=250,th=-7){
+  const out=[], n=disp.length;
+  for(let i=0;i<n;i++){ const v=disp[i]; if(v==null || v>th) continue; let ok=true;
+    for(let k=Math.max(0,i-W); k<=Math.min(n-1,i+W); k++){ const u=disp[k]; if(u!=null && (u<v || (u===v && k<i))){ ok=false; break; } }
+    if(ok) out.push({i, live:i>n-1-W}); }
+  out.forEach((l,j)=>{ const a=j?out[j-1].i+1:0; let pk=a; for(let k=a;k<=l.i;k++) if(r[k].h>r[pk].h) pk=k; l.pk=pk; });
+  out.forEach((l,j)=>{ const end=j+1<out.length?out[j+1].pk-1:n-1; let lo=l.pk; for(let k=l.pk;k<=end;k++) if(r[k].l<r[lo].l) lo=k;   // 다음 고점 전까지의 최저가
+    l.lo=lo; l.dd=(r[lo].l/r[l.pk].h-1)*100; });
+  return out;
+}
 function chartD(){
   const r = ohlc('QQQ_1d'), x=r.map(d=>d.t), c=r.map(d=>d.c), i=r.length-1;
   const s200=sma(c,200), ma200=s200, disp=c.map((v,k)=>s200[k]==null?null:v/s200[k]*100);
@@ -127,6 +138,9 @@ function chartD(){
   const back=Math.max(0,x.findIndex(t=>t.getFullYear()>=2015)); L.xaxis.range=[x[back], new Date(x[i].getTime()+10*86400000)];
   L.shapes=[hline(20,'y2','#f23645','dash'), {type:'line',xref:'paper',x0:0,x1:1,yref:'y2',y0:0,y1:0,line:{color:'#5d6675',width:1}}, hline(-15,'y2','#2962ff','dash')];
   L.annotations=[[20,'#f23645','+20'],[0,'#8a93a3','0'],[-15,'#2962ff','−15']].map(([y,col,lb])=>({xref:'paper',x:0,yref:'y2',y,text:lb||String(y),showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:10,color:col}}));
+  { const D=t=>`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`, lg=L.yaxis.type==='log';
+    ddLows(disp.map(v=>v==null?null:v-100),r).forEach(l=>L.annotations.push({x:r[l.lo].t,y:lg?Math.log10(r[l.lo].l):r[l.lo].l,yref:'y',text:`고점 대비 −${Math.abs(l.dd).toFixed(0)}%`,showarrow:false,yanchor:'top',yshift:-4,
+      font:{size:9.5,color:l.live?'#f0b429':'#aab4c3'},hovertext:`전고점 ${D(r[l.pk].t)} ${fmt(r[l.pk].h)} → 저점 ${D(r[l.lo].t)} ${fmt(r[l.lo].l)}`})); }
   const vis=disp.slice(back).filter(v=>v!=null); L.yaxis2.range=[-40,40]; L.yaxis2.showticklabels=false; L.yaxis2.showgrid=false; L.yaxis2.zeroline=false; L.yaxis2.fixedrange=false; L.dragmode='pan';
   Plotly.react('plot-d', [ candle(r),
     line(x,ma200,'#ff9800','200일선',{line:{color:'#ff9800',width:3.2}}),
