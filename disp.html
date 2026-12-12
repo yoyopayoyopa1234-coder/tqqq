@@ -99,7 +99,7 @@
     <div class="plotbox"><div class="plot" id="plot-rsi"></div></div>
   </div>
 
-  <div class="status">데이터: Yahoo Finance(달러, 분할 반영) · 15분마다 갱신 · 이격도 점선은 +60 / 0 / −50 · 월봉 RSI는 14개월, 점선 70 / 50 / 30 (TQQQ는 나스닥100 ETF인 QQQ 월봉으로 계산) · 세로 점선은 과거 바닥(노랑은 최근 1년 저점), 숫자는 그날 이격도 · 투자 자문 아님</div>
+  <div class="status">데이터: Yahoo Finance(달러, 분할 반영) · 15분마다 갱신 · 이격도 점선은 +60 / 0 / −50 · 월봉 RSI는 14개월, 점선 70 / 50 / 30 (TQQQ는 나스닥100 ETF인 QQQ 월봉으로 계산) · 세로 점선은 과거 바닥(노랑은 최근 1년 저점), 숫자는 그날 이격도 · 주가 아래 '고점 대비 −○%'는 직전 바닥 이후 최고가에서 그 시기 최저가까지(장중 기준) 낙폭 · 투자 자문 아님</div>
 </div>
 
 <style>
@@ -158,7 +158,8 @@ function mrsi(t){
 function calc(t){
   const r=ohlc(t), c=r.map(d=>d.c), ma=sma(c,200), disp=c.map((v,k)=>ma[k]==null?null:(v/ma[k]-1)*100);
   let mr=null; try{ mr=mrsi(t); }catch(e){}
-  return { r, c, ma, disp, mr, lows:troughs(disp,r) };
+  const lows=troughs(disp,r); drawdowns(lows,r);
+  return { r, c, ma, disp, mr, lows };
 }
 // 과거 바닥: 앞뒤 250거래일(약 1년) 안에서 이격도가 가장 낮고 −20% 이하인 날. 최근 250일 안의 저점은 '진행 중'으로 따로 표시
 function troughs(disp,r,W=250,th=-20){
@@ -167,6 +168,14 @@ function troughs(disp,r,W=250,th=-20){
     for(let k=Math.max(0,i-W); k<=Math.min(n-1,i+W); k++){ const u=disp[k]; if(u!=null && (u<v || (u===v && k<i))){ ok=false; break; } }
     if(ok) out.push({i, t:r[i].t, v, c:r[i].c, live:i>n-1-W}); }
   return out;
+}
+
+// 시기별 낙폭: 직전 바닥 이후의 최고가(전고점, 장중) → 이번 바닥 부근 최저가(장중, 바닥일 뒤 10거래일까지)
+function drawdowns(lows,r){
+  lows.forEach((l,j)=>{ const a=j?lows[j-1].i+1:0, n=r.length; let pk=a, lo;
+    for(let k=a;k<=l.i;k++) if(r[k].h>r[pk].h) pk=k;
+    lo=pk; for(let k=pk;k<=Math.min(n-1,l.i+10);k++) if(r[k].l<r[lo].l) lo=k;
+    l.pk=pk; l.lo=lo; l.dd=(r[lo].l/r[pk].h-1)*100; });
 }
 
 /* ── 그리기 ── */
@@ -198,7 +207,10 @@ function chart(t){
   // 저점 표시: 봉·선을 가리지 않게 동그라미 대신 가는 세로 점선(주가~이격도 관통) + 이격도 숫자만
   lows.forEach(l=>L.shapes.push({type:'line',xref:'x',x0:l.t,x1:l.t,yref:'paper',y0:0,y1:1,layer:'below',line:{color:l.live?'rgba(240,180,41,.55)':'rgba(143,176,255,.45)',width:1,dash:'dot'}}));
   L.annotations=[[60,'#f23645','+60'],[0,'#8a93a3','0'],[-50,'#2962ff','−50']].map(([y,col,lb])=>({xref:'paper',x:0,yref:'y2',y,text:lb,showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:10,color:col}}))
-    .concat(lows.map(l=>({x:l.t,y:l.v,yref:'y2',text:`${mn(l.v)}%`,showarrow:false,yanchor:'top',yshift:-7,font:{size:10,color:l.live?'#f0b429':'#8fb0ff'}})));
+    .concat(lows.map(l=>({x:l.t,y:l.v,yref:'y2',text:`${mn(l.v)}%`,showarrow:false,yanchor:'top',yshift:-7,font:{size:10,color:l.live?'#f0b429':'#8fb0ff'}})))
+    // 주가 쪽: 전고점 대비 그 시기 저점이 몇 % 빠졌는지 (봉을 가리지 않게 저점 아래에 작은 글씨만 · 로그축이라 y는 log10)
+    .concat(lows.map(l=>({x:r[l.lo].t,y:Math.log10(r[l.lo].l),yref:'y',text:`고점 대비 ${mn(l.dd)}%`,showarrow:false,yanchor:'top',yshift:-4,font:{size:9.5,color:l.live?'#f0b429':'#aab4c3'},
+      hovertext:`전고점 ${ymd(r[l.pk].t)} ${fmt(r[l.pk].h)} → 저점 ${ymd(r[l.lo].t)} ${fmt(r[l.lo].l)}`})));
   Plotly.react('plot-'+t.id, [
     { type:'candlestick', x, open:r.map(d=>d.o), high:r.map(d=>d.h), low:r.map(d=>d.l), close:c, name:t.name,
       increasing:{line:{color:C.up},fillcolor:C.up}, decreasing:{line:{color:C.dn},fillcolor:C.dn} },
