@@ -1,0 +1,476 @@
+<!doctype html>
+<html class="lv" lang="ko"><head><meta charset="utf-8">
+<!-- 자동 생성: scripts/build_live.py 가 ../quotes.html(원본)에 전광판 스킨을 입혀 만든 파일. 직접 고치지 말고 원본이나 live/live.css · live/live.js 를 고칠 것. -->
+<meta name="theme-color" content="#07080a">
+<link rel="preload" href="fonts/oxanium.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/doto-led.woff" as="font" type="font/woff" crossorigin>
+<script>/* live: 자료(json)는 원본과 같은 것을 쓴다 — 상대 주소를 한 단계 위 폴더 기준으로 읽음 */(function(){var B=new URL('../',location.href),f=window.fetch;if(!f)return;window.fetch=function(u,o){try{if(typeof u==='string'&&!/^[a-z][a-z0-9+.-]*:|^\/|^#/i.test(u))u=new URL(u,B).href;}catch(e){}return f.call(this,u,o);};})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>투자 명언</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --fg:#e6e9ee; --muted:#8a93a3; --accent:#f0b429; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif; }
+  .wrap { padding:12px 12px 40px; max-width:1100px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px; }
+  h1 { font-size:18px; margin:0; }
+  .date { color:var(--muted); font-size:12px; }
+  .btn { font:inherit; font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; text-decoration:none; }
+  .right { margin-left:auto; display:flex; gap:6px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; overflow:hidden; }
+  .panel h2 { margin:0; padding:9px 12px; font-size:14px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; border-bottom:1px solid var(--line); }
+  .panel h2 .desc { color:var(--muted); font-weight:400; font-size:12px; }
+  .panel h2 .tools { margin-left:auto; display:flex; gap:4px; align-items:center; font-weight:400; font-size:12px; color:var(--muted); }
+  .sum { padding:8px 12px; font-size:13px; font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); line-height:1.6; }
+  .sum b { font-weight:600; }
+  .up { color:#089981; } .dn { color:#f23645; } .on { color:#5ad445; font-weight:600; } .hot { color:#f23645; font-weight:600; }
+  .plot { width:100%; }
+  .status { font-size:12px; color:var(--muted); padding:6px 2px; line-height:1.6; }
+  .err { color:#f23645; }
+  .note { color:var(--muted); font-size:11px; }
+  input[type=range] { width:90px; vertical-align:middle; }
+  .al { display:grid; gap:4px; }
+  .al .row { display:flex; gap:8px; align-items:baseline; }
+  .al .ok { color:#5ad445; } .al .no { color:#5d6675; } .al .wr { color:#f0a030; }
+  .al .v { color:var(--muted); font-size:12px; margin-left:auto; text-align:right; }
+  .stage { display:inline-block; padding:1px 9px; border-radius:999px; font-weight:700; font-size:12px; margin-right:6px; }
+  .s-투매 { background:rgba(90,212,69,.15); color:#8be37a; } .s-회복 { background:rgba(90,212,69,.22); color:#a6f095; }
+  .s-전환 { background:rgba(41,98,255,.2); color:#8fb0ff; } .s-과열 { background:rgba(242,54,69,.18); color:#ff8a8d; } .s-관망 { background:rgba(139,148,162,.18); color:#c9cfd8; }
+  .nav { display:flex; flex-wrap:wrap; gap:4px; } .nav a { font-size:12px; padding:5px 10px; border-radius:6px; color:var(--muted); text-decoration:none; border:1px solid transparent; } .nav a.cur { color:var(--fg); border-color:var(--line); background:var(--panel); }
+</style>
+<style>.q{margin:0;padding:10px 12px 10px 32px} .q li{margin:0 0 10px} .q li:last-child{margin:0} .q .ko{font-size:14px;line-height:1.5} .q .en{color:var(--muted);font-size:11px;font-style:italic;margin-top:2px}</style>
+<style id="lv-css">
+/* live.css — "전광판" 스킨.
+   원본 페이지(루트의 *.html) 위에 덧입히는 겉모습만 담는다. 계산·데이터 코드는 건드리지 않는다.
+   scripts/build_live.py 가 이 파일을 각 live/*.html 의 <head> 끝에 그대로 넣는다 — 고친 뒤에는 그 스크립트를 한 번 돌리면 된다(워크플로가 15분마다 돌림).
+   색: 판 #07080a · 칸 #0e1014 · 눈금 #232730 · 글자 #eef0f4 · 흐림 #9099a8 · 호박(등) #ffb300 · 초록 등 #3ee07a
+   글자: 한글 = 기기 고딕, 숫자·영문 = Oxanium(LV Num), 전광판 띠 = Doto 점글자(LV Led) */
+
+@font-face { font-family:"LV Num"; src:url(fonts/oxanium.woff) format("woff"); font-weight:400 800; font-style:normal; font-display:swap;
+  unicode-range:U+0021-007E,U+00B1,U+00D7,U+2212; }
+@font-face { font-family:"LV Led"; src:url(fonts/doto-led.woff) format("woff"); font-weight:900; font-style:normal; font-display:swap; }
+
+/* ── 바탕 ── */
+html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#9099a8;
+  --lv-amber:#ffb300; --lv-lamp:#3ee07a; --lv-red:#ff4d5e; --lv-ink:#040405; --lv-raise:#15181e;
+  background:var(--bg); scroll-padding-top:60px; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+.lv body { padding:0; gap:0; background:var(--bg);
+  font-family:"LV Num","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; }
+.lv :focus-visible { outline:2px solid var(--lv-amber); outline-offset:2px; border-radius:4px; }
+.lv ::selection { background:rgba(255,179,0,.32); }
+
+/* ── 전광판 띠 ── */
+.lv-tape { position:relative; display:flex; align-items:stretch; height:38px; overflow:hidden; background-color:var(--lv-ink);
+  background-image:radial-gradient(circle at 1.5px 1.5px,#17191e 1px,transparent 1.3px); background-size:4px 4px;
+  border-bottom:1px solid #1b1e24; view-transition-name:lv-tape; }
+.lv-cap { flex:none; display:flex; align-items:center; gap:7px; padding:0 9px 0 12px; position:relative; z-index:2;
+  font-size:11.5px; font-weight:700; color:#c9ced8; white-space:nowrap; background:var(--lv-ink); box-shadow:12px 0 12px var(--lv-ink); }
+.lv-lamp { width:8px; height:8px; border-radius:50%; flex:none; background:#4a505c; }
+.lv-tape[data-state="live"] .lv-lamp { background:var(--lv-lamp); animation:lv-ping 1.9s ease-out infinite; }
+.lv-tape[data-state="late"] .lv-lamp { background:var(--lv-amber); box-shadow:0 0 8px rgba(255,179,0,.7); }
+.lv-tape[data-state="dead"] .lv-lamp { background:var(--lv-red); animation:lv-blink 1.1s steps(1,end) infinite; }
+.lv-tape[data-state="dead"] .lv-cap { color:#ff9aa3; }
+.lv-run { flex:1; min-width:0; display:flex; align-items:center; overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%); }
+.lv-track { flex:none; display:flex; align-items:center; white-space:nowrap; will-change:transform;
+  animation:lv-marquee var(--lv-dur,60s) linear infinite; }
+.lv-set { flex:none; display:flex; align-items:center; }
+.lv-run:hover .lv-track { animation-play-state:paused; }
+.lv-it { display:inline-flex; align-items:baseline; gap:8px; padding:0 15px; text-decoration:none;
+  font:900 18px/38px "LV Led",ui-monospace,"Courier New",monospace; color:#f5f6f8; text-shadow:0 0 8px rgba(255,255,255,.22); }
+.lv-it b { font-weight:900; color:var(--lv-amber); text-shadow:0 0 9px rgba(255,179,0,.6); }
+.lv-it .c { display:inline-flex; align-items:baseline; }
+.lv-it .c::before { content:""; align-self:center; margin-right:5px; border:5.5px solid transparent; }
+.lv-it .c.up { color:#22e3a0; text-shadow:0 0 9px rgba(34,227,160,.55); }
+.lv-it .c.up::before { border-top:0; border-bottom:8px solid currentColor; }
+.lv-it .c.dn { color:#ff4d5e; text-shadow:0 0 9px rgba(255,77,94,.6); }
+.lv-it .c.dn::before { border-bottom:0; border-top:8px solid currentColor; }
+.lv-it .c.fl { color:#aab1bd; }
+.lv-it .c.fl::before { border:0; width:9px; height:3px; background:currentColor; }
+.lv-pt { display:inline-block; width:.2em; height:.2em; margin:0 .1em; background:currentColor; box-shadow:0 0 6px currentColor; }
+/* 한글 표찰: 전광판에 붙은 인쇄 명판처럼 — 바뀌지 않는 이름표는 명판, 바뀌는 값은 점글자 */
+.lv-plate { align-self:center; padding:2px 6px 1px; border:1px solid #3a3f49; border-radius:3px; background:#0b0c10;
+  font:700 11px/1.35 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; color:#c9ced8; text-shadow:none; letter-spacing:0; }
+.lv-plate.z { border-color:currentColor; background:transparent; }
+.lv-it.chg { animation:lv-chg 1.4s ease-out; }
+
+/* ── 메뉴 띠 ── */
+.lv-nav { position:sticky; top:0; z-index:60; background:rgba(7,8,10,.86); border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:saturate(1.5) blur(14px); backdrop-filter:saturate(1.5) blur(14px); view-transition-name:lv-nav; }
+.lv-nav-in { display:flex; align-items:stretch; gap:0; max-width:1650px; margin:0 auto; padding:0 4px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
+.lv-nav-in::-webkit-scrollbar { display:none; }
+.lv-nav a { position:relative; flex:none; display:flex; align-items:center; height:44px; padding:0 11px; white-space:nowrap;
+  font-size:13.5px; font-weight:600; color:var(--muted); text-decoration:none; transition:color .15s; }
+.lv-nav a:hover { color:var(--fg); }
+.lv-nav a.cur { color:#fff; font-weight:800; }
+.lv-ind { position:absolute; left:9px; right:9px; bottom:0; height:3px; border-radius:3px 3px 0 0; background:var(--lv-amber);
+  box-shadow:0 0 14px 1px rgba(255,179,0,.75); view-transition-name:lv-ind; }
+.lv-sep { flex:none; width:1px; margin:14px 7px; background:#2f343d; }
+
+/* ── 쪽 머리 ── */
+.lv .wrap { padding:0 0 28px; }
+.lv header { display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; margin:0; padding:20px 14px 13px; }
+.lv header h1 { order:1; flex:1 1 auto; min-width:0; font-size:26px; font-weight:800; letter-spacing:-.025em; line-height:1.15; }
+.lv header .right { order:2; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+.lv header .date { order:3; flex-basis:100%; font-size:12px; line-height:1.55; color:var(--muted); }
+.lv header .date:empty { display:none; }
+
+/* ── 칸(panel): 휴대폰에선 화면 끝까지 닿는 판, 넓은 화면에선 테두리 있는 칸 ── */
+.lv .wrap > :not(header):not(.panel) { margin-left:12px; margin-right:12px; }
+.lv .panel { border-radius:0; border-width:1px 0; border-color:var(--line); background:var(--panel); }
+.lv .panel h2 { padding:12px 14px 11px; font-size:15.5px; font-weight:800; letter-spacing:-.015em; border-bottom-color:var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 90%); }
+.lv .panel h2 .desc { font-size:12px; letter-spacing:0; }
+/* 칸마다 달린 등: 불러오는 중 = 깜빡임, 다 뜨면 = 켜짐, 문제 있으면 = 빨강 */
+.lv .panel > h2:first-child::before { content:""; flex:none; align-self:center; width:7px; height:7px; border-radius:2px;
+  background:var(--lv-amber); box-shadow:0 0 9px rgba(255,179,0,.85); transition:background-color .3s, box-shadow .3s; }
+.lv .panel[data-lv="load"] > h2:first-child::before { background:#6b5a22; box-shadow:none; animation:lv-blink .9s steps(1,end) infinite; }
+.lv .panel[data-lv="err"] > h2:first-child::before { background:var(--lv-red); box-shadow:0 0 9px rgba(255,77,94,.9); }
+.lv div.sum { padding:10px 14px; font-size:13.5px; border-bottom-color:var(--line); }
+.lv div.sum.lv-quote > b:first-child { display:inline-block; margin-right:3px; font-size:23px; font-weight:700; letter-spacing:-.01em; line-height:1.1; vertical-align:-2px; transform-origin:50% 100%; }
+.lv div.sum.lv-quote > b:first-child + span { font-size:15px; font-weight:700; }
+.lv .status { padding:10px 2px 0; font-size:12px; color:var(--muted); }
+.lv .note { font-size:11.5px; }
+
+/* ── 버튼 ── */
+.lv .btn { padding:7px 13px; border-radius:999px; border:1px solid #2e333c; background:#12151a; color:var(--fg); font-size:12.5px; font-weight:600;
+  transition:border-color .15s, background-color .15s, transform .08s; }
+.lv .btn:hover { border-color:#596170; }
+.lv .btn:active { transform:scale(.96); }
+.lv #refresh::before { content:""; display:inline-block; width:13px; height:13px; margin-right:6px; vertical-align:-2px; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; }
+.lv #refresh.lv-busy::before { animation:lv-spin .6s linear infinite; }
+.lv .yr { padding:10px 12px 0; gap:5px; }
+.lv .yr button { padding:5px 13px; border-color:#2e333c; font-weight:600; transition:background-color .15s, color .15s, border-color .15s; }
+.lv .yr button.on { color:#1a1200; background:var(--lv-amber); border-color:var(--lv-amber); box-shadow:0 0 14px rgba(255,179,0,.45); }
+
+/* ── S&P 진입탈출선 게이지: 좁은 화면에서 눈금 이름표 셋이 겹치지 않게 왼쪽·아래·오른쪽으로 비켜 놓음 ── */
+@media (max-width:599px) {
+  .lv #hero .gauge { margin-bottom:84px; }
+  .lv #hero .gauge .tk:nth-child(4) { top:27px; transform:translateX(-100%); text-align:right; padding-right:6px; }
+  .lv #hero .gauge .tk:nth-child(5) { top:56px; }
+  .lv #hero .gauge .tk:nth-child(6) { top:27px; transform:none; text-align:left; padding-left:6px; }
+}
+
+/* ── 영어 명언 원문은 읽기 편한 세리프로 (전광판 숫자체는 긴 영문에 안 맞음) ── */
+.lv .q .en { font-family:Georgia,"Times New Roman","Noto Serif",serif; }
+
+/* ── 바닥 ── */
+.lv-foot { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin:6px 0 0; padding:16px 14px calc(28px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line); font-size:12px; color:var(--muted); line-height:1.6; }
+.lv-foot a { color:#d5d9e0; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#4a505c; }
+.lv-foot a:hover { text-decoration-color:var(--lv-amber); }
+
+/* ── 새 시세 알림 ── */
+.lv-new { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:90; transform:translate(-50%,160%);
+  display:flex; align-items:center; gap:9px; padding:10px 16px 10px 13px; border-radius:999px; border:1px solid rgba(255,179,0,.6);
+  background:#161208; color:#ffe2a0; font-family:inherit; font-size:13px; font-weight:700; line-height:1.2; cursor:pointer; white-space:nowrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.6), 0 0 22px rgba(255,179,0,.22); transition:transform .35s cubic-bezier(.2,.9,.25,1.1); }
+.lv-new.on { transform:translate(-50%,0); }
+.lv-new i { width:8px; height:8px; border-radius:50%; background:var(--lv-amber); animation:lv-pingA 1.5s ease-out infinite; }
+
+/* ── 움직임 ── */
+@keyframes lv-marquee { from { transform:translate3d(0,0,0); } to { transform:translate3d(calc(-1 * var(--lv-w,50%)),0,0); } }
+@keyframes lv-ping  { 0% { box-shadow:0 0 0 0 rgba(62,224,122,.7); } 100% { box-shadow:0 0 0 9px rgba(62,224,122,0); } }
+@keyframes lv-pingA { 0% { box-shadow:0 0 0 0 rgba(255,179,0,.7); } 100% { box-shadow:0 0 0 9px rgba(255,179,0,0); } }
+@keyframes lv-blink { 50% { opacity:.2; } }
+@keyframes lv-spin  { to { transform:rotate(360deg); } }
+@keyframes lv-chg   { 0%,45% { background:rgba(255,179,0,.2); } 100% { background:transparent; } }
+/* 값이 들어온 줄: 빛줄기가 한 번 훑고, 맨 앞 숫자는 플랩처럼 넘어오며 자리 잡음 */
+@keyframes lv-sweep { from { background-position:130% 0; } to { background-position:-60% 0; } }
+@keyframes lv-flip  { 0% { transform:perspective(260px) rotateX(-86deg); opacity:0; } 55% { opacity:1; } 100% { transform:none; opacity:1; } }
+.lv div.sum.lv-land { background-image:linear-gradient(100deg,transparent 38%,rgba(255,179,0,.14) 50%,transparent 62%); background-size:260% 100%; background-repeat:no-repeat;
+  animation:lv-sweep .9s cubic-bezier(.3,.6,.3,1) both; }
+.lv div.sum.lv-quote.lv-land > b:first-child { animation:lv-flip .5s cubic-bezier(.2,.85,.25,1) both; }
+/* 그래프: 그려지는 순간을 알아채는 신호(lv-plot) → 왼쪽에서 오른쪽으로 닦아내듯 드러남(lv-wipe) */
+@keyframes lv-plot { from { outline-color:transparent; } to { outline-color:transparent; } }
+.lv .js-plotly-plot:not([data-lv-plot]) { animation:lv-plot 1ms; }
+@keyframes lv-wipe { from { -webkit-mask-position:100% 0; mask-position:100% 0; } to { -webkit-mask-position:0 0; mask-position:0 0; } }
+.lv .lv-draw { -webkit-mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%); mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%);
+  -webkit-mask-size:222% 100%; mask-size:222% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; animation:lv-wipe 1.05s cubic-bezier(.3,.7,.2,1) both; }
+
+/* 쪽 넘김: 메뉴의 불빛이 새 자리로 미끄러져 감 */
+@media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.18s; }
+::view-transition-old(lv-tape), ::view-transition-old(lv-nav) { display:none; }
+::view-transition-new(lv-tape), ::view-transition-new(lv-nav) { animation:none; }
+::view-transition-group(lv-ind) { animation-duration:.4s; animation-timing-function:cubic-bezier(.2,.85,.2,1); }
+
+/* ── 넓은 화면 ── */
+@media (min-width:700px) {
+  .lv .wrap { padding:0 18px 36px; }
+  .lv header { padding:26px 2px 16px; }
+  .lv header h1 { font-size:32px; flex:0 1 auto; }
+  .lv header .date { order:2; flex-basis:auto; align-self:flex-end; padding-bottom:5px; }
+  .lv header .right { order:3; }
+  .lv .wrap > :not(header):not(.panel) { margin-left:0; margin-right:0; }
+  .lv .panel { border-width:1px; border-radius:6px; }
+  .lv-nav-in { padding:0 12px; }
+  .lv-nav a { padding:0 13px; }
+  .lv-ind { left:11px; right:11px; }
+  .lv-foot { padding-left:18px; padding-right:18px; }
+}
+
+/* ── 움직임을 줄여 달라고 한 기기 ── */
+@media (prefers-reduced-motion:reduce) {
+  .lv-track { animation:none; }
+  .lv-run { overflow-x:auto; scrollbar-width:none; }
+  .lv-lamp, .lv-new i, .lv .panel > h2:first-child::before, .lv-it.chg { animation:none !important; }
+  .lv div.sum.lv-land, .lv div.sum.lv-quote.lv-land > b:first-child, .lv .lv-draw { animation:none; -webkit-mask-image:none; mask-image:none; background-image:none; }
+  .lv-new { transition:none; }
+}
+</style>
+</head><body>
+<div class="lv-tape" id="lv-tape" data-state="wait" role="region" aria-label="시세 전광판"><div class="lv-cap"><i class="lv-lamp"></i><span id="lv-age">연결 중</span></div><div class="lv-run" id="lv-run"><div class="lv-track" id="lv-track"></div></div></div>
+<nav class="lv-nav" aria-label="쪽 이동"><div class="lv-nav-in"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="qqq.html">QQQ</a><a href="mstr.html">MSTR</a><a href="disp.html">이격도</a><a href="btc.html">BTC</a><a href="fg.html">공탐</a><a href="cfg.html">가상자산 공탐</a><a href="fedwatch.html">FedWatch</a><span class="lv-sep" aria-hidden="true"></span><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html" class="cur" aria-current="page">명언<i class="lv-ind"></i></a><a href="tax.html">절세</a></div></nav>
+<script id="lv-js">
+/* live.js — "전광판" 스킨의 움직임.
+   원본 페이지의 계산 코드는 건드리지 않고 겉에서만 거든다: 전광판 띠, 칸마다 달린 등, 값이 들어올 때의 훑기, 그래프 드러내기, 새 시세 알림.
+   scripts/build_live.py 가 이 파일을 각 live/*.html 의 전광판 띠·메뉴 바로 뒤에 그대로 넣는다(띠와 메뉴가 첫 화면부터 제자리에 있도록). */
+(function () {
+  'use strict';
+  var D = document, W = window;
+  var RM = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function $(s, el) { return (el || D).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || D).querySelectorAll(s)); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* ───────── 0. 첫 화면: 메뉴 띠 제자리 ───────── */
+  var navIn = $('.lv-nav-in'), cur = $('.lv-nav a.cur');
+  if (navIn) {
+    var keep = parseFloat(ss('lv-nav-x')); if (keep > 0) navIn.scrollLeft = keep;      // 직전 쪽에서 보던 자리 그대로
+    if (cur) {                                                                          // 지금 쪽 이름이 가려져 있으면 가운데로
+      var r = cur.getBoundingClientRect(), n = navIn.getBoundingClientRect();
+      if (r.left < n.left + 16 || r.right > n.right - 16) navIn.scrollLeft += (r.left - n.left) - (n.width - r.width) / 2;
+    }
+    W.addEventListener('pagehide', function () { ss('lv-nav-x', String(navIn.scrollLeft)); });
+  }
+
+  /* ───────── 1. 전광판 띠 ───────── */
+  var KEY = 'lv-ticker-v1', tape = $('#lv-tape'), run = $('#lv-run'), track = $('#lv-track'), ageEl = $('#lv-age');
+  var T = null;          // 지금 띠에 보이는 시세
+  var base = null;       // 이 화면의 본문이 그려질 때의 시세 서명 (새 시세가 오면 이것과 비교)
+  var SPEED = 46;        // 초당 픽셀
+
+  // 점글자(Doto)의 소수점은 '+'처럼 보여서, 네모 점 하나로 바꿔 그린다
+  function led(s) { return esc(s).replace(/\./g, '<i class="lv-pt"></i>'); }
+  function price(v) { return v >= 10000 ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function val(i) { return i.p != null ? i.p : i.v != null ? i.v : i.plate; }
+  function sig(t) { return t && t.items ? t.items.map(function (i) { return (i.k || i.plate) + ':' + val(i); }).join('|') : ''; }
+
+  function itemHTML(it, changed) {
+    var cls = 'lv-it' + (changed ? ' chg' : ''), tag = it.href ? 'a' : 'span', href = it.href ? ' href="' + esc(it.href) + '"' : '';
+    var say = it.plate ? it.plate + (it.v != null ? ' ' + it.v : '') + (it.z ? ' ' + it.z : '')
+                       : it.k + ' ' + price(it.p) + (it.c == null ? '' : it.c > 0.004 ? ' 상승 ' : it.c < -0.004 ? ' 하락 ' : ' 보합 ') + (it.c == null ? '' : Math.abs(it.c).toFixed(2) + '%');
+    href += ' aria-label="' + esc(say) + '"';
+    if (it.plate) {                                   // 한글 이름표(+값): 공탐, 종가 날짜 등
+      var col = /^#[0-9a-f]{3,8}$/i.test(it.col || '') ? it.col : '';
+      var v = it.v != null ? '<span class="p"' + (col ? ' style="color:' + col + ';text-shadow:0 0 9px ' + col + '99"' : '') + '>' + led(String(it.v)) + '</span>' : '';
+      var z = it.z ? '<span class="lv-plate z"' + (col ? ' style="color:' + col + '"' : '') + '>' + esc(it.z) + '</span>' : '';
+      return '<' + tag + ' class="' + cls + '"' + href + '><span class="lv-plate">' + esc(it.plate) + '</span>' + v + z + '</' + tag + '>';
+    }
+    var c = it.c, dir = c > 0.004 ? 'up' : c < -0.004 ? 'dn' : 'fl';
+    return '<' + tag + ' class="' + cls + '"' + href + '><b>' + led(it.k) + '</b><span class="p">' + led(price(it.p)) + '</span>' +
+      (c == null ? '' : '<span class="c ' + dir + '">' + led(Math.abs(c).toFixed(2)) + '%</span>') + '</' + tag + '>';
+  }
+  function render(t, prev) {
+    if (!track || !t || !t.items || !t.items.length) return;
+    var old = {}; if (prev && prev.items) prev.items.forEach(function (i) { old[i.k || i.plate] = val(i); });
+    var one = t.items.map(function (i) { var o = old[i.k || i.plate]; return itemHTML(i, o != null && o !== val(i)); }).join('');
+    track.innerHTML = '<div class="lv-set">' + one + '</div>';
+    T = t; fit(); tick();
+  }
+  // 띠 길이에 맞춰 벌 수와 속도를 정하고, 위치를 시계에 맞춘다 → 다른 쪽으로 넘어가도 같은 자리에서 이어 흐름
+  function fit() {
+    if (!track || !track.firstElementChild) return;
+    var set = track.firstElementChild, w = set.getBoundingClientRect().width; if (!w) return;
+    if (RM) { while (track.children.length > 1) track.removeChild(track.lastChild); return; }
+    var need = Math.max(2, Math.ceil((run ? run.clientWidth : 0) / w) + 1);
+    while (track.children.length < need) { var c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.appendChild(c); }
+    while (track.children.length > need) track.removeChild(track.lastChild);
+    var dur = w / SPEED;
+    track.style.setProperty('--lv-w', w.toFixed(1) + 'px');
+    track.style.setProperty('--lv-dur', dur.toFixed(2) + 's');
+    track.style.animationDelay = (-((Date.now() / 1000) % dur)).toFixed(2) + 's';
+  }
+  function tick() {
+    if (!tape || !ageEl) return;
+    if (!T || !T.ts) { ageEl.textContent = '연결 중'; tape.dataset.state = 'wait'; return; }
+    var m = Math.max(0, Math.round((Date.now() - T.ts) / 60000));
+    ageEl.textContent = m < 1 ? '방금 갱신' : m < 60 ? m + '분 전' : m < 60 * 36 ? Math.round(m / 60) + '시간 전' : Math.round(m / 1440) + '일 전';
+    tape.dataset.state = m <= 50 ? 'live' : m <= 60 * 26 ? 'late' : 'dead';
+    tape.title = '시세 자료가 마지막으로 갱신된 때: ' + new Date(T.ts).toLocaleString('ko-KR');
+  }
+  /* 띠에 흐르는 값: 각 쪽이 읽는 것과 같은 자료 파일에서 마지막 값만 뽑는다(계산식도 그 쪽들과 같게).
+     live/ticker.json 이 있고 40분 안에 만들어진 것이면(= scripts/build_live.py 가 주기적으로 도는 중) 그걸 먼저 쓴다 — 훨씬 가볍다. */
+  var TTL = 9 * 60000;                                // 자료 파일은 10분 단위로 새로 받게 되어 있다
+  function save(t) { try { localStorage.setItem(KEY, JSON.stringify(t)); } catch (e) {} }
+  function cached() { try { var t = JSON.parse(localStorage.getItem(KEY) || 'null'); return t && t.items && t.at ? t : null; } catch (e) { return null; } }
+  function getJSON(name) {                            // 상대 주소 → (머리의 fetch 보정으로) 한 단계 위 폴더의 원본 자료
+    return fetch(name + '?' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function pct(a, b) { return Math.round((a / b - 1) * 10000) / 100; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function stamp(d) { var t = d && d.updated ? Date.parse(d.updated) : NaN; return isNaN(t) ? 0 : t; }
+  function daily(k, href, d, key) {                   // d.ohlc[key] = [[ts,o,h,l,c],…] 일봉 → 마지막 종가와 전일 대비
+    var rows = d && d.ohlc && d.ohlc[key], n = rows ? rows.length : 0;
+    return n >= 2 && rows[n - 1][4] && rows[n - 2][4] ? { k: k, p: r2(rows[n - 1][4]), c: pct(rows[n - 1][4], rows[n - 2][4]), href: href } : null;
+  }
+  function chartItem(k, href, ch, f) {                // tq.json 의 차트 배열 → 마지막 값과 전일 대비
+    var a = ch && ch[f], n = a ? a.length : 0;
+    return n >= 2 && a[n - 1] && a[n - 2] ? { k: k, p: r2(a[n - 1]), c: pct(a[n - 1], a[n - 2]), href: href } : null;
+  }
+  function zone5(v, a, b, c, d) { return v < a ? 0 : v < b ? 1 : v < c ? 2 : v < d ? 3 : 4; }
+  var ZCOL = ['#f23645', '#f0a030', '#c9cfd8', '#8be37a', '#5ad445'], ZKR = ['극단적 공포', '공포', '중립', '탐욕', '극단적 탐욕'];
+  function compose(S) {                               // S = 받은 자료 묶음. 없는 것은 그 칸만 빠진다
+    var items = [], ts = 0, sc = S.sc && S.sc.data, tq = S.tq, cf = S.cf;
+    [S.tq, S.cf, S.so, S.ms, S.bt].forEach(function (d) { ts = Math.max(ts, stamp(d)); });
+    if (S.sc && S.sc.at) ts = Math.max(ts, Date.parse(S.sc.at) || 0);
+    var date = (sc && sc.date) || (tq && tq.spx && tq.spx.date);
+    if (date) items.push({ plate: (+date.slice(5, 7)) + '/' + (+date.slice(8, 10)) + ' ' + (sc && sc.bar_final === false ? '장중' : '종가'), href: 'spband.html' });
+    if (tq && tq.spx) items.push(chartItem('S&P500', 'spband.html', tq.spx.chart, 'idx'));
+    if (tq && tq.qqq) items.push(chartItem('QQQ', 'qqq.html', tq.qqq.chart, 'idx'));
+    if (tq && tq.spx) items.push(chartItem('TQQQ', 'analysis.html', tq.spx.chart, 'tq'));
+    items.push(daily('SOXL', 'soxl.html', S.so, 'SOXL_1d'), daily('MSTR', 'mstr.html', S.ms, 'MSTR_1d'), daily('BTC', 'btc.html', S.bt, 'BTC_1d'));
+    var fg = tq && tq.fg;                             // 공탐: fg.html 과 같은 값·같은 색 기준
+    if (fg && fg.score != null) {
+      var z = zone5(fg.score, 25, 45, 55, 75), kr = { 'extreme fear': ZKR[0], 'fear': ZKR[1], 'neutral': ZKR[2], 'greed': ZKR[3], 'extreme greed': ZKR[4] }[fg.rating] || fg.rating || '';
+      items.push({ plate: '공탐', v: +fg.score.toFixed(0), z: kr, col: ZCOL[z], href: 'fg.html' });
+    }
+    if (cf && cf.v && cf.v.length) {                  // 가상자산 공탐: cfg.html 과 같은 값·같은 기준
+      var v = cf.now && cf.now.v != null ? cf.now.v : cf.v[cf.v.length - 1], zc = zone5(v, 20, 40, 60, 80);
+      items.push({ plate: '가상자산 공탐', v: v, z: ZKR[zc], col: ZCOL[zc], href: 'cfg.html' });
+    }
+    return { ts: ts || Date.now(), at: Date.now(), items: items.filter(Boolean) };
+  }
+
+  var polling = null;
+  function poll() {
+    if (polling) return polling;
+    var prev = T;
+    function show(t, final) {
+      if (!t.items.length) return;
+      render(t, final && prev && sig(prev) !== sig(t) ? prev : null);
+      if (final) { save(t); if (base == null) base = sig(t); }
+    }
+    polling = fetch(new URL('ticker.json', location.href).href + '?' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (t) {
+        if (t && t.items && t.ts && Date.now() - t.ts < 40 * 60000) { t.at = Date.now(); show(t, true); return t; }
+        var S = {};                                   // 가벼운 것부터 받아 먼저 띄우고, 무거운 일봉 파일은 뒤이어
+        return Promise.all([getJSON('simple_check.json'), getJSON('tq.json'), getJSON('cfg_hist.json')]).then(function (a) {
+          S.sc = a[0]; S.tq = a[1]; S.cf = a[2];
+          if (!T) show(compose(S), false);
+          return Promise.all([getJSON('soxl_data.json'), getJSON('mstr_data.json'), getJSON('btc_data.json')]);
+        }).then(function (a) {
+          S.so = a[0]; S.ms = a[1]; S.bt = a[2];
+          var t2 = compose(S); show(t2, true); return t2.items.length ? t2 : null;
+        });
+      }).catch(function () { return null; }).then(function (t) { polling = null; return t; });
+    return polling;
+  }
+  function stale() { return !T || !T.at || Date.now() - T.at > TTL; }
+
+  /* ───────── 2. 새 시세가 왔을 때 ───────── */
+  var pill = null;
+  function refreshPage() {
+    var b = $('#refresh'); hidePill(); base = sig(T);
+    if (b) b.click(); else location.reload();
+  }
+  function showPill() {
+    if (!pill) {
+      pill = D.createElement('button'); pill.type = 'button'; pill.className = 'lv-new';
+      pill.innerHTML = '<i></i>새 시세가 들어왔어요 · 화면 갱신';
+      pill.addEventListener('click', refreshPage); D.body.appendChild(pill);
+    }
+    requestAnimationFrame(function () { pill.classList.add('on'); });
+  }
+  function hidePill() { if (pill) pill.classList.remove('on'); }
+  function changed(t) { return !!(t && base != null && sig(t) !== base); }
+
+  var hiddenAt = 0;
+  D.addEventListener('visibilitychange', function () {
+    if (D.hidden) { hiddenAt = Date.now(); return; }
+    fit(); tick();
+    var away = hiddenAt ? Date.now() - hiddenAt : 0;
+    if (stale()) poll().then(function (t) {          // 1분 넘게 자리를 비웠다 돌아왔고 시세가 달라졌으면 알아서 갱신
+      if (changed(t)) { if (away > 60000) refreshPage(); else showPill(); }
+    });
+  });
+  setInterval(function () {
+    tick();
+    if (!D.hidden && stale()) poll().then(function (t) { if (changed(t)) showPill(); });
+  }, 30000);
+
+  /* ───────── 3. 그래프가 그려지는 순간 (Plotly가 js-plotly-plot 클래스를 붙이면 CSS 신호 lv-plot 이 한 번 뜬다) ───────── */
+  D.addEventListener('animationstart', function (e) {
+    if (e.animationName !== 'lv-plot') return;
+    var gd = e.target, box = gd.closest ? gd.closest('.plotbox') : null;
+    if (gd.dataset.lvPlot) return; gd.dataset.lvPlot = '1';                 // 그래프 하나에 한 번만 (CSS 신호도 이 표시가 붙으면 꺼진다)
+    if (box && box.scrollWidth > box.clientWidth + 4 && !box.dataset.moved) { box.scrollLeft = box.scrollWidth; box.dataset.moved = 1; }   // 휴대폰: 최근 쪽부터
+    if (RM) return;
+    var t = box || gd; t.classList.add('lv-draw');
+    setTimeout(function () { t.classList.remove('lv-draw'); }, 1250);
+  }, true);
+
+  /* ───────── 4. 본문이 준비되면: 칸마다 달린 등 + 값이 들어올 때 훑기 ───────── */
+  var NUM = /^[\s$₩]*[+\-−]?[\d,]+(\.\d+)?%?\s*$/;
+  function land(el, animate) {
+    var txt = el.textContent || '';
+    if (!txt.trim() || txt.indexOf('불러오는 중') >= 0) return;
+    var b = el.firstElementChild;                    // 맨 앞이 굵은 숫자면 '시세 줄'로 크게
+    var isQuote = !!(b && b.tagName === 'B' && el.firstChild === b && NUM.test(b.textContent));
+    el.classList.toggle('lv-quote', isQuote);
+    if (!animate || RM || el._lvOff) return;
+    var now = Date.now(); el._lvHits = (el._lvHits || []).filter(function (x) { return now - x < 20000; }); el._lvHits.push(now);
+    if (el._lvHits.length > 3) { el._lvOff = true; return; }                       // 쉴 새 없이 바뀌는 줄(초읽기 등)은 훑지 않는다
+    if (el._lvAt && now - el._lvAt < 1500) return; el._lvAt = now;
+    el.classList.remove('lv-land'); void el.offsetWidth; el.classList.add('lv-land');
+    setTimeout(function () { el.classList.remove('lv-land'); }, 1100);
+  }
+  function paneState(p) {
+    if (p.querySelector('.err')) return 'err';
+    return (p.textContent || '').indexOf('불러오는 중') >= 0 ? 'load' : 'ok';
+  }
+  function boot() {
+    $$('.wrap div.sum').forEach(function (el) {
+      land(el, false);                               // 이미 그려진 줄은 조용히 모양만
+      new MutationObserver(function () { land(el, true); }).observe(el, { childList: true });
+    });
+    var timer = 0, wrap = $('.wrap');
+    function scan() { timer = 0; $$('.wrap .panel').forEach(function (p) { var s = paneState(p); if (p.dataset.lv !== s) p.dataset.lv = s; }); }
+    if (wrap) new MutationObserver(function () { if (!timer) timer = setTimeout(scan, 350); }).observe(wrap, { childList: true, subtree: true, characterData: true });
+    scan();
+    D.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#refresh') : null;
+      if (b) { b.classList.add('lv-busy'); setTimeout(function () { b.classList.remove('lv-busy'); }, 1200); }
+    });
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+
+  if (D.fonts && D.fonts.ready) D.fonts.ready.then(fit);
+  W.addEventListener('resize', fit);
+  W.addEventListener('pageshow', function (e) { if (e.persisted) { fit(); tick(); if (stale()) poll(); } });
+
+  // 시작: 저장해 둔 시세로 곧바로 띠를 켜고(본문과 같은 때의 값으로 본다), 오래됐으면 새로 받아 온다
+  var c0 = cached();
+  if (c0) { render(c0, null); if (!stale()) base = sig(c0); } else tick();
+  if (stale()) poll();
+})();
+</script>
+<div class="wrap">
+  <header>
+    <h1>투자 명언</h1>
+  </header>
+  <div class="panel"><h2>워런 버핏<span class="desc">버크셔 해서웨이 회장 · 가치투자</span></h2><ol class="q"><li><div class="ko">규칙 1: 절대 돈을 잃지 마라. 규칙 2: 규칙 1을 절대 잊지 마라.</div><div class="en">Rule No. 1: Never lose money. Rule No. 2: Never forget rule No. 1.</div></li><li><div class="ko">남들이 탐욕스러울 때 두려워하고, 남들이 두려워할 때 탐욕스러워져라.</div><div class="en">Be fearful when others are greedy and greedy when others are fearful.</div></li><li><div class="ko">가격은 당신이 내는 것이고, 가치는 당신이 얻는 것이다.</div><div class="en">Price is what you pay; value is what you get.</div></li><li><div class="ko">우리가 가장 좋아하는 보유 기간은 영원이다.</div><div class="en">Our favorite holding period is forever.</div></li><li><div class="ko">썰물이 빠져야 누가 벌거벗고 수영했는지 알 수 있다.</div><div class="en">Only when the tide goes out do you discover who&#x27;s been swimming naked.</div></li></ol></div>
+  <div class="panel"><h2>찰리 멍거<span class="desc">버크셔 해서웨이 부회장</span></h2><ol class="q"><li><div class="ko">큰돈은 사고파는 데서가 아니라 기다리는 데서 나온다.</div><div class="en">The big money is not in the buying and selling, but in the waiting.</div></li><li><div class="ko">복리의 첫 번째 규칙: 불필요하게 끊지 마라.</div><div class="en">The first rule of compounding: Never interrupt it unnecessarily.</div></li><li><div class="ko">뒤집어라, 항상 뒤집어 생각하라.</div><div class="en">Invert, always invert.</div></li><li><div class="ko">원래 쉬운 게 아니다. 쉽다고 생각하는 사람은 어리석은 것이다.</div><div class="en">It&#x27;s not supposed to be easy. Anyone who finds it easy is stupid.</div></li><li><div class="ko">매일 아침 일어났을 때보다 조금 더 현명해지려고 노력하며 하루를 보내라.</div><div class="en">Spend each day trying to be a little wiser than you were when you woke up.</div></li></ol></div>
+  <div class="panel"><h2>벤저민 그레이엄<span class="desc">《현명한 투자자》 저자 · 가치투자의 아버지</span></h2><ol class="q"><li><div class="ko">단기적으로 시장은 투표 기계지만, 장기적으로는 저울이다.</div><div class="en">In the short run, the market is a voting machine but in the long run, it is a weighing machine.</div></li><li><div class="ko">투자자의 가장 큰 문제, 심지어 최악의 적은 바로 자기 자신일 가능성이 크다.</div><div class="en">The investor&#x27;s chief problem—and even his worst enemy—is likely to be himself.</div></li><li><div class="ko">현명한 투자자는 낙관론자에게 팔고 비관론자에게서 사는 현실주의자다.</div><div class="en">The intelligent investor is a realist who sells to optimists and buys from pessimists.</div></li><li><div class="ko">건전한 투자의 비결을 세 단어로 줄이면 &#x27;안전 마진&#x27;이다.</div><div class="en">…we venture the motto, Margin of Safety.</div></li><li><div class="ko">투자란 철저한 분석을 통해 원금의 안전과 적절한 수익을 약속하는 행위다. 그렇지 않으면 투기다.</div><div class="en">An investment operation is one which, upon thorough analysis, promises safety of principal and an adequate return. Operations not meeting these requirements are speculative.</div></li></ol></div>
+  <div class="panel"><h2>피터 린치<span class="desc">마젤란 펀드 매니저 · 13년 연 29%</span></h2><ol class="q"><li><div class="ko">무엇을 가졌는지, 왜 가졌는지 알아라.</div><div class="en">Know what you own, and know why you own it.</div></li><li><div class="ko">조정 그 자체보다, 조정에 대비하거나 예측하려다 잃은 돈이 훨씬 많다.</div><div class="en">Far more money has been lost by investors preparing for corrections, or trying to anticipate corrections, than has been lost in corrections themselves.</div></li><li><div class="ko">주식으로 돈을 버는 진짜 열쇠는 겁먹고 빠져나오지 않는 것이다.</div><div class="en">The real key to making money in stocks is not to get scared out of them.</div></li><li><div class="ko">이 업계에서는 잘해도 열 번 중 여섯 번 맞는다.</div><div class="en">In this business, if you&#x27;re good, you&#x27;re right six times out of ten.</div></li><li><div class="ko">모든 주식 뒤에는 기업이 있다. 그 기업이 무엇을 하는지 알아내라.</div><div class="en">Behind every stock is a company. Find out what it&#x27;s doing.</div></li></ol></div>
+  <div class="panel"><h2>존 보글<span class="desc">뱅가드 창업자 · 인덱스펀드의 아버지</span></h2><ol class="q"><li><div class="ko">건초 더미에서 바늘을 찾지 마라. 그냥 건초 더미를 사라.</div><div class="en">Don&#x27;t look for the needle in the haystack. Just buy the haystack!</div></li><li><div class="ko">시간은 당신의 친구이고, 충동은 당신의 적이다.</div><div class="en">Time is your friend; impulse is your enemy.</div></li><li><div class="ko">주식시장은 투자라는 본업을 방해하는 거대한 소음이다.</div><div class="en">The stock market is a giant distraction to the business of investing.</div></li><li><div class="ko">투자에서는 비용을 내지 않은 만큼 얻는다.</div><div class="en">In investing, you get what you don&#x27;t pay for.</div></li><li><div class="ko">계획을 지켜라. (Stay the course)</div><div class="en">Stay the course.</div></li></ol></div>
+  <div class="panel"><h2>하워드 막스<span class="desc">오크트리 캐피털 공동창업자</span></h2><ol class="q"><li><div class="ko">예측할 수는 없다. 대비할 수는 있다.</div><div class="en">You can&#x27;t predict. You can prepare.</div></li><li><div class="ko">너무 시대를 앞서가는 것은 틀린 것과 구별되지 않는다.</div><div class="en">Being too far ahead of your time is indistinguishable from being wrong.</div></li><li><div class="ko">규칙 1: 대부분은 순환한다. 규칙 2: 가장 큰 기회와 손실은 사람들이 규칙 1을 잊을 때 온다.</div><div class="en">Rule No. 1: Most things will prove to be cyclical. Rule No. 2: Some of the greatest opportunities for gain and loss come when other people forget Rule No. 1.</div></li><li><div class="ko">평균 수심 150cm인 강을 건너다 빠져 죽은 키 180cm의 남자를 잊지 마라.</div><div class="en">Never forget the six-foot-tall man who drowned crossing the stream that was five feet deep on average.</div></li><li><div class="ko">세상에서 가장 위험한 것은 위험이 없다는 믿음이 널리 퍼지는 것이다.</div><div class="en">The riskiest thing in the world is the widespread belief that there&#x27;s no risk.</div></li></ol></div>
+  <div class="status">영문은 원문, 한국어는 번역입니다. 그레이엄의 '투표 기계·저울'은 버핏이 스승의 말로 소개하며 널리 알려졌습니다.</div>
+</div>
+<footer class="lv-foot"><span>숫자와 신호는 기존 화면과 같은 계산을 그대로 씁니다.</span><a href="../quotes.html">기존 화면으로 보기</a></footer>
+</body></html>

@@ -1,0 +1,706 @@
+<!doctype html>
+<html class="lv" lang="ko"><head><meta charset="utf-8">
+<!-- 자동 생성: scripts/build_live.py 가 ../fedwatch.html(원본)에 전광판 스킨을 입혀 만든 파일. 직접 고치지 말고 원본이나 live/live.css · live/live.js 를 고칠 것. -->
+<meta name="theme-color" content="#07080a">
+<link rel="preload" href="fonts/oxanium.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/doto-led.woff" as="font" type="font/woff" crossorigin>
+<script>/* live: 자료(json)는 원본과 같은 것을 쓴다 — 상대 주소를 한 단계 위 폴더 기준으로 읽음 */(function(){var B=new URL('../',location.href),f=window.fetch;if(!f)return;window.fetch=function(u,o){try{if(typeof u==='string'&&!/^[a-z][a-z0-9+.-]*:|^\/|^#/i.test(u))u=new URL(u,B).href;}catch(e){}return f.call(this,u,o);};})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FedWatch</title>
+<style>
+  .lvl { position:relative; overflow:hidden; }
+  .lvl .top2 { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+  .lvl .name { font-size:30px; font-weight:900; letter-spacing:1px; color:var(--lc); text-shadow:0 0 18px var(--lc); animation:glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 0%,100%{ text-shadow:0 0 8px var(--lc);} 50%{ text-shadow:0 0 26px var(--lc), 0 0 2px #fff; } }
+  .lvl .rate { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .lvl .sub2 { font-size:13px; color:#c9cfd8; line-height:1.65; }
+  .thermo { position:relative; height:26px; border-radius:13px; margin:30px 0 44px; display:flex; overflow:visible; }
+  .thermo .seg { position:relative; height:100%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:rgba(255,255,255,.85); opacity:.38; transition:opacity .6s; }
+  .thermo .seg:first-child { border-radius:13px 0 0 13px; } .thermo .seg:last-child { border-radius:0 13px 13px 0; }
+  .thermo .seg.on { opacity:1; box-shadow:0 0 18px var(--sc); animation:segp 1.8s ease-in-out infinite; }
+  @keyframes segp { 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.35);} }
+  .thermo .pin { position:absolute; top:-26px; transform:translateX(-50%); transition:left 1.6s cubic-bezier(.2,.9,.2,1); text-align:center; font-size:11px; white-space:nowrap; }
+  .thermo .pin b { display:block; font-size:12px; color:#fff; }
+  .thermo .pin::after { content:''; display:block; margin:2px auto 0; width:3px; height:34px; background:#fff; border-radius:2px; box-shadow:0 0 10px #fff; }
+  .thermo .pin.ghost { top:auto; bottom:-48px; color:var(--muted); } .thermo .pin.ghost::after { display:none; } .thermo .pin.ghost::before { content:''; display:block; margin:0 auto 2px; width:2px; height:30px; background:repeating-linear-gradient(#ff9f68 0 4px,transparent 4px 7px); }
+  @media (max-width:640px){ .thermo .seg { font-size:0; } }
+  .thermo .tk { position:absolute; bottom:-16px; transform:translateX(-50%); font-size:10px; color:var(--muted); }
+  .bands { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; } @media (max-width:640px){ .bands { grid-template-columns:repeat(2,1fr); } }
+  .bands div { border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:11.5px; color:var(--muted); line-height:1.5; } .bands div b { color:var(--bc); font-size:12.5px; } .bands div.on { border-color:var(--bc); background:color-mix(in srgb,var(--bc) 12%,transparent); color:#dfe3ea; }
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --fg:#e6e9ee; --muted:#8a93a3; --accent:#ff8c42; color-scheme:dark;
+    --hike:#ff9f68; --hold:#8a93a3; --cut:#5ec8f2; --live:#3ddc84; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif; }
+  .wrap { padding:12px 12px 48px; max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+  h1 { font-size:20px; margin:0; } .date { color:var(--muted); font-size:12px; }
+  .nav { display:flex; flex-wrap:wrap; gap:4px; } .nav a { font-size:12px; padding:5px 10px; border-radius:6px; color:var(--muted); text-decoration:none; border:1px solid transparent; } .nav a.cur { color:var(--fg); border-color:var(--line); background:var(--panel); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .panel > h2 { margin:0; padding:10px 14px; font-size:14px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline; border-bottom:1px solid var(--line); }
+  .panel > h2 .desc { color:var(--muted); font-weight:400; font-size:12px; }
+  .body { padding:14px; display:flex; flex-direction:column; gap:12px; font-size:13.5px; line-height:1.7; }
+  .muted { color:var(--muted); } .fine { font-size:11.5px; color:var(--muted); line-height:1.6; }
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--live); font-weight:700; }
+  .live i { width:8px; height:8px; border-radius:50%; background:var(--live); box-shadow:0 0 0 0 rgba(61,220,132,.7); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(61,220,132,.6)} 70%{box-shadow:0 0 0 9px rgba(61,220,132,0)} 100%{box-shadow:0 0 0 0 rgba(61,220,132,0)} }
+  .stale .live { color:#f0b429; } .stale .live i { background:#f0b429; animation:none; }
+  /* 히어로 */
+  .hero { position:relative; border-radius:16px; padding:18px 18px 16px; border:1px solid rgba(255,159,104,.35);
+    background:radial-gradient(120% 140% at 0% 0%, rgba(255,159,104,.16), transparent 55%), radial-gradient(100% 120% at 100% 100%, rgba(94,200,242,.12), transparent 60%), var(--panel); overflow:hidden; }
+  .hero .top { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; justify-content:space-between; }
+  .hero .meet { font-size:13px; color:#c9cfd8; } .hero .meet b { color:#fff; font-size:15px; }
+  .cd { display:flex; gap:6px; align-items:flex-end; font-variant-numeric:tabular-nums; }
+  .cd div { background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:8px; padding:4px 8px; text-align:center; min-width:46px; }
+  .cd b { display:block; font-size:20px; line-height:1.1; } .cd span { font-size:10px; color:var(--muted); }
+  .hero .main { display:grid; grid-template-columns:auto 1fr; gap:6px 22px; align-items:end; margin-top:14px; } @media (max-width:640px){ .hero .main { grid-template-columns:1fr; } }
+  .bigp .k { font-size:12px; color:var(--muted); } .bigp .v { font-size:56px; font-weight:900; line-height:1; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+  .bigp .v small { font-size:22px; font-weight:800; margin-left:2px; }
+  .why { margin-top:8px; max-width:520px; font-size:11px; line-height:1.55; color:var(--muted); } .why .wh { font-size:11.5px; margin-bottom:2px; } .why .wh span { opacity:.7; }
+  .chg { display:inline-flex; gap:6px; margin-top:8px; flex-wrap:wrap; } .chg span { font-size:11.5px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .up { color:#ff9f68; } .dn { color:#5ec8f2; } .flat { color:var(--muted); }
+  .bar3 { display:flex; height:22px; border-radius:11px; overflow:hidden; background:rgba(255,255,255,.05); }
+  .bar3 i { display:flex; align-items:center; justify-content:center; height:100%; font-style:normal; font-size:11px; font-weight:800; color:#0f1216; width:0; transition:width 1.1s cubic-bezier(.2,.8,.2,1); white-space:nowrap; overflow:hidden; }
+  .legend3 { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; margin-top:6px; } .legend3 b { font-variant-numeric:tabular-nums; }
+  .hero .exp { font-size:12.5px; color:#c9cfd8; margin-top:8px; }
+  .minis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:640px){ .minis { grid-template-columns:1fr; } }
+  .mini { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:rgba(255,255,255,.02); }
+  .mini .k { font-size:12px; color:var(--muted); } .mini .v { font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; } .mini .s { font-size:12px; color:#c9cfd8; }
+  .mini .bar3 { height:8px; margin:6px 0 4px; } .mini .bar3 i { font-size:0; }
+  /* CME 표 */
+  .tbl { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { padding:6px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; font-variant-numeric:tabular-nums; }
+  th { color:var(--muted); font-weight:500; white-space:nowrap; } td.r, th.r { text-align:right; white-space:nowrap; }
+  table.fut td, table.fut th { text-align:center; } table.fut td { font-weight:700; }
+  table.mx { border-collapse:separate; border-spacing:2px; } table.mx th { text-align:center; font-size:11.5px; line-height:1.3; }
+  table.mx td { text-align:center; border:0; border-radius:6px; padding:7px 4px; font-weight:600; min-width:54px; white-space:nowrap; transition:background .6s; }
+  table.mx td.md { text-align:left; color:#c9cfd8; font-weight:500; min-width:84px; } table.mx th.curr { color:#fff; }
+  table.mx td.z { color:#4b5361; font-weight:400; }
+  .news { display:grid; gap:2px; } .news a { color:var(--fg); text-decoration:none; } .news a:hover { text-decoration:underline; }
+  .news .row { display:grid; grid-template-columns:78px 1fr; gap:8px; padding:5px 0; border-bottom:1px solid var(--line); font-size:12.5px; line-height:1.5; } .news .tm { color:var(--muted); font-variant-numeric:tabular-nums; } .news .src { color:var(--muted); font-size:11.5px; }
+  .tag { display:inline-block; padding:0 6px; border-radius:4px; font-size:11px; margin-left:4px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .tag.hike { color:var(--hike); } .tag.cut { color:var(--cut); }
+  .snip { color:var(--muted); font-size:11.5px; margin-top:2px; }
+  .fwc { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } @media (max-width:640px){ .fwc { grid-template-columns:1fr; } }
+  .fwc > div { border:1px solid var(--line); border-radius:10px; padding:10px 12px; } .fwc .k { font-size:11.5px; color:var(--muted); } .fwc .v { font-size:21px; font-weight:800; font-variant-numeric:tabular-nums; } .fwc .s { font-size:12px; color:var(--muted); }
+  details { font-size:13px; line-height:1.7; color:#c9cfd8; }
+  details summary { cursor:pointer; color:var(--accent); font-size:12.5px; list-style:none; display:inline-flex; align-items:center; gap:6px; padding:2px 9px; border:1px solid rgba(255,140,66,.35); border-radius:999px; user-select:none; }
+  details summary::-webkit-details-marker { display:none; } details summary::before { content:'＋'; font-weight:700; } details[open] summary::before { content:'－'; } details[open] summary { background:rgba(255,140,66,.1); }
+  details .in { margin-top:6px; padding:9px 11px; border-left:3px solid rgba(255,140,66,.5); background:rgba(255,255,255,.03); border-radius:0 8px 8px 0; }
+  .fade { animation:fade .6s ease both; } @keyframes fade { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+  .flash { animation:flash 1.2s ease; } @keyframes flash { 0%{background:rgba(255,159,104,.35)} 100%{background:transparent} }
+</style>
+<style id="lv-css">
+/* live.css — "전광판" 스킨.
+   원본 페이지(루트의 *.html) 위에 덧입히는 겉모습만 담는다. 계산·데이터 코드는 건드리지 않는다.
+   scripts/build_live.py 가 이 파일을 각 live/*.html 의 <head> 끝에 그대로 넣는다 — 고친 뒤에는 그 스크립트를 한 번 돌리면 된다(워크플로가 15분마다 돌림).
+   색: 판 #07080a · 칸 #0e1014 · 눈금 #232730 · 글자 #eef0f4 · 흐림 #9099a8 · 호박(등) #ffb300 · 초록 등 #3ee07a
+   글자: 한글 = 기기 고딕, 숫자·영문 = Oxanium(LV Num), 전광판 띠 = Doto 점글자(LV Led) */
+
+@font-face { font-family:"LV Num"; src:url(fonts/oxanium.woff) format("woff"); font-weight:400 800; font-style:normal; font-display:swap;
+  unicode-range:U+0021-007E,U+00B1,U+00D7,U+2212; }
+@font-face { font-family:"LV Led"; src:url(fonts/doto-led.woff) format("woff"); font-weight:900; font-style:normal; font-display:swap; }
+
+/* ── 바탕 ── */
+html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#9099a8;
+  --lv-amber:#ffb300; --lv-lamp:#3ee07a; --lv-red:#ff4d5e; --lv-ink:#040405; --lv-raise:#15181e;
+  background:var(--bg); scroll-padding-top:60px; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+.lv body { padding:0; gap:0; background:var(--bg);
+  font-family:"LV Num","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; }
+.lv :focus-visible { outline:2px solid var(--lv-amber); outline-offset:2px; border-radius:4px; }
+.lv ::selection { background:rgba(255,179,0,.32); }
+
+/* ── 전광판 띠 ── */
+.lv-tape { position:relative; display:flex; align-items:stretch; height:38px; overflow:hidden; background-color:var(--lv-ink);
+  background-image:radial-gradient(circle at 1.5px 1.5px,#17191e 1px,transparent 1.3px); background-size:4px 4px;
+  border-bottom:1px solid #1b1e24; view-transition-name:lv-tape; }
+.lv-cap { flex:none; display:flex; align-items:center; gap:7px; padding:0 9px 0 12px; position:relative; z-index:2;
+  font-size:11.5px; font-weight:700; color:#c9ced8; white-space:nowrap; background:var(--lv-ink); box-shadow:12px 0 12px var(--lv-ink); }
+.lv-lamp { width:8px; height:8px; border-radius:50%; flex:none; background:#4a505c; }
+.lv-tape[data-state="live"] .lv-lamp { background:var(--lv-lamp); animation:lv-ping 1.9s ease-out infinite; }
+.lv-tape[data-state="late"] .lv-lamp { background:var(--lv-amber); box-shadow:0 0 8px rgba(255,179,0,.7); }
+.lv-tape[data-state="dead"] .lv-lamp { background:var(--lv-red); animation:lv-blink 1.1s steps(1,end) infinite; }
+.lv-tape[data-state="dead"] .lv-cap { color:#ff9aa3; }
+.lv-run { flex:1; min-width:0; display:flex; align-items:center; overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%); }
+.lv-track { flex:none; display:flex; align-items:center; white-space:nowrap; will-change:transform;
+  animation:lv-marquee var(--lv-dur,60s) linear infinite; }
+.lv-set { flex:none; display:flex; align-items:center; }
+.lv-run:hover .lv-track { animation-play-state:paused; }
+.lv-it { display:inline-flex; align-items:baseline; gap:8px; padding:0 15px; text-decoration:none;
+  font:900 18px/38px "LV Led",ui-monospace,"Courier New",monospace; color:#f5f6f8; text-shadow:0 0 8px rgba(255,255,255,.22); }
+.lv-it b { font-weight:900; color:var(--lv-amber); text-shadow:0 0 9px rgba(255,179,0,.6); }
+.lv-it .c { display:inline-flex; align-items:baseline; }
+.lv-it .c::before { content:""; align-self:center; margin-right:5px; border:5.5px solid transparent; }
+.lv-it .c.up { color:#22e3a0; text-shadow:0 0 9px rgba(34,227,160,.55); }
+.lv-it .c.up::before { border-top:0; border-bottom:8px solid currentColor; }
+.lv-it .c.dn { color:#ff4d5e; text-shadow:0 0 9px rgba(255,77,94,.6); }
+.lv-it .c.dn::before { border-bottom:0; border-top:8px solid currentColor; }
+.lv-it .c.fl { color:#aab1bd; }
+.lv-it .c.fl::before { border:0; width:9px; height:3px; background:currentColor; }
+.lv-pt { display:inline-block; width:.2em; height:.2em; margin:0 .1em; background:currentColor; box-shadow:0 0 6px currentColor; }
+/* 한글 표찰: 전광판에 붙은 인쇄 명판처럼 — 바뀌지 않는 이름표는 명판, 바뀌는 값은 점글자 */
+.lv-plate { align-self:center; padding:2px 6px 1px; border:1px solid #3a3f49; border-radius:3px; background:#0b0c10;
+  font:700 11px/1.35 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; color:#c9ced8; text-shadow:none; letter-spacing:0; }
+.lv-plate.z { border-color:currentColor; background:transparent; }
+.lv-it.chg { animation:lv-chg 1.4s ease-out; }
+
+/* ── 메뉴 띠 ── */
+.lv-nav { position:sticky; top:0; z-index:60; background:rgba(7,8,10,.86); border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:saturate(1.5) blur(14px); backdrop-filter:saturate(1.5) blur(14px); view-transition-name:lv-nav; }
+.lv-nav-in { display:flex; align-items:stretch; gap:0; max-width:1650px; margin:0 auto; padding:0 4px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
+.lv-nav-in::-webkit-scrollbar { display:none; }
+.lv-nav a { position:relative; flex:none; display:flex; align-items:center; height:44px; padding:0 11px; white-space:nowrap;
+  font-size:13.5px; font-weight:600; color:var(--muted); text-decoration:none; transition:color .15s; }
+.lv-nav a:hover { color:var(--fg); }
+.lv-nav a.cur { color:#fff; font-weight:800; }
+.lv-ind { position:absolute; left:9px; right:9px; bottom:0; height:3px; border-radius:3px 3px 0 0; background:var(--lv-amber);
+  box-shadow:0 0 14px 1px rgba(255,179,0,.75); view-transition-name:lv-ind; }
+.lv-sep { flex:none; width:1px; margin:14px 7px; background:#2f343d; }
+
+/* ── 쪽 머리 ── */
+.lv .wrap { padding:0 0 28px; }
+.lv header { display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; margin:0; padding:20px 14px 13px; }
+.lv header h1 { order:1; flex:1 1 auto; min-width:0; font-size:26px; font-weight:800; letter-spacing:-.025em; line-height:1.15; }
+.lv header .right { order:2; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+.lv header .date { order:3; flex-basis:100%; font-size:12px; line-height:1.55; color:var(--muted); }
+.lv header .date:empty { display:none; }
+
+/* ── 칸(panel): 휴대폰에선 화면 끝까지 닿는 판, 넓은 화면에선 테두리 있는 칸 ── */
+.lv .wrap > :not(header):not(.panel) { margin-left:12px; margin-right:12px; }
+.lv .panel { border-radius:0; border-width:1px 0; border-color:var(--line); background:var(--panel); }
+.lv .panel h2 { padding:12px 14px 11px; font-size:15.5px; font-weight:800; letter-spacing:-.015em; border-bottom-color:var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 90%); }
+.lv .panel h2 .desc { font-size:12px; letter-spacing:0; }
+/* 칸마다 달린 등: 불러오는 중 = 깜빡임, 다 뜨면 = 켜짐, 문제 있으면 = 빨강 */
+.lv .panel > h2:first-child::before { content:""; flex:none; align-self:center; width:7px; height:7px; border-radius:2px;
+  background:var(--lv-amber); box-shadow:0 0 9px rgba(255,179,0,.85); transition:background-color .3s, box-shadow .3s; }
+.lv .panel[data-lv="load"] > h2:first-child::before { background:#6b5a22; box-shadow:none; animation:lv-blink .9s steps(1,end) infinite; }
+.lv .panel[data-lv="err"] > h2:first-child::before { background:var(--lv-red); box-shadow:0 0 9px rgba(255,77,94,.9); }
+.lv div.sum { padding:10px 14px; font-size:13.5px; border-bottom-color:var(--line); }
+.lv div.sum.lv-quote > b:first-child { display:inline-block; margin-right:3px; font-size:23px; font-weight:700; letter-spacing:-.01em; line-height:1.1; vertical-align:-2px; transform-origin:50% 100%; }
+.lv div.sum.lv-quote > b:first-child + span { font-size:15px; font-weight:700; }
+.lv .status { padding:10px 2px 0; font-size:12px; color:var(--muted); }
+.lv .note { font-size:11.5px; }
+
+/* ── 버튼 ── */
+.lv .btn { padding:7px 13px; border-radius:999px; border:1px solid #2e333c; background:#12151a; color:var(--fg); font-size:12.5px; font-weight:600;
+  transition:border-color .15s, background-color .15s, transform .08s; }
+.lv .btn:hover { border-color:#596170; }
+.lv .btn:active { transform:scale(.96); }
+.lv #refresh::before { content:""; display:inline-block; width:13px; height:13px; margin-right:6px; vertical-align:-2px; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; }
+.lv #refresh.lv-busy::before { animation:lv-spin .6s linear infinite; }
+.lv .yr { padding:10px 12px 0; gap:5px; }
+.lv .yr button { padding:5px 13px; border-color:#2e333c; font-weight:600; transition:background-color .15s, color .15s, border-color .15s; }
+.lv .yr button.on { color:#1a1200; background:var(--lv-amber); border-color:var(--lv-amber); box-shadow:0 0 14px rgba(255,179,0,.45); }
+
+/* ── S&P 진입탈출선 게이지: 좁은 화면에서 눈금 이름표 셋이 겹치지 않게 왼쪽·아래·오른쪽으로 비켜 놓음 ── */
+@media (max-width:599px) {
+  .lv #hero .gauge { margin-bottom:84px; }
+  .lv #hero .gauge .tk:nth-child(4) { top:27px; transform:translateX(-100%); text-align:right; padding-right:6px; }
+  .lv #hero .gauge .tk:nth-child(5) { top:56px; }
+  .lv #hero .gauge .tk:nth-child(6) { top:27px; transform:none; text-align:left; padding-left:6px; }
+}
+
+/* ── 영어 명언 원문은 읽기 편한 세리프로 (전광판 숫자체는 긴 영문에 안 맞음) ── */
+.lv .q .en { font-family:Georgia,"Times New Roman","Noto Serif",serif; }
+
+/* ── 바닥 ── */
+.lv-foot { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin:6px 0 0; padding:16px 14px calc(28px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line); font-size:12px; color:var(--muted); line-height:1.6; }
+.lv-foot a { color:#d5d9e0; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#4a505c; }
+.lv-foot a:hover { text-decoration-color:var(--lv-amber); }
+
+/* ── 새 시세 알림 ── */
+.lv-new { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:90; transform:translate(-50%,160%);
+  display:flex; align-items:center; gap:9px; padding:10px 16px 10px 13px; border-radius:999px; border:1px solid rgba(255,179,0,.6);
+  background:#161208; color:#ffe2a0; font-family:inherit; font-size:13px; font-weight:700; line-height:1.2; cursor:pointer; white-space:nowrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.6), 0 0 22px rgba(255,179,0,.22); transition:transform .35s cubic-bezier(.2,.9,.25,1.1); }
+.lv-new.on { transform:translate(-50%,0); }
+.lv-new i { width:8px; height:8px; border-radius:50%; background:var(--lv-amber); animation:lv-pingA 1.5s ease-out infinite; }
+
+/* ── 움직임 ── */
+@keyframes lv-marquee { from { transform:translate3d(0,0,0); } to { transform:translate3d(calc(-1 * var(--lv-w,50%)),0,0); } }
+@keyframes lv-ping  { 0% { box-shadow:0 0 0 0 rgba(62,224,122,.7); } 100% { box-shadow:0 0 0 9px rgba(62,224,122,0); } }
+@keyframes lv-pingA { 0% { box-shadow:0 0 0 0 rgba(255,179,0,.7); } 100% { box-shadow:0 0 0 9px rgba(255,179,0,0); } }
+@keyframes lv-blink { 50% { opacity:.2; } }
+@keyframes lv-spin  { to { transform:rotate(360deg); } }
+@keyframes lv-chg   { 0%,45% { background:rgba(255,179,0,.2); } 100% { background:transparent; } }
+/* 값이 들어온 줄: 빛줄기가 한 번 훑고, 맨 앞 숫자는 플랩처럼 넘어오며 자리 잡음 */
+@keyframes lv-sweep { from { background-position:130% 0; } to { background-position:-60% 0; } }
+@keyframes lv-flip  { 0% { transform:perspective(260px) rotateX(-86deg); opacity:0; } 55% { opacity:1; } 100% { transform:none; opacity:1; } }
+.lv div.sum.lv-land { background-image:linear-gradient(100deg,transparent 38%,rgba(255,179,0,.14) 50%,transparent 62%); background-size:260% 100%; background-repeat:no-repeat;
+  animation:lv-sweep .9s cubic-bezier(.3,.6,.3,1) both; }
+.lv div.sum.lv-quote.lv-land > b:first-child { animation:lv-flip .5s cubic-bezier(.2,.85,.25,1) both; }
+/* 그래프: 그려지는 순간을 알아채는 신호(lv-plot) → 왼쪽에서 오른쪽으로 닦아내듯 드러남(lv-wipe) */
+@keyframes lv-plot { from { outline-color:transparent; } to { outline-color:transparent; } }
+.lv .js-plotly-plot:not([data-lv-plot]) { animation:lv-plot 1ms; }
+@keyframes lv-wipe { from { -webkit-mask-position:100% 0; mask-position:100% 0; } to { -webkit-mask-position:0 0; mask-position:0 0; } }
+.lv .lv-draw { -webkit-mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%); mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%);
+  -webkit-mask-size:222% 100%; mask-size:222% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; animation:lv-wipe 1.05s cubic-bezier(.3,.7,.2,1) both; }
+
+/* 쪽 넘김: 메뉴의 불빛이 새 자리로 미끄러져 감 */
+@media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.18s; }
+::view-transition-old(lv-tape), ::view-transition-old(lv-nav) { display:none; }
+::view-transition-new(lv-tape), ::view-transition-new(lv-nav) { animation:none; }
+::view-transition-group(lv-ind) { animation-duration:.4s; animation-timing-function:cubic-bezier(.2,.85,.2,1); }
+
+/* ── 넓은 화면 ── */
+@media (min-width:700px) {
+  .lv .wrap { padding:0 18px 36px; }
+  .lv header { padding:26px 2px 16px; }
+  .lv header h1 { font-size:32px; flex:0 1 auto; }
+  .lv header .date { order:2; flex-basis:auto; align-self:flex-end; padding-bottom:5px; }
+  .lv header .right { order:3; }
+  .lv .wrap > :not(header):not(.panel) { margin-left:0; margin-right:0; }
+  .lv .panel { border-width:1px; border-radius:6px; }
+  .lv-nav-in { padding:0 12px; }
+  .lv-nav a { padding:0 13px; }
+  .lv-ind { left:11px; right:11px; }
+  .lv-foot { padding-left:18px; padding-right:18px; }
+}
+
+/* ── 움직임을 줄여 달라고 한 기기 ── */
+@media (prefers-reduced-motion:reduce) {
+  .lv-track { animation:none; }
+  .lv-run { overflow-x:auto; scrollbar-width:none; }
+  .lv-lamp, .lv-new i, .lv .panel > h2:first-child::before, .lv-it.chg { animation:none !important; }
+  .lv div.sum.lv-land, .lv div.sum.lv-quote.lv-land > b:first-child, .lv .lv-draw { animation:none; -webkit-mask-image:none; mask-image:none; background-image:none; }
+  .lv-new { transition:none; }
+}
+</style>
+</head><body>
+<div class="lv-tape" id="lv-tape" data-state="wait" role="region" aria-label="시세 전광판"><div class="lv-cap"><i class="lv-lamp"></i><span id="lv-age">연결 중</span></div><div class="lv-run" id="lv-run"><div class="lv-track" id="lv-track"></div></div></div>
+<nav class="lv-nav" aria-label="쪽 이동"><div class="lv-nav-in"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="qqq.html">QQQ</a><a href="mstr.html">MSTR</a><a href="disp.html">이격도</a><a href="btc.html">BTC</a><a href="fg.html">공탐</a><a href="cfg.html">가상자산 공탐</a><a href="fedwatch.html" class="cur" aria-current="page">FedWatch<i class="lv-ind"></i></a><span class="lv-sep" aria-hidden="true"></span><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a><a href="tax.html">절세</a></div></nav>
+<script id="lv-js">
+/* live.js — "전광판" 스킨의 움직임.
+   원본 페이지의 계산 코드는 건드리지 않고 겉에서만 거든다: 전광판 띠, 칸마다 달린 등, 값이 들어올 때의 훑기, 그래프 드러내기, 새 시세 알림.
+   scripts/build_live.py 가 이 파일을 각 live/*.html 의 전광판 띠·메뉴 바로 뒤에 그대로 넣는다(띠와 메뉴가 첫 화면부터 제자리에 있도록). */
+(function () {
+  'use strict';
+  var D = document, W = window;
+  var RM = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function $(s, el) { return (el || D).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || D).querySelectorAll(s)); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* ───────── 0. 첫 화면: 메뉴 띠 제자리 ───────── */
+  var navIn = $('.lv-nav-in'), cur = $('.lv-nav a.cur');
+  if (navIn) {
+    var keep = parseFloat(ss('lv-nav-x')); if (keep > 0) navIn.scrollLeft = keep;      // 직전 쪽에서 보던 자리 그대로
+    if (cur) {                                                                          // 지금 쪽 이름이 가려져 있으면 가운데로
+      var r = cur.getBoundingClientRect(), n = navIn.getBoundingClientRect();
+      if (r.left < n.left + 16 || r.right > n.right - 16) navIn.scrollLeft += (r.left - n.left) - (n.width - r.width) / 2;
+    }
+    W.addEventListener('pagehide', function () { ss('lv-nav-x', String(navIn.scrollLeft)); });
+  }
+
+  /* ───────── 1. 전광판 띠 ───────── */
+  var KEY = 'lv-ticker-v1', tape = $('#lv-tape'), run = $('#lv-run'), track = $('#lv-track'), ageEl = $('#lv-age');
+  var T = null;          // 지금 띠에 보이는 시세
+  var base = null;       // 이 화면의 본문이 그려질 때의 시세 서명 (새 시세가 오면 이것과 비교)
+  var SPEED = 46;        // 초당 픽셀
+
+  // 점글자(Doto)의 소수점은 '+'처럼 보여서, 네모 점 하나로 바꿔 그린다
+  function led(s) { return esc(s).replace(/\./g, '<i class="lv-pt"></i>'); }
+  function price(v) { return v >= 10000 ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function val(i) { return i.p != null ? i.p : i.v != null ? i.v : i.plate; }
+  function sig(t) { return t && t.items ? t.items.map(function (i) { return (i.k || i.plate) + ':' + val(i); }).join('|') : ''; }
+
+  function itemHTML(it, changed) {
+    var cls = 'lv-it' + (changed ? ' chg' : ''), tag = it.href ? 'a' : 'span', href = it.href ? ' href="' + esc(it.href) + '"' : '';
+    var say = it.plate ? it.plate + (it.v != null ? ' ' + it.v : '') + (it.z ? ' ' + it.z : '')
+                       : it.k + ' ' + price(it.p) + (it.c == null ? '' : it.c > 0.004 ? ' 상승 ' : it.c < -0.004 ? ' 하락 ' : ' 보합 ') + (it.c == null ? '' : Math.abs(it.c).toFixed(2) + '%');
+    href += ' aria-label="' + esc(say) + '"';
+    if (it.plate) {                                   // 한글 이름표(+값): 공탐, 종가 날짜 등
+      var col = /^#[0-9a-f]{3,8}$/i.test(it.col || '') ? it.col : '';
+      var v = it.v != null ? '<span class="p"' + (col ? ' style="color:' + col + ';text-shadow:0 0 9px ' + col + '99"' : '') + '>' + led(String(it.v)) + '</span>' : '';
+      var z = it.z ? '<span class="lv-plate z"' + (col ? ' style="color:' + col + '"' : '') + '>' + esc(it.z) + '</span>' : '';
+      return '<' + tag + ' class="' + cls + '"' + href + '><span class="lv-plate">' + esc(it.plate) + '</span>' + v + z + '</' + tag + '>';
+    }
+    var c = it.c, dir = c > 0.004 ? 'up' : c < -0.004 ? 'dn' : 'fl';
+    return '<' + tag + ' class="' + cls + '"' + href + '><b>' + led(it.k) + '</b><span class="p">' + led(price(it.p)) + '</span>' +
+      (c == null ? '' : '<span class="c ' + dir + '">' + led(Math.abs(c).toFixed(2)) + '%</span>') + '</' + tag + '>';
+  }
+  function render(t, prev) {
+    if (!track || !t || !t.items || !t.items.length) return;
+    var old = {}; if (prev && prev.items) prev.items.forEach(function (i) { old[i.k || i.plate] = val(i); });
+    var one = t.items.map(function (i) { var o = old[i.k || i.plate]; return itemHTML(i, o != null && o !== val(i)); }).join('');
+    track.innerHTML = '<div class="lv-set">' + one + '</div>';
+    T = t; fit(); tick();
+  }
+  // 띠 길이에 맞춰 벌 수와 속도를 정하고, 위치를 시계에 맞춘다 → 다른 쪽으로 넘어가도 같은 자리에서 이어 흐름
+  function fit() {
+    if (!track || !track.firstElementChild) return;
+    var set = track.firstElementChild, w = set.getBoundingClientRect().width; if (!w) return;
+    if (RM) { while (track.children.length > 1) track.removeChild(track.lastChild); return; }
+    var need = Math.max(2, Math.ceil((run ? run.clientWidth : 0) / w) + 1);
+    while (track.children.length < need) { var c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.appendChild(c); }
+    while (track.children.length > need) track.removeChild(track.lastChild);
+    var dur = w / SPEED;
+    track.style.setProperty('--lv-w', w.toFixed(1) + 'px');
+    track.style.setProperty('--lv-dur', dur.toFixed(2) + 's');
+    track.style.animationDelay = (-((Date.now() / 1000) % dur)).toFixed(2) + 's';
+  }
+  function tick() {
+    if (!tape || !ageEl) return;
+    if (!T || !T.ts) { ageEl.textContent = '연결 중'; tape.dataset.state = 'wait'; return; }
+    var m = Math.max(0, Math.round((Date.now() - T.ts) / 60000));
+    ageEl.textContent = m < 1 ? '방금 갱신' : m < 60 ? m + '분 전' : m < 60 * 36 ? Math.round(m / 60) + '시간 전' : Math.round(m / 1440) + '일 전';
+    tape.dataset.state = m <= 50 ? 'live' : m <= 60 * 26 ? 'late' : 'dead';
+    tape.title = '시세 자료가 마지막으로 갱신된 때: ' + new Date(T.ts).toLocaleString('ko-KR');
+  }
+  /* 띠에 흐르는 값: 각 쪽이 읽는 것과 같은 자료 파일에서 마지막 값만 뽑는다(계산식도 그 쪽들과 같게).
+     live/ticker.json 이 있고 40분 안에 만들어진 것이면(= scripts/build_live.py 가 주기적으로 도는 중) 그걸 먼저 쓴다 — 훨씬 가볍다. */
+  var TTL = 9 * 60000;                                // 자료 파일은 10분 단위로 새로 받게 되어 있다
+  function save(t) { try { localStorage.setItem(KEY, JSON.stringify(t)); } catch (e) {} }
+  function cached() { try { var t = JSON.parse(localStorage.getItem(KEY) || 'null'); return t && t.items && t.at ? t : null; } catch (e) { return null; } }
+  function getJSON(name) {                            // 상대 주소 → (머리의 fetch 보정으로) 한 단계 위 폴더의 원본 자료
+    return fetch(name + '?' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function pct(a, b) { return Math.round((a / b - 1) * 10000) / 100; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function stamp(d) { var t = d && d.updated ? Date.parse(d.updated) : NaN; return isNaN(t) ? 0 : t; }
+  function daily(k, href, d, key) {                   // d.ohlc[key] = [[ts,o,h,l,c],…] 일봉 → 마지막 종가와 전일 대비
+    var rows = d && d.ohlc && d.ohlc[key], n = rows ? rows.length : 0;
+    return n >= 2 && rows[n - 1][4] && rows[n - 2][4] ? { k: k, p: r2(rows[n - 1][4]), c: pct(rows[n - 1][4], rows[n - 2][4]), href: href } : null;
+  }
+  function chartItem(k, href, ch, f) {                // tq.json 의 차트 배열 → 마지막 값과 전일 대비
+    var a = ch && ch[f], n = a ? a.length : 0;
+    return n >= 2 && a[n - 1] && a[n - 2] ? { k: k, p: r2(a[n - 1]), c: pct(a[n - 1], a[n - 2]), href: href } : null;
+  }
+  function zone5(v, a, b, c, d) { return v < a ? 0 : v < b ? 1 : v < c ? 2 : v < d ? 3 : 4; }
+  var ZCOL = ['#f23645', '#f0a030', '#c9cfd8', '#8be37a', '#5ad445'], ZKR = ['극단적 공포', '공포', '중립', '탐욕', '극단적 탐욕'];
+  function compose(S) {                               // S = 받은 자료 묶음. 없는 것은 그 칸만 빠진다
+    var items = [], ts = 0, sc = S.sc && S.sc.data, tq = S.tq, cf = S.cf;
+    [S.tq, S.cf, S.so, S.ms, S.bt].forEach(function (d) { ts = Math.max(ts, stamp(d)); });
+    if (S.sc && S.sc.at) ts = Math.max(ts, Date.parse(S.sc.at) || 0);
+    var date = (sc && sc.date) || (tq && tq.spx && tq.spx.date);
+    if (date) items.push({ plate: (+date.slice(5, 7)) + '/' + (+date.slice(8, 10)) + ' ' + (sc && sc.bar_final === false ? '장중' : '종가'), href: 'spband.html' });
+    if (tq && tq.spx) items.push(chartItem('S&P500', 'spband.html', tq.spx.chart, 'idx'));
+    if (tq && tq.qqq) items.push(chartItem('QQQ', 'qqq.html', tq.qqq.chart, 'idx'));
+    if (tq && tq.spx) items.push(chartItem('TQQQ', 'analysis.html', tq.spx.chart, 'tq'));
+    items.push(daily('SOXL', 'soxl.html', S.so, 'SOXL_1d'), daily('MSTR', 'mstr.html', S.ms, 'MSTR_1d'), daily('BTC', 'btc.html', S.bt, 'BTC_1d'));
+    var fg = tq && tq.fg;                             // 공탐: fg.html 과 같은 값·같은 색 기준
+    if (fg && fg.score != null) {
+      var z = zone5(fg.score, 25, 45, 55, 75), kr = { 'extreme fear': ZKR[0], 'fear': ZKR[1], 'neutral': ZKR[2], 'greed': ZKR[3], 'extreme greed': ZKR[4] }[fg.rating] || fg.rating || '';
+      items.push({ plate: '공탐', v: +fg.score.toFixed(0), z: kr, col: ZCOL[z], href: 'fg.html' });
+    }
+    if (cf && cf.v && cf.v.length) {                  // 가상자산 공탐: cfg.html 과 같은 값·같은 기준
+      var v = cf.now && cf.now.v != null ? cf.now.v : cf.v[cf.v.length - 1], zc = zone5(v, 20, 40, 60, 80);
+      items.push({ plate: '가상자산 공탐', v: v, z: ZKR[zc], col: ZCOL[zc], href: 'cfg.html' });
+    }
+    return { ts: ts || Date.now(), at: Date.now(), items: items.filter(Boolean) };
+  }
+
+  var polling = null;
+  function poll() {
+    if (polling) return polling;
+    var prev = T;
+    function show(t, final) {
+      if (!t.items.length) return;
+      render(t, final && prev && sig(prev) !== sig(t) ? prev : null);
+      if (final) { save(t); if (base == null) base = sig(t); }
+    }
+    polling = fetch(new URL('ticker.json', location.href).href + '?' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (t) {
+        if (t && t.items && t.ts && Date.now() - t.ts < 40 * 60000) { t.at = Date.now(); show(t, true); return t; }
+        var S = {};                                   // 가벼운 것부터 받아 먼저 띄우고, 무거운 일봉 파일은 뒤이어
+        return Promise.all([getJSON('simple_check.json'), getJSON('tq.json'), getJSON('cfg_hist.json')]).then(function (a) {
+          S.sc = a[0]; S.tq = a[1]; S.cf = a[2];
+          if (!T) show(compose(S), false);
+          return Promise.all([getJSON('soxl_data.json'), getJSON('mstr_data.json'), getJSON('btc_data.json')]);
+        }).then(function (a) {
+          S.so = a[0]; S.ms = a[1]; S.bt = a[2];
+          var t2 = compose(S); show(t2, true); return t2.items.length ? t2 : null;
+        });
+      }).catch(function () { return null; }).then(function (t) { polling = null; return t; });
+    return polling;
+  }
+  function stale() { return !T || !T.at || Date.now() - T.at > TTL; }
+
+  /* ───────── 2. 새 시세가 왔을 때 ───────── */
+  var pill = null;
+  function refreshPage() {
+    var b = $('#refresh'); hidePill(); base = sig(T);
+    if (b) b.click(); else location.reload();
+  }
+  function showPill() {
+    if (!pill) {
+      pill = D.createElement('button'); pill.type = 'button'; pill.className = 'lv-new';
+      pill.innerHTML = '<i></i>새 시세가 들어왔어요 · 화면 갱신';
+      pill.addEventListener('click', refreshPage); D.body.appendChild(pill);
+    }
+    requestAnimationFrame(function () { pill.classList.add('on'); });
+  }
+  function hidePill() { if (pill) pill.classList.remove('on'); }
+  function changed(t) { return !!(t && base != null && sig(t) !== base); }
+
+  var hiddenAt = 0;
+  D.addEventListener('visibilitychange', function () {
+    if (D.hidden) { hiddenAt = Date.now(); return; }
+    fit(); tick();
+    var away = hiddenAt ? Date.now() - hiddenAt : 0;
+    if (stale()) poll().then(function (t) {          // 1분 넘게 자리를 비웠다 돌아왔고 시세가 달라졌으면 알아서 갱신
+      if (changed(t)) { if (away > 60000) refreshPage(); else showPill(); }
+    });
+  });
+  setInterval(function () {
+    tick();
+    if (!D.hidden && stale()) poll().then(function (t) { if (changed(t)) showPill(); });
+  }, 30000);
+
+  /* ───────── 3. 그래프가 그려지는 순간 (Plotly가 js-plotly-plot 클래스를 붙이면 CSS 신호 lv-plot 이 한 번 뜬다) ───────── */
+  D.addEventListener('animationstart', function (e) {
+    if (e.animationName !== 'lv-plot') return;
+    var gd = e.target, box = gd.closest ? gd.closest('.plotbox') : null;
+    if (gd.dataset.lvPlot) return; gd.dataset.lvPlot = '1';                 // 그래프 하나에 한 번만 (CSS 신호도 이 표시가 붙으면 꺼진다)
+    if (box && box.scrollWidth > box.clientWidth + 4 && !box.dataset.moved) { box.scrollLeft = box.scrollWidth; box.dataset.moved = 1; }   // 휴대폰: 최근 쪽부터
+    if (RM) return;
+    var t = box || gd; t.classList.add('lv-draw');
+    setTimeout(function () { t.classList.remove('lv-draw'); }, 1250);
+  }, true);
+
+  /* ───────── 4. 본문이 준비되면: 칸마다 달린 등 + 값이 들어올 때 훑기 ───────── */
+  var NUM = /^[\s$₩]*[+\-−]?[\d,]+(\.\d+)?%?\s*$/;
+  function land(el, animate) {
+    var txt = el.textContent || '';
+    if (!txt.trim() || txt.indexOf('불러오는 중') >= 0) return;
+    var b = el.firstElementChild;                    // 맨 앞이 굵은 숫자면 '시세 줄'로 크게
+    var isQuote = !!(b && b.tagName === 'B' && el.firstChild === b && NUM.test(b.textContent));
+    el.classList.toggle('lv-quote', isQuote);
+    if (!animate || RM || el._lvOff) return;
+    var now = Date.now(); el._lvHits = (el._lvHits || []).filter(function (x) { return now - x < 20000; }); el._lvHits.push(now);
+    if (el._lvHits.length > 3) { el._lvOff = true; return; }                       // 쉴 새 없이 바뀌는 줄(초읽기 등)은 훑지 않는다
+    if (el._lvAt && now - el._lvAt < 1500) return; el._lvAt = now;
+    el.classList.remove('lv-land'); void el.offsetWidth; el.classList.add('lv-land');
+    setTimeout(function () { el.classList.remove('lv-land'); }, 1100);
+  }
+  function paneState(p) {
+    if (p.querySelector('.err')) return 'err';
+    return (p.textContent || '').indexOf('불러오는 중') >= 0 ? 'load' : 'ok';
+  }
+  function boot() {
+    $$('.wrap div.sum').forEach(function (el) {
+      land(el, false);                               // 이미 그려진 줄은 조용히 모양만
+      new MutationObserver(function () { land(el, true); }).observe(el, { childList: true });
+    });
+    var timer = 0, wrap = $('.wrap');
+    function scan() { timer = 0; $$('.wrap .panel').forEach(function (p) { var s = paneState(p); if (p.dataset.lv !== s) p.dataset.lv = s; }); }
+    if (wrap) new MutationObserver(function () { if (!timer) timer = setTimeout(scan, 350); }).observe(wrap, { childList: true, subtree: true, characterData: true });
+    scan();
+    D.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#refresh') : null;
+      if (b) { b.classList.add('lv-busy'); setTimeout(function () { b.classList.remove('lv-busy'); }, 1200); }
+    });
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+
+  if (D.fonts && D.fonts.ready) D.fonts.ready.then(fit);
+  W.addEventListener('resize', fit);
+  W.addEventListener('pageshow', function (e) { if (e.persisted) { fit(); tick(); if (stale()) poll(); } });
+
+  // 시작: 저장해 둔 시세로 곧바로 띠를 켜고(본문과 같은 때의 값으로 본다), 오래됐으면 새로 받아 온다
+  var c0 = cached();
+  if (c0) { render(c0, null); if (!stale()) base = sig(c0); } else tick();
+  if (stale()) poll();
+})();
+</script>
+<div class="wrap">
+  <header>
+    <h1>FedWatch</h1>
+    <span class="date" id="today"></span>
+  </header>
+
+  <div class="hero" id="hero"><div class="muted">불러오는 중…</div></div>
+  <div class="minis" id="minis"></div>
+
+  <div class="panel lvl" id="lvlP">
+    <h2>지금 금리 수준 <span class="desc">기준금리(실효금리) 높이를 다섯 단계로 · 기준 = 연준이 보는 장기 중립금리 약 3% · 1986년 이후 분포</span></h2>
+    <div class="body" id="lvl"><div class="muted">불러오는 중…</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>CME FedWatch 표 (재현) <span class="desc">연방기금 선물 가격으로 CME와 같은 방법으로 계산한 회의별 목표금리 구간 확률 · 가장 높은 칸은 하늘색</span></h2>
+    <div class="body">
+      <div class="tbl"><table class="fut" id="fut"></table></div>
+      <div class="tbl"><table class="mx" id="mx"></table></div>
+      <div class="fine" id="mxNote"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>금리 경로 <span class="desc">회의마다 예상되는 목표금리(확률 가중) · 막대 = 지금보다 높을 확률</span></h2>
+    <div class="body"><div id="path" style="height:420px"></div>
+      <div id="histWrap" style="display:none"><div class="fine">인상 확률 추이 — 15분마다 쌓임</div><div id="hist" style="height:340px"></div></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>교차 확인 — 뉴스가 인용한 FedWatch <span class="desc">계산값과 언론에 돈 숫자 비교</span></h2>
+    <div class="body">
+      <div class="tbl"><table id="cross"></table></div>
+      <details><summary>인용된 숫자 원문</summary><div class="in"><div class="tbl"><table id="figs"></table></div></div></details>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>언급 수 · 반응 <span class="desc">'FedWatch·페드워치' 기사와 글이 평소보다 몰리나</span></h2>
+    <div class="body">
+      <div class="fwc" id="cards"></div>
+      <details><summary>검색어별 기사 수</summary><div class="in"><div class="tbl"><table id="byq"></table></div></div></details>
+      <details><summary>뉴스</summary><div class="in"><div class="news" id="news"></div></div></details>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>어떻게 구하나</h2>
+    <div class="body">
+      <div><b>표·큰 숫자</b>: CME 사이트는 직접 못 열어서, 같은 원재료인 연방기금 30일 선물(ZQ) 가격을 받아 CME FedWatch와 같은 방법으로 계산합니다. 100 − 가격 = 그 달 평균 금리 → 회의가 있는 달은 회의 전·후 날짜 비율로 '회의 직후 금리'를 풀고(다음 달에 회의가 없으면 그 달 선물을 그대로) → 0.25%p 한 번으로 나눠 확률 → 회의를 차례로 이어 붙여 구간별 확률을 냅니다. 2026-10-28 화면 캡처 값과 비교하면 ±0.5%p 안으로 맞습니다(출발 금리 반올림 차이).</div>
+      <div><b>교차 확인</b>: 뉴스(Google·Bing·네이버·다음), 검색(DuckDuckGo)에 인용된 FedWatch 숫자의 가운데값.</div>
+      <div class="fine">선물 가격은 Yahoo 지연 시세(10~20분), 출발 금리는 뉴욕 연은이 발표한 전날 실효금리(EFFR)입니다. 15분마다 다시 계산하며, 페이지를 열어 두면 자동으로 새 값을 불러옵니다. 투자 판단은 본인 몫입니다.</div>
+      <div class="fine" id="ts"></div>
+    </div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+$('#today').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+const kst=t=>{ const d=new Date(new Date(t).getTime()+9*36e5); return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`; };
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KN={cut:'인하',hold:'동결',hike:'인상'};
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function whyBox(w,meet){ if(!w||w.meet!==meet) return ''; const d=+w.d, col=d>0?'var(--hike)':d<0?'var(--cut)':'var(--muted)';
+  const hd=(w.heads||[]).map(x=>`<div>· <a href="${escH(x.link)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${escH(x.t)}</a> <span style="opacity:.6">${escH(x.src||'')}</span></div>`).join('');
+  return `<div class="why"><div class="wh">${d?`<b style="color:${col}">${(+w.from).toFixed(1)}% → ${(+w.to).toFixed(1)}% (${d>0?'+':''}${d.toFixed(1)}%p)</b>`:'<b>변동 없음</b>'} <span>${kst(w.t)} 변동</span></div><div>· ${escH(w.l1)}</div>${hd}<div style="opacity:.55">뉴스 줄은 변동 시점의 최신 관련 기사 제목(자동)</div></div>`; }
+const md=ds=>`${+ds.slice(5,7)}/${+ds.slice(8,10)}`;
+const f1=v=>v==null?'—':(+v).toFixed(1);
+// FOMC 발표 시각: 미국 동부 오후 2시 (서머타임: 3월 둘째 일요일 ~ 11월 첫째 일요일)
+function nthSunday(y,m,n){ const d=new Date(Date.UTC(y,m,1)); const add=(7-d.getUTCDay())%7; return Date.UTC(y,m,1+add+7*(n-1)); }
+function announceUTC(ds){ const [y,m,d]=ds.split('-').map(Number); const t=Date.UTC(y,m-1,d); const dst=t>=nthSunday(y,2,2)&&t<nthSunday(y,10,1); return Date.UTC(y,m-1,d,dst?18:19); }
+const rangeLbl=bp=>`${(bp/100).toFixed(2)}–${((+bp+25)/100).toFixed(2)}%`;
+let FW=null, prevHike=null;
+
+function deltaBadge(now, past, lbl){ if(now==null||past==null) return ''; const d=now-past; const c=Math.abs(d)<0.05?'flat':d>0?'up':'dn'; return `<span class="${c}">${lbl} ${d>0?'▲':d<0?'▼':'·'} ${Math.abs(d).toFixed(1)}%p</span>`; }
+function histAt(hoursAgo, ds){ const H=(FW.hist||[]).filter(h=>h.f&&h.f.length); const target=Date.now()-hoursAgo*36e5; let best=null;
+  for(const h of H){ const t=Date.parse(h.t); if(t<=target && (!best||t>Date.parse(best.t))) best=h; }
+  if(!best) return null; const r=best.f.find(x=>x[0]===ds); return r?r[1]:null; }
+
+function render(){
+  const F=FW.fw, M=(F&&F.meets)||[];
+  if(!M.length){ $('#hero').innerHTML='<div class="muted">선물 가격을 아직 받지 못했습니다 — 15분 안에 다시 계산합니다.</div>'; }
+  else{
+    const m=M[0], mHike=m.hike, cls=mHike>=50?'up':m.cut>=50?'dn':'';
+    const lead=[['인상',m.hike,'var(--hike)'],['동결',m.hold,'var(--hold)'],['인하',m.cut,'var(--cut)']].sort((a,b)=>b[1]-a[1])[0];
+    $('#hero').innerHTML=`<div class="top"><div class="meet">다음 FOMC <b>${m.date}</b> <span class="muted">· 한국 ${kst(announceUTC(m.date))} 발표</span></div>
+        <div class="cd" id="cd"></div></div>
+      <div class="main"><div class="bigp"><div class="k">금리 인상 확률</div><div class="v" style="color:var(--hike)"><span id="bigNum">0</span><small>%</small></div>
+          <div class="chg">${deltaBadge(mHike,histAt(1,m.date),'1시간')}${deltaBadge(mHike,histAt(24,m.date),'하루')}${deltaBadge(mHike,histAt(24*7,m.date),'일주일')}</div>${whyBox(FW.why,m.date)}</div>
+        <div><div class="bar3"><i style="background:var(--cut)" data-w="${m.cut}">${m.cut>=8?'인하 '+f1(m.cut)+'%':''}</i><i style="background:var(--hold)" data-w="${m.hold}">${m.hold>=8?'동결 '+f1(m.hold)+'%':''}</i><i style="background:var(--hike)" data-w="${m.hike}">${m.hike>=8?'인상 '+f1(m.hike)+'%':''}</i></div>
+          <div class="legend3"><span style="color:var(--cut)">● 인하 <b>${f1(m.cut)}%</b></span><span style="color:#c9cfd8">● 동결 <b>${f1(m.hold)}%</b></span><span style="color:var(--hike)">● 인상 <b>${f1(m.hike)}%</b></span></div>
+          <div class="exp">시장이 가장 크게 보는 쪽: <b style="color:${lead[2]}">${lead[0]} ${f1(lead[1])}%</b> · 회의 뒤 예상 금리 <b>${(+m.exp).toFixed(2)}%</b> <span class="muted">(지금 실효금리 ${F.effr}% · 목표 ${F.lo.toFixed(2)}–${F.hi.toFixed(2)}%)</span></div></div></div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px" id="liveRow"></div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#hero .bar3 i').forEach(i=>i.style.width=i.dataset.w+'%')));
+    countUp($('#bigNum'), prevHike??0, mHike); prevHike=mHike;
+    $('#minis').innerHTML=M.slice(1,4).map(x=>`<div class="mini fade"><div class="k">${x.date} <span class="muted">· ${kst(announceUTC(x.date)).split(' ')[0]} 발표</span></div>
+       <div class="v" style="color:${x.hike>=50?'var(--hike)':x.cut>=50?'var(--cut)':'#c9cfd8'}">인상 ${f1(x.hike)}%</div>
+       <div class="bar3"><i style="background:var(--cut);width:${x.cut}%"></i><i style="background:var(--hold);width:${x.hold}%"></i><i style="background:var(--hike);width:${x.hike}%"></i></div>
+       <div class="s">동결 ${f1(x.hold)}% · 인하 ${f1(x.cut)}% · 예상 금리 ${(+x.exp).toFixed(2)}% <span class="muted">${deltaBadge(x.hike,histAt(24,x.date),'하루')}</span></div></div>`).join('');
+    // 선물 가격
+    const fu=(F.futures||[]).filter(f=>f.price!=null).slice(0,8);
+    $('#fut').innerHTML=`<tr><th colspan="${fu.length}">FED FUND FUTURES (지연 시세)</th></tr><tr>${fu.map(f=>`<th>${f.code}</th>`).join('')}</tr><tr>${fu.map(f=>`<td>${f.price.toFixed(4)}</td>`).join('')}</tr><tr>${fu.map(f=>`<td class="fine" style="font-weight:400">${f.rate.toFixed(3)}%</td>`).join('')}</tr>`;
+    // 확률 표
+    const cols=[...new Set(M.flatMap(x=>Object.keys(x.probs).filter(k=>x.probs[k]>=0.05)))].map(Number).sort((a,b)=>a-b);
+    const cur=Math.round(F.lo*100);
+    const cell=(p,isMax)=>{ if(p==null||p<0.05) return `<td class="z">0.0%</td>`; const a=Math.min(1,p/100);
+      return isMax?`<td style="background:rgba(94,200,242,${.25+.55*a});color:#fff">${p.toFixed(1)}%</td>`:`<td style="background:rgba(240,180,41,${.07+.35*a});color:#f3e2b3">${p.toFixed(1)}%</td>`; };
+    $('#mx').innerHTML=`<tr><th>회의</th>${cols.map(c=>`<th class="${c===cur?'curr':''}">${(c/100).toFixed(2)}<br>${((c+25)/100).toFixed(2)}${c===cur?'<br><span style="color:var(--live)">지금</span>':''}</th>`).join('')}</tr>`+
+      M.map(x=>{ const mx=Math.max(...Object.values(x.probs)); return `<tr><td class="md">${x.date}</td>${cols.map(c=>{ const p=x.probs[String(c)]; return cell(p, p!=null&&p===mx); }).join('')}</tr>`; }).join('');
+    $('#mxNote').innerHTML=`구간 = 목표금리 범위(%). '지금' = 현재 목표 ${F.lo.toFixed(2)}–${F.hi.toFixed(2)}%. 계산 ${kst(F.asof)} · 출발 실효금리 ${F.effr}% (${F.effr_date}). 먼 회의일수록 앞 회의 예상이 쌓여 불확실합니다.`;
+    drawPath(M,F);
+  }
+  // 교차 확인
+  const Q=FW.meets||[];
+  $('#cross').innerHTML='<tr><th>회의</th><th class="r">선물 계산 인상</th><th class="r">뉴스 인용 인상</th><th class="r">차이</th><th>인용</th></tr>'+M.slice(0,3).map(x=>{ const q=Q.find(y=>y.date===x.date); const qv=q?q.hike_est:null; const d=qv!=null?qv-x.hike:null;
+    return `<tr><td>${x.date}</td><td class="r" style="color:var(--hike)">${f1(x.hike)}%</td><td class="r">${qv!=null?(q.derived?'≈':'')+f1(qv)+'%':'—'}</td><td class="r ${d==null?'':Math.abs(d)<=5?'flat':'up'}">${d==null?'—':(d>0?'+':'')+d.toFixed(1)+'%p'}</td><td class="muted">${q&&q.window?`${q.hike_n+q.hold_n+q.cut_n}개 · 마지막 ${kst(q.latest)}`:'없음'}</td></tr>`; }).join('');
+  const FG=FW.figs||[];
+  $('#figs').innerHTML='<tr><th>시각</th><th>회의</th><th>숫자</th><th>출처 · 문장</th></tr>'+(FG.length?FG.slice(0,40).map(f=>`<tr><td class="r">${kst(f.ts)}</td><td>${md(f.meet)}</td><td class="${f.kind==='hike'?'up':f.kind==='cut'?'dn':''}" style="white-space:nowrap;font-weight:700">${KN[f.kind]} ${f.v}%</td><td><a href="${esc(f.link)}" target="_blank" rel="noopener" style="color:var(--fg)">${esc((f.title||'').replace(/\s+-\s+[^-]+$/,'').slice(0,100))}</a> <span class="muted">${esc(f.src)}</span>${f.text&&f.text!==f.title?`<div class="snip">${esc(f.text.slice(0,150))}…</div>`:''}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">없음</td></tr>');
+  // 언급 수
+  const cnt=FW.counts||{}, heat=(h,d7)=>d7?h/(d7/7):null, hs=(h,d7)=>{ const r=heat(h,d7); return r?`평소의 <b class="${r>=2?'up':''}">${r.toFixed(1)}배</b> · 7일 ${d7}건`:`7일 ${d7??0}건`; };
+  $('#cards').innerHTML=`<div><div class="k">'FedWatch·페드워치' 뉴스 (24시간)</div><div class="v">${cnt.fw24??'—'}건</div><div class="s">${hs(cnt.fw24,cnt.fw7d)}</div></div>
+    <div><div class="k">금리 확률 뉴스 전체 (24시간)</div><div class="v">${cnt.n24??'—'}건</div><div class="s">${hs(cnt.n24,cnt.n7d)}</div></div>`;
+  $('#byq').innerHTML='<tr><th>검색어 (Google 뉴스)</th><th class="r">24시간</th><th class="r">7일</th><th class="r">평소 대비</th></tr>'+Object.entries(cnt.byq||{}).map(([q,v])=>{ const r=heat(v.h24,v.d7); return `<tr><td>${esc(q)}</td><td class="r">${v.h24}</td><td class="r">${v.d7}</td><td class="r ${r>=2?'up':''}">${r?r.toFixed(1)+'배':'—'}</td></tr>`; }).join('');
+  const row=(x,title)=>`<div class="row"><div class="tm">${kst(x.ts)}</div><div><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(title)}</a> <span class="src">${esc(x.src)}</span>${(x.probs||[]).map(p=>`<span class="tag ${p[0]}">${KN[p[0]]} ${p[1]}%</span>`).join('')}${x.text&&x.text!==x.title?`<div class="snip">${esc(x.text.slice(0,150))}…</div>`:''}</div></div>`;
+  const rel=/fed|fomc|rate|연준|금리|페드워치|treasury|yield|powell|warsh/i;
+  $('#news').innerHTML=(FW.news||[]).filter(n=>rel.test(n.title)).slice(0,20).map(n=>row(n,n.title.replace(/\s+-\s+[^-]+$/,''))).join('')||'<span class="muted">기사 없음</span>';
+  tick();
+  drawHist();
+}
+function countUp(el, from, to){ const t0=performance.now(), dur=900; const step=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=(from+(to-from)*e).toFixed(1); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function tick(){
+  const F=FW&&FW.fw; const M=(F&&F.meets)||[];
+  if(M.length&&$('#cd')){ let ms=announceUTC(M[0].date)-Date.now(); const done=ms<=0; ms=Math.max(0,ms);
+    const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
+    $('#cd').innerHTML=done?'<div><b>발표됨</b><span>다음 갱신 때 반영</span></div>':[[d,'일'],[h,'시간'],[m,'분'],[s,'초']].map(([v,u])=>`<div><b>${String(v).padStart(2,'0')}</b><span>${u}</span></div>`).join(''); }
+  if(FW&&$('#liveRow')){ const age=(Date.now()-FW.ts*1000)/6e4, nxt=Math.max(0,15-age%15);
+    $('#hero').classList.toggle('stale', age>60);
+    $('#liveRow').innerHTML=`<span class="live"><i></i>${age>60?'갱신 지연':'LIVE'}</span><span class="fine">${Math.floor(age)}분 전 계산 · 다음 계산까지 약 ${Math.ceil(nxt)}분 · 선물 지연 시세</span>`; }
+}
+setInterval(tick,1000);
+function drawPath(M,F){
+  if(!window.Plotly) return;
+  const x=M.map(m=>m.date);
+  Plotly.react('path',[
+    {type:'bar',x,y:M.map(m=>m.hike),name:'인상 확률',yaxis:'y2',marker:{color:'rgba(255,159,104,.28)'},hovertemplate:'인상 %{y:.1f}%<extra></extra>'},
+    {type:'scatter',mode:'lines+markers',x,y:M.map(m=>m.exp),name:'예상 금리',line:{color:'#ff9f68',width:2.5,shape:'spline'},marker:{size:8,color:'#ff9f68',line:{color:'#0f1216',width:2}},hovertemplate:'%{x} 예상 %{y:.2f}%<extra></extra>'}],
+    {paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c9cfd8',size:11},margin:{l:44,r:44,t:10,b:30},showlegend:false,hovermode:'x unified',
+     xaxis:{gridcolor:'#262c35',type:'category'},yaxis:{gridcolor:'#262c35',ticksuffix:'%',tickformat:'.2f'},yaxis2:{overlaying:'y',side:'right',range:[0,100],ticksuffix:'%',showgrid:false},
+     shapes:[{type:'rect',xref:'paper',x0:0,x1:1,y0:F.lo,y1:F.hi,fillcolor:'rgba(61,220,132,.07)',line:{width:0}}],
+     annotations:[{xref:'paper',x:0.01,y:F.hi,yanchor:'bottom',xanchor:'left',text:'지금 목표 구간',showarrow:false,font:{size:10,color:'#3ddc84'}}]},{displayModeBar:false,responsive:true});
+}
+function drawHist(){
+  if(!window.Plotly) return;
+  const H=(FW.hist||[]).filter(h=>h.f&&h.f.length); if(H.length<6) return;
+  const ds=((FW.fw&&FW.fw.meets)||[]).slice(0,3).map(m=>m.date), C=['#ff9f68','#f0b429','#5ec8f2'];
+  $('#histWrap').style.display='';
+  Plotly.react('hist',ds.map((d,i)=>({type:'scatter',mode:'lines',x:H.map(h=>h.t),y:H.map(h=>{ const r=h.f.find(x=>x[0]===d); return r?r[1]:null; }),name:md(d)+' 인상',connectgaps:true,line:{color:C[i],width:1.8},hovertemplate:'%{y:.1f}%<extra>'+md(d)+'</extra>'})),
+    {paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c9cfd8',size:11},margin:{l:40,r:10,t:10,b:30},legend:{orientation:'h',y:1.15},xaxis:{gridcolor:'#262c35'},yaxis:{gridcolor:'#262c35',range:[0,100],ticksuffix:'%'}},{displayModeBar:false,responsive:true});
+}
+// ── 금리 수준 ──
+const LV=[{n:'초저금리',lo:0,hi:1,c:'#5ec8f2',t:'돈이 거의 공짜 · 2009~15·2020~22년'},{n:'저금리',lo:1,hi:2.5,c:'#3ddc84',t:'경기 부양 쪽 · 2003~04·2017~19년'},{n:'보통금리',lo:2.5,hi:3.5,c:'#c9cfd8',t:'중립금리(≈3%) 근처 · 경기를 밀지도 누르지도 않음'},{n:'고금리',lo:3.5,hi:5,c:'#ff9f68',t:'중립보다 높아 경기를 누름 · 2005·2025~26년'},{n:'초고금리',lo:5,hi:99,c:'#f23645',t:'강한 긴축 · 1989·2000·2006~07·2023~24년(5.25~5.50%)'}];
+const MAXR=7; let DFF=null, lvlDone=false;
+const lvOf=r=>LV.find(x=>r>=x.lo&&r<x.hi)||LV[4];
+function drawLevel(){
+  const F=FW&&FW.fw; if(!F||F.effr==null) return;
+  const r=+F.effr, L=lvOf(r), mid=(F.lo+F.hi)/2, fut=(F.futures||[]), f1y=fut.length?fut[Math.min(fut.length-1,12)]:null, ahead=f1y?lvOf(f1y.rate):null;
+  const pos=v=>Math.min(100,Math.max(0,v/MAXR*100));
+  let shareAbove=null, med=null; if(DFF){ const xs=DFF.filter(v=>v!=null); shareAbove=xs.filter(v=>v>r).length/xs.length*100; const so=[...xs].sort((a,b)=>a-b); med=so[Math.floor(so.length/2)]; }
+  const neutral=3.0, gap=r-neutral;
+  const segs=LV.map(x=>{ const w=(Math.min(x.hi,MAXR)-x.lo)/MAXR*100; return `<div class="seg ${x===L?'on':''}" style="width:${w}%;background:${x.c};--sc:${x.c}">${w>9?x.n:''}</div>`; }).join('');
+  const ticks=[0,1,2.5,3.5,5,7].map(v=>`<span class="tk" style="left:${pos(v)}%">${v}%</span>`).join('');
+  $('#lvl').innerHTML=`<div class="top2" style="--lc:${L.c}"><span class="name">${L.n}</span><span class="rate">${F.lo.toFixed(2)}–${F.hi.toFixed(2)}% <span class="muted" style="font-size:13px;font-weight:400">실효 ${r.toFixed(2)}%</span></span></div>
+    <div class="thermo">${segs}${ticks}<span class="pin" id="pinNow" style="left:0%"><b>지금 ${r.toFixed(2)}%</b></span>${f1y?`<span class="pin ghost" id="pinFut" style="left:0%">선물 1년 뒤 ${(+f1y.rate).toFixed(2)}%</span>`:''}</div>
+    <div class="sub2"><b style="color:${L.c}">${L.n}</b> — ${L.t}. 중립금리(연준 장기 전망 ≈3%)보다 <b>${gap>=0?'+':'−'}${Math.abs(gap).toFixed(2)}%p</b> ${gap>0.4?'높아 <b>경기를 누르는(긴축적) 쪽</b>입니다':gap<-0.4?'낮아 <b>경기를 미는(완화적) 쪽</b>입니다':'— 중립에 가깝습니다'}.${shareAbove!=null?` 1986년 이후로 보면 금리가 지금보다 높았던 날이 <b>${shareAbove.toFixed(0)}%</b>(중앙값 ${med.toFixed(2)}%)라 <b>40년 평균으로는 ${Math.abs(r-med)<0.5?'평범한 높이':r>med?'조금 높은 편':'낮은 편'}</b>이지만, 2009년 이후 제로금리 시대에 비하면 높습니다.`:''}
+    ${f1y?`<br>선물 시장은 1년 뒤(${f1y.month}) 약 <b style="color:${ahead.c}">${(+f1y.rate).toFixed(2)}% · ${ahead.n}</b>를 보고 있습니다 — ${f1y.rate>r+0.12?'<b style="color:#ff9f68">더 올라가는 쪽 ▲</b>':f1y.rate<r-0.12?'<b style="color:#5ec8f2">내려가는 쪽 ▼</b>':'거의 그대로'}.`:''}</div>
+    <div class="bands" style="margin-top:10px">${LV.map(x=>`<div class="${x===L?'on':''}" style="--bc:${x.c}"><b>${x.n}</b> ${x.lo===0?'1% 미만':x.hi>50?x.lo+'% 이상':x.lo+'~'+x.hi+'%'}${DFF?`<br>40년 중 ${(DFF.filter(v=>v!=null&&v>=x.lo&&v<x.hi).length/DFF.filter(v=>v!=null).length*100).toFixed(0)}%`:''}</div>`).join('')}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const a=$('#pinNow'); if(a) a.style.left=pos(r)+'%'; const g=$('#pinFut'); if(g&&f1y) g.style.left=pos(f1y.rate)+'%'; }));
+  if(!DFF&&!lvlDone){ lvlDone=true; fetch('tq40.json?'+Math.floor(Date.now()/36e5)).then(x=>x.ok?x.json():null).then(J=>{ if(J&&J.dff){ DFF=J.dff.filter((_,i)=>J.d[i]>='1986-01-01'); drawLevel(); } }).catch(()=>{}); }
+}
+const load=()=>fetch('fedwatch.json?'+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():null).catch(()=>null);
+const PLOTLY_SRC=['https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js','https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js'];
+const loadScript=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+(async()=>{
+  const p=load();
+  for(const src of PLOTLY_SRC){ try{ await loadScript(src); if(window.Plotly) break; }catch(e){} }
+  FW=await p;
+  try{ if(FW){ render(); drawLevel(); } else $('#hero').innerHTML='<div class="muted">자료 준비 중 — 15분 안에 첫 수집이 끝납니다.</div>'; }catch(e){ console.error(e); $('#hero').innerHTML='<div class="muted">표시 오류: '+esc(e.message)+'</div>'; }
+  // 1분마다 새 계산이 올라왔는지 확인 → 바뀌면 숫자가 굴러가며 바뀜
+  setInterval(async()=>{ const n=await load(); if(n&&(!FW||n.ts!==FW.ts)){ FW=n; try{ render(); drawLevel(); $('#hero').classList.add('flash'); setTimeout(()=>$('#hero').classList.remove('flash'),1300); }catch(e){ console.error(e); } } },60e3);
+})();
+</script>
+<footer class="lv-foot"><span>숫자와 신호는 기존 화면과 같은 계산을 그대로 씁니다.</span><a href="../fedwatch.html">기존 화면으로 보기</a></footer>
+</body></html>

@@ -1,0 +1,180 @@
+/* live.css — "전광판" 스킨.
+   원본 페이지(루트의 *.html) 위에 덧입히는 겉모습만 담는다. 계산·데이터 코드는 건드리지 않는다.
+   scripts/build_live.py 가 이 파일을 각 live/*.html 의 <head> 끝에 그대로 넣는다 — 고친 뒤에는 그 스크립트를 한 번 돌리면 된다(워크플로가 15분마다 돌림).
+   색: 판 #07080a · 칸 #0e1014 · 눈금 #232730 · 글자 #eef0f4 · 흐림 #9099a8 · 호박(등) #ffb300 · 초록 등 #3ee07a
+   글자: 한글 = 기기 고딕, 숫자·영문 = Oxanium(LV Num), 전광판 띠 = Doto 점글자(LV Led) */
+
+@font-face { font-family:"LV Num"; src:url(fonts/oxanium.woff) format("woff"); font-weight:400 800; font-style:normal; font-display:swap;
+  unicode-range:U+0021-007E,U+00B1,U+00D7,U+2212; }
+@font-face { font-family:"LV Led"; src:url(fonts/doto-led.woff) format("woff"); font-weight:900; font-style:normal; font-display:swap; }
+
+/* ── 바탕 ── */
+html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#9099a8;
+  --lv-amber:#ffb300; --lv-lamp:#3ee07a; --lv-red:#ff4d5e; --lv-ink:#040405; --lv-raise:#15181e;
+  background:var(--bg); scroll-padding-top:60px; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+.lv body { padding:0; gap:0; background:var(--bg);
+  font-family:"LV Num","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; }
+.lv :focus-visible { outline:2px solid var(--lv-amber); outline-offset:2px; border-radius:4px; }
+.lv ::selection { background:rgba(255,179,0,.32); }
+
+/* ── 전광판 띠 ── */
+.lv-tape { position:relative; display:flex; align-items:stretch; height:38px; overflow:hidden; background-color:var(--lv-ink);
+  background-image:radial-gradient(circle at 1.5px 1.5px,#17191e 1px,transparent 1.3px); background-size:4px 4px;
+  border-bottom:1px solid #1b1e24; view-transition-name:lv-tape; }
+.lv-cap { flex:none; display:flex; align-items:center; gap:7px; padding:0 9px 0 12px; position:relative; z-index:2;
+  font-size:11.5px; font-weight:700; color:#c9ced8; white-space:nowrap; background:var(--lv-ink); box-shadow:12px 0 12px var(--lv-ink); }
+.lv-lamp { width:8px; height:8px; border-radius:50%; flex:none; background:#4a505c; }
+.lv-tape[data-state="live"] .lv-lamp { background:var(--lv-lamp); animation:lv-ping 1.9s ease-out infinite; }
+.lv-tape[data-state="late"] .lv-lamp { background:var(--lv-amber); box-shadow:0 0 8px rgba(255,179,0,.7); }
+.lv-tape[data-state="dead"] .lv-lamp { background:var(--lv-red); animation:lv-blink 1.1s steps(1,end) infinite; }
+.lv-tape[data-state="dead"] .lv-cap { color:#ff9aa3; }
+.lv-run { flex:1; min-width:0; display:flex; align-items:center; overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%); }
+.lv-track { flex:none; display:flex; align-items:center; white-space:nowrap; will-change:transform;
+  animation:lv-marquee var(--lv-dur,60s) linear infinite; }
+.lv-set { flex:none; display:flex; align-items:center; }
+.lv-run:hover .lv-track { animation-play-state:paused; }
+.lv-it { display:inline-flex; align-items:baseline; gap:8px; padding:0 15px; text-decoration:none;
+  font:900 18px/38px "LV Led",ui-monospace,"Courier New",monospace; color:#f5f6f8; text-shadow:0 0 8px rgba(255,255,255,.22); }
+.lv-it b { font-weight:900; color:var(--lv-amber); text-shadow:0 0 9px rgba(255,179,0,.6); }
+.lv-it .c { display:inline-flex; align-items:baseline; }
+.lv-it .c::before { content:""; align-self:center; margin-right:5px; border:5.5px solid transparent; }
+.lv-it .c.up { color:#22e3a0; text-shadow:0 0 9px rgba(34,227,160,.55); }
+.lv-it .c.up::before { border-top:0; border-bottom:8px solid currentColor; }
+.lv-it .c.dn { color:#ff4d5e; text-shadow:0 0 9px rgba(255,77,94,.6); }
+.lv-it .c.dn::before { border-bottom:0; border-top:8px solid currentColor; }
+.lv-it .c.fl { color:#aab1bd; }
+.lv-it .c.fl::before { border:0; width:9px; height:3px; background:currentColor; }
+.lv-pt { display:inline-block; width:.2em; height:.2em; margin:0 .1em; background:currentColor; box-shadow:0 0 6px currentColor; }
+/* 한글 표찰: 전광판에 붙은 인쇄 명판처럼 — 바뀌지 않는 이름표는 명판, 바뀌는 값은 점글자 */
+.lv-plate { align-self:center; padding:2px 6px 1px; border:1px solid #3a3f49; border-radius:3px; background:#0b0c10;
+  font:700 11px/1.35 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; color:#c9ced8; text-shadow:none; letter-spacing:0; }
+.lv-plate.z { border-color:currentColor; background:transparent; }
+.lv-it.chg { animation:lv-chg 1.4s ease-out; }
+
+/* ── 메뉴 띠 ── */
+.lv-nav { position:sticky; top:0; z-index:60; background:rgba(7,8,10,.86); border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:saturate(1.5) blur(14px); backdrop-filter:saturate(1.5) blur(14px); view-transition-name:lv-nav; }
+.lv-nav-in { display:flex; align-items:stretch; gap:0; max-width:1650px; margin:0 auto; padding:0 4px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
+.lv-nav-in::-webkit-scrollbar { display:none; }
+.lv-nav a { position:relative; flex:none; display:flex; align-items:center; height:44px; padding:0 11px; white-space:nowrap;
+  font-size:13.5px; font-weight:600; color:var(--muted); text-decoration:none; transition:color .15s; }
+.lv-nav a:hover { color:var(--fg); }
+.lv-nav a.cur { color:#fff; font-weight:800; }
+.lv-ind { position:absolute; left:9px; right:9px; bottom:0; height:3px; border-radius:3px 3px 0 0; background:var(--lv-amber);
+  box-shadow:0 0 14px 1px rgba(255,179,0,.75); view-transition-name:lv-ind; }
+.lv-sep { flex:none; width:1px; margin:14px 7px; background:#2f343d; }
+
+/* ── 쪽 머리 ── */
+.lv .wrap { padding:0 0 28px; }
+.lv header { display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; margin:0; padding:20px 14px 13px; }
+.lv header h1 { order:1; flex:1 1 auto; min-width:0; font-size:26px; font-weight:800; letter-spacing:-.025em; line-height:1.15; }
+.lv header .right { order:2; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+.lv header .date { order:3; flex-basis:100%; font-size:12px; line-height:1.55; color:var(--muted); }
+.lv header .date:empty { display:none; }
+
+/* ── 칸(panel): 휴대폰에선 화면 끝까지 닿는 판, 넓은 화면에선 테두리 있는 칸 ── */
+.lv .wrap > :not(header):not(.panel) { margin-left:12px; margin-right:12px; }
+.lv .panel { border-radius:0; border-width:1px 0; border-color:var(--line); background:var(--panel); }
+.lv .panel h2 { padding:12px 14px 11px; font-size:15.5px; font-weight:800; letter-spacing:-.015em; border-bottom-color:var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 90%); }
+.lv .panel h2 .desc { font-size:12px; letter-spacing:0; }
+/* 칸마다 달린 등: 불러오는 중 = 깜빡임, 다 뜨면 = 켜짐, 문제 있으면 = 빨강 */
+.lv .panel > h2:first-child::before { content:""; flex:none; align-self:center; width:7px; height:7px; border-radius:2px;
+  background:var(--lv-amber); box-shadow:0 0 9px rgba(255,179,0,.85); transition:background-color .3s, box-shadow .3s; }
+.lv .panel[data-lv="load"] > h2:first-child::before { background:#6b5a22; box-shadow:none; animation:lv-blink .9s steps(1,end) infinite; }
+.lv .panel[data-lv="err"] > h2:first-child::before { background:var(--lv-red); box-shadow:0 0 9px rgba(255,77,94,.9); }
+.lv div.sum { padding:10px 14px; font-size:13.5px; border-bottom-color:var(--line); }
+.lv div.sum.lv-quote > b:first-child { display:inline-block; margin-right:3px; font-size:23px; font-weight:700; letter-spacing:-.01em; line-height:1.1; vertical-align:-2px; transform-origin:50% 100%; }
+.lv div.sum.lv-quote > b:first-child + span { font-size:15px; font-weight:700; }
+.lv .status { padding:10px 2px 0; font-size:12px; color:var(--muted); }
+.lv .note { font-size:11.5px; }
+
+/* ── 버튼 ── */
+.lv .btn { padding:7px 13px; border-radius:999px; border:1px solid #2e333c; background:#12151a; color:var(--fg); font-size:12.5px; font-weight:600;
+  transition:border-color .15s, background-color .15s, transform .08s; }
+.lv .btn:hover { border-color:#596170; }
+.lv .btn:active { transform:scale(.96); }
+.lv #refresh::before { content:""; display:inline-block; width:13px; height:13px; margin-right:6px; vertical-align:-2px; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; }
+.lv #refresh.lv-busy::before { animation:lv-spin .6s linear infinite; }
+.lv .yr { padding:10px 12px 0; gap:5px; }
+.lv .yr button { padding:5px 13px; border-color:#2e333c; font-weight:600; transition:background-color .15s, color .15s, border-color .15s; }
+.lv .yr button.on { color:#1a1200; background:var(--lv-amber); border-color:var(--lv-amber); box-shadow:0 0 14px rgba(255,179,0,.45); }
+
+/* ── S&P 진입탈출선 게이지: 좁은 화면에서 눈금 이름표 셋이 겹치지 않게 왼쪽·아래·오른쪽으로 비켜 놓음 ── */
+@media (max-width:599px) {
+  .lv #hero .gauge { margin-bottom:84px; }
+  .lv #hero .gauge .tk:nth-child(4) { top:27px; transform:translateX(-100%); text-align:right; padding-right:6px; }
+  .lv #hero .gauge .tk:nth-child(5) { top:56px; }
+  .lv #hero .gauge .tk:nth-child(6) { top:27px; transform:none; text-align:left; padding-left:6px; }
+}
+
+/* ── 영어 명언 원문은 읽기 편한 세리프로 (전광판 숫자체는 긴 영문에 안 맞음) ── */
+.lv .q .en { font-family:Georgia,"Times New Roman","Noto Serif",serif; }
+
+/* ── 바닥 ── */
+.lv-foot { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin:6px 0 0; padding:16px 14px calc(28px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line); font-size:12px; color:var(--muted); line-height:1.6; }
+.lv-foot a { color:#d5d9e0; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#4a505c; }
+.lv-foot a:hover { text-decoration-color:var(--lv-amber); }
+
+/* ── 새 시세 알림 ── */
+.lv-new { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:90; transform:translate(-50%,160%);
+  display:flex; align-items:center; gap:9px; padding:10px 16px 10px 13px; border-radius:999px; border:1px solid rgba(255,179,0,.6);
+  background:#161208; color:#ffe2a0; font-family:inherit; font-size:13px; font-weight:700; line-height:1.2; cursor:pointer; white-space:nowrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.6), 0 0 22px rgba(255,179,0,.22); transition:transform .35s cubic-bezier(.2,.9,.25,1.1); }
+.lv-new.on { transform:translate(-50%,0); }
+.lv-new i { width:8px; height:8px; border-radius:50%; background:var(--lv-amber); animation:lv-pingA 1.5s ease-out infinite; }
+
+/* ── 움직임 ── */
+@keyframes lv-marquee { from { transform:translate3d(0,0,0); } to { transform:translate3d(calc(-1 * var(--lv-w,50%)),0,0); } }
+@keyframes lv-ping  { 0% { box-shadow:0 0 0 0 rgba(62,224,122,.7); } 100% { box-shadow:0 0 0 9px rgba(62,224,122,0); } }
+@keyframes lv-pingA { 0% { box-shadow:0 0 0 0 rgba(255,179,0,.7); } 100% { box-shadow:0 0 0 9px rgba(255,179,0,0); } }
+@keyframes lv-blink { 50% { opacity:.2; } }
+@keyframes lv-spin  { to { transform:rotate(360deg); } }
+@keyframes lv-chg   { 0%,45% { background:rgba(255,179,0,.2); } 100% { background:transparent; } }
+/* 값이 들어온 줄: 빛줄기가 한 번 훑고, 맨 앞 숫자는 플랩처럼 넘어오며 자리 잡음 */
+@keyframes lv-sweep { from { background-position:130% 0; } to { background-position:-60% 0; } }
+@keyframes lv-flip  { 0% { transform:perspective(260px) rotateX(-86deg); opacity:0; } 55% { opacity:1; } 100% { transform:none; opacity:1; } }
+.lv div.sum.lv-land { background-image:linear-gradient(100deg,transparent 38%,rgba(255,179,0,.14) 50%,transparent 62%); background-size:260% 100%; background-repeat:no-repeat;
+  animation:lv-sweep .9s cubic-bezier(.3,.6,.3,1) both; }
+.lv div.sum.lv-quote.lv-land > b:first-child { animation:lv-flip .5s cubic-bezier(.2,.85,.25,1) both; }
+/* 그래프: 그려지는 순간을 알아채는 신호(lv-plot) → 왼쪽에서 오른쪽으로 닦아내듯 드러남(lv-wipe) */
+@keyframes lv-plot { from { outline-color:transparent; } to { outline-color:transparent; } }
+.lv .js-plotly-plot:not([data-lv-plot]) { animation:lv-plot 1ms; }
+@keyframes lv-wipe { from { -webkit-mask-position:100% 0; mask-position:100% 0; } to { -webkit-mask-position:0 0; mask-position:0 0; } }
+.lv .lv-draw { -webkit-mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%); mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%);
+  -webkit-mask-size:222% 100%; mask-size:222% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; animation:lv-wipe 1.05s cubic-bezier(.3,.7,.2,1) both; }
+
+/* 쪽 넘김: 메뉴의 불빛이 새 자리로 미끄러져 감 */
+@media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.18s; }
+::view-transition-old(lv-tape), ::view-transition-old(lv-nav) { display:none; }
+::view-transition-new(lv-tape), ::view-transition-new(lv-nav) { animation:none; }
+::view-transition-group(lv-ind) { animation-duration:.4s; animation-timing-function:cubic-bezier(.2,.85,.2,1); }
+
+/* ── 넓은 화면 ── */
+@media (min-width:700px) {
+  .lv .wrap { padding:0 18px 36px; }
+  .lv header { padding:26px 2px 16px; }
+  .lv header h1 { font-size:32px; flex:0 1 auto; }
+  .lv header .date { order:2; flex-basis:auto; align-self:flex-end; padding-bottom:5px; }
+  .lv header .right { order:3; }
+  .lv .wrap > :not(header):not(.panel) { margin-left:0; margin-right:0; }
+  .lv .panel { border-width:1px; border-radius:6px; }
+  .lv-nav-in { padding:0 12px; }
+  .lv-nav a { padding:0 13px; }
+  .lv-ind { left:11px; right:11px; }
+  .lv-foot { padding-left:18px; padding-right:18px; }
+}
+
+/* ── 움직임을 줄여 달라고 한 기기 ── */
+@media (prefers-reduced-motion:reduce) {
+  .lv-track { animation:none; }
+  .lv-run { overflow-x:auto; scrollbar-width:none; }
+  .lv-lamp, .lv-new i, .lv .panel > h2:first-child::before, .lv-it.chg { animation:none !important; }
+  .lv div.sum.lv-land, .lv div.sum.lv-quote.lv-land > b:first-child, .lv .lv-draw { animation:none; -webkit-mask-image:none; mask-image:none; background-image:none; }
+  .lv-new { transition:none; }
+}
