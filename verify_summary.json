@@ -1,19 +1,19 @@
 {
- "at": "2026-12-15T15:15+00:00",
- "at_kst": "12/16 00:15",
+ "at": "2026-12-15T15:30+00:00",
+ "at_kst": "12/16 00:30",
  "market": "unknown",
- "verdict": "신호 판단은 일치, 수치 2건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
- "level": "minor",
+ "verdict": "전부 일치 (6/6) — 신호판 수치와 판단을 그대로 믿어도 됩니다.",
+ "level": "ok",
  "checks": [
   {
    "name": "SPX 가격",
-   "ok": false,
-   "detail": "-0.265%"
+   "ok": true,
+   "detail": "+0.010%"
   },
   {
    "name": "SPX 200일선",
    "ok": true,
-   "detail": "-0.001%"
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 밴드 위치",
@@ -27,35 +27,33 @@
   },
   {
    "name": "TQQQ 가격",
-   "ok": false,
-   "detail": "+0.707%"
+   "ok": true,
+   "detail": "-0.023%"
   },
   {
    "name": "공포·탐욕 지수",
    "ok": true,
-   "detail": "AgiTQ 25 / 사이트 25"
+   "detail": "AgiTQ 24 / 사이트 24"
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 하단 밴드 아래 (상단 대비 -7.64%, 하단 대비 -2.91%).",
-  "차이: SPX 가격 — -0.265%",
-  "차이: TQQQ 가격 — +0.707%"
+  "SPX: TradingView 기준 하단 밴드 아래 (상단 대비 -7.90%, 하단 대비 -3.18%)."
  ],
  "items": {
   "spx": {
-   "tv_px": 6981.76,
-   "tv_ma": 7375.09,
-   "my_px": 6963.26,
+   "tv_px": 6962.13,
+   "tv_ma": 7374.98,
+   "my_px": 6962.86,
    "my_ma": 7374.99,
    "my_zone": "below",
    "my_state": "OUT",
-   "tv_up": 7559.47,
-   "tv_lo": 7190.71,
+   "tv_up": 7559.35,
+   "tv_lo": 7190.61,
    "tv_zone": "below",
-   "tv_dist_up": -7.64,
-   "tv_dist_lo": -2.91,
-   "px_diff_pct": -0.265,
-   "ma_diff_pct": -0.001,
+   "tv_dist_up": -7.9,
+   "tv_dist_lo": -3.18,
+   "px_diff_pct": 0.01,
+   "ma_diff_pct": 0.0,
    "zone_match": true,
    "ag_state": "OUT",
    "ag_days": null,
@@ -66,36 +64,30 @@
    "my_ts": false
   }
  },
- "tqqq_tv": 43.86,
- "tqqq_my": 44.17,
+ "tqqq_tv": 44.24,
+ "tqqq_my": 44.23,
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.16. 00:11 기준",
+  "26.12.16. 00:29 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
   "TQQQ 최고점 대비 N/A",
   "아기티큐 200큐큐단 (QQQ)",
   "v3.0-γ (26.08.12)",
-  "26.12.16. 00:11 기준",
+  "26.12.16. 00:29 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
   "TQQQ 최고점 대비 N/A",
   "공포와 탐욕 지수 (CNN FGI)",
-  "공포 (Fear)",
-  "현재 25",
+  "극공포 (Extreme Fear)",
+  "현재 24",
   "/",
   "30일 평균 28"
  ],
  "history": [
-  {
-   "at": "12/15 12:37",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/15 12:52",
    "level": "ok",
@@ -376,6 +368,12 @@
    "at": "12/16 00:15",
    "level": "minor",
    "ok": 4,
+   "n": 6
+  },
+  {
+   "at": "12/16 00:30",
+   "level": "ok",
+   "ok": 6,
    "n": 6
   }
  ]
