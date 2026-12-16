@@ -1,0 +1,119 @@
+/* page.css — "맥박" 화면에서 본문(원래 화면)에 덧입히는 겉모습.
+   pulse.js 가 원래 화면을 불러온 뒤 이 내용을 그 안에 넣는다. 원래 화면의 계산·자료 코드는 건드리지 않는다.
+   --acc(이 화면의 강조색)는 pulse.js 가 넣어 준다. */
+
+@font-face { font-family:"PU Num"; src:url(fonts/gabarito.woff) format("woff"); font-weight:400 800; font-style:normal; font-display:fallback;
+  unicode-range:U+0021-007E,U+00B1,U+00D7,U+2212,U+2013,U+2014,U+2026,U+2190-2193; }
+@font-face { font-family:"PU Disp"; src:url(fonts/unbounded.woff) format("woff"); font-weight:500 800; font-style:normal; font-display:fallback;
+  unicode-range:U+0021-007E,U+2212,U+25B2,U+25BC; }
+
+html.pu { --bg:#0b0d1a; --panel:#141830; --line:#262c4d; --fg:#eef0ff; --muted:#9aa1c4; --acc:#a9b4ff; --accent:var(--acc);
+  height:auto !important; min-height:0 !important; overflow:hidden !important; background:transparent !important;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+.pu body { display:block; height:auto !important; min-height:0 !important; margin:0; padding:0; gap:0; background:transparent !important; overflow:hidden;
+  font-family:"PU Num","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; }
+.pu :focus-visible { outline:2px solid var(--acc); outline-offset:2px; border-radius:6px; }
+.pu ::selection { background:color-mix(in srgb,var(--acc) 38%,transparent); }
+
+/* ── 쪽 머리: 원래 메뉴는 껍데기가 대신하므로 감춘다. 제목 위쪽은 시세선이 지나가는 자리 ── */
+.pu header > style, .pu header > nav.nav, .pu header > nav.nav + script, .pu header > span[style*="flex-basis"] { display:none !important; }
+.pu .wrap { padding:0 0 18px; }
+.pu header { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:0; padding:66px 14px 12px; }
+.pu header h1 { order:1; flex:1 1 auto; min-width:0; margin:0; font-family:"PU Disp","PU Num","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-size:25px; font-weight:800; letter-spacing:-.035em; line-height:1.2; text-shadow:0 1px 14px rgba(11,13,26,.9); }
+.pu header .right { order:2; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+.pu header .date { order:3; flex-basis:100%; font-size:12px; line-height:1.55; color:var(--muted); }
+.pu header .date:empty { display:none; }
+
+/* ── 칸 ── */
+.pu .wrap > :not(header):not(.panel) { margin-left:12px; margin-right:12px; }
+.pu .panel { margin:0 8px 10px; border-radius:18px; border:1px solid var(--line); background:rgba(20,24,48,.88); }
+.pu .wrap > .panel:last-child { margin-bottom:0; }
+.pu .panel h2 { padding:12px 14px 11px; font-size:15.5px; font-weight:800; letter-spacing:-.015em; border-bottom-color:var(--line); }
+.pu .panel h2 .desc { font-size:12px; letter-spacing:0; }
+/* 칸마다 살아 있다는 점 하나: 불러오는 중 = 흐리게 깜빡, 다 뜨면 = 숨 쉬듯, 문제 = 빨강 */
+.pu .panel > h2:first-child::before { content:""; flex:none; align-self:center; width:8px; height:8px; border-radius:50%; background:var(--acc); animation:pu-breathe 2.6s ease-in-out infinite; }
+.pu .panel[data-pu="load"] > h2:first-child::before { background:#596086; animation:pu-blink .8s ease-in-out infinite; }
+.pu .panel[data-pu="err"] > h2:first-child::before { background:#ff5468; animation:none; box-shadow:0 0 10px rgba(255,84,104,.9); }
+@keyframes pu-breathe { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent); } 50% { box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 0%,transparent); } }
+@keyframes pu-blink { 50% { opacity:.25; } }
+
+.pu div.sum { padding:10px 14px; font-size:13.5px; border-bottom-color:var(--line); }
+.pu div.sum.pu-quote > b:first-child { display:inline-block; margin-right:4px; font-family:"PU Disp","PU Num",sans-serif; font-size:21px; font-weight:700; letter-spacing:-.04em; line-height:1.25; vertical-align:-3px; font-variant-numeric:tabular-nums; }
+.pu div.sum.pu-quote > b:first-child + span { font-size:15px; font-weight:700; }
+.pu div.sum.pu-wait { color:transparent; border-radius:0; background:linear-gradient(100deg,rgba(60,70,130,.12) 30%,rgba(110,125,215,.3) 50%,rgba(60,70,130,.12) 70%) 0 0/300% 100%; animation:pu-shim 1.1s linear infinite; }
+@keyframes pu-shim { from { background-position:130% 0; } to { background-position:-70% 0; } }
+.pu .up { color:#19d3a2; } .pu .dn { color:#ff5468; } .pu .hot { color:#ff5468; }
+.pu .status { padding:10px 2px 0; font-size:12px; color:var(--muted); }
+.pu .note { font-size:11.5px; }
+
+/* ── 버튼 ── */
+.pu .btn { padding:7px 13px; border-radius:999px; border:1px solid #333a66; background:rgba(26,31,62,.9); color:var(--fg); font-size:12.5px; font-weight:700;
+  transition:border-color .15s, background-color .15s, transform .1s; }
+.pu .btn:hover { border-color:var(--acc); }
+.pu .btn:active, .pu .yr button:active { transform:scale(.94); }
+.pu #refresh::before { content:""; display:inline-block; width:13px; height:13px; margin-right:6px; vertical-align:-2px; background:var(--acc);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; }
+.pu #refresh.pu-busy::before { animation:pu-spin .6s linear infinite; }
+@keyframes pu-spin { to { transform:rotate(360deg); } }
+.pu .yr { padding:10px 12px 0; gap:5px; }
+.pu .yr button { padding:5px 13px; border-color:#333a66; border-radius:999px; font-weight:700; transition:background-color .2s, color .2s, border-color .2s, transform .1s; }
+.pu .yr button.on { color:#0b0d1a; background:var(--acc); border-color:var(--acc); box-shadow:0 0 16px color-mix(in srgb,var(--acc) 45%,transparent); }
+
+/* ── S&P 진입탈출선 게이지: 좁은 화면에서 눈금 이름표 셋이 겹치지 않게 ── */
+@media (max-width:599px) {
+  .pu #hero .gauge { margin-bottom:84px; }
+  .pu #hero .gauge .tk:nth-child(4) { top:27px; transform:translateX(-100%); text-align:right; padding-right:6px; }
+  .pu #hero .gauge .tk:nth-child(5) { top:56px; }
+  .pu #hero .gauge .tk:nth-child(6) { top:27px; transform:none; text-align:left; padding-left:6px; }
+}
+.pu .q .en { font-family:Georgia,"Times New Roman","Noto Serif",serif; }
+
+/* ── 들어올 때: 칸들이 차례로 올라옴(한 번만) ── */
+@keyframes pu-rise { from { opacity:0; transform:translate3d(var(--dx,0px),16px,0) scale(.985); } to { opacity:1; transform:none; } }
+.pu.pu-in .wrap > * { animation:pu-rise .46s cubic-bezier(.2,.9,.25,1) both; }
+.pu.pu-in .wrap > :nth-child(2) { animation-delay:.05s; } .pu.pu-in .wrap > :nth-child(3) { animation-delay:.1s; }
+.pu.pu-in .wrap > :nth-child(4) { animation-delay:.15s; } .pu.pu-in .wrap > :nth-child(5) { animation-delay:.2s; }
+.pu.pu-in .wrap > :nth-child(n+6) { animation-delay:.25s; }
+
+/* ── 값이 들어온 줄: 빛이 한 번 지나가고, 맨 앞 큰 숫자는 굴러서 자리 잡음 ── */
+@keyframes pu-sweep { from { background-position:130% 0; } to { background-position:-60% 0; } }
+.pu div.sum.pu-land { background-image:linear-gradient(100deg,transparent 38%,color-mix(in srgb,var(--acc) 22%,transparent) 50%,transparent 62%); background-size:260% 100%; background-repeat:no-repeat;
+  animation:pu-sweep .9s cubic-bezier(.3,.6,.3,1) both; }
+.pu .pu-od { display:inline-block; position:relative; overflow:hidden; height:1.25em; line-height:1.25; vertical-align:bottom; color:transparent; }
+.pu .pu-od::after { content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space:pre; position:absolute; left:0; top:0; width:100%; text-align:center; color:var(--pu-ink,#eef0ff);
+  transform:translate3d(0,calc(var(--e) * -1.25em),0); animation:pu-od .9s cubic-bezier(.2,.85,.2,1) both; animation-delay:calc(var(--i,0) * 45ms); }
+@keyframes pu-od { from { transform:translate3d(0,calc(var(--s) * -1.25em),0); } to { transform:translate3d(0,calc(var(--e) * -1.25em),0); } }
+
+/* ── 그래프: 그려진 순간을 알아채는 신호(pu-plot) → 화면에 들어올 때 왼쪽에서 오른쪽으로 드러남 ── */
+@keyframes pu-plot { from { outline-color:transparent; } to { outline-color:transparent; } }
+.pu .js-plotly-plot:not([data-pu]) { animation:pu-plot 1ms; }
+.pu .pu-veil { opacity:0; }
+@keyframes pu-wipe { from { -webkit-mask-position:100% 0; mask-position:100% 0; } to { -webkit-mask-position:0 0; mask-position:0 0; } }
+.pu .pu-draw { -webkit-mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%); mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%);
+  -webkit-mask-size:222% 100%; mask-size:222% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; animation:pu-wipe .8s cubic-bezier(.3,.7,.2,1) both; }
+/* 선의 맨 끝(가장 최근 값)에서 뛰는 점 */
+.pu .pu-dots { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:hidden; z-index:2; }
+.pu .pu-dot { position:absolute; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:var(--c,#fff); box-shadow:0 0 0 1.5px rgba(11,13,26,.95); }
+.pu .pu-dot::after { content:""; position:absolute; left:-1px; top:-1px; right:-1px; bottom:-1px; border-radius:50%; border:1.5px solid var(--c,#fff); animation:pu-beat 1.9s cubic-bezier(.2,.6,.3,1) infinite; }
+@keyframes pu-beat { 0% { transform:scale(1); opacity:.85; } 70%,100% { transform:scale(3.6); opacity:0; } }
+
+/* ── 넓은 화면 ── */
+@media (min-width:700px) {
+  .pu .wrap { padding:0 12px 28px; }
+  .pu header { padding:70px 8px 14px; }
+  .pu header h1 { font-size:30px; flex:0 1 auto; }
+  .pu header .date { order:2; flex-basis:auto; align-self:flex-end; padding-bottom:5px; }
+  .pu header .right { order:3; }
+  .pu .wrap > :not(header):not(.panel) { margin-left:8px; margin-right:8px; }
+  .pu .panel { margin:0 0 14px; }
+}
+
+/* ── 움직임을 줄여 달라고 한 기기 ── */
+@media (prefers-reduced-motion:reduce) {
+  .pu .panel > h2:first-child::before, .pu div.sum.pu-wait, .pu .pu-dot::after, .pu.pu-in .wrap > *, .pu div.sum.pu-land, .pu .pu-draw { animation:none !important; }
+  .pu .pu-draw { -webkit-mask-image:none; mask-image:none; }
+  .pu .pu-veil { opacity:1; }
+  .pu div.sum.pu-wait { color:inherit; background:none; }
+  .pu .pu-od { color:inherit; } .pu .pu-od::after { display:none; }
+}
