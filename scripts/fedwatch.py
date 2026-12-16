@@ -463,6 +463,28 @@ CUT = lambda t: re.sub(r"\s+-\s+[^-]+$", "", t or "").strip()      # 제목 끝�
 SNIP = lambda t: (t or "")[:240]                                     # 요약은 화면에 150자쯤만 보이므로 앞부분만 번역
 
 
+TR_V = 2   # 번역 방식이 바뀌면 올린다 → 영향을 받는 문장만 한 번 다시 번역
+# 기계 번역이 자주 틀리는 시황 기사 말투를 번역 전에 평범한 말로 바꿔 보낸다(원문 제목 자체는 그대로 저장) — 예: 'Gold slips' 가 '금 전표'로 번역되던 것
+_NEXT = r"(?=\s+(?:on|as|after|amid|ahead|to|from|by|below|above|past|over|with|despite|while|following|but|and|\d|[$€£₩])|\s*[,;:]|\s*$)"
+_NOUN = r"(?<!the )(?<!\ba )(?<!\ban )"            # 'buy the dips', 'a rally' 같은 명사 쓰임은 건드리지 않는다
+GLOSS = [(re.compile(_NOUN + r"\b(?:slips|dips|slides|sinks|skids|eases|retreats)" + _NEXT, re.I), "falls"), (re.compile(_NOUN + r"\b(?:slip|dip|slide|sink|skid|ease|retreat)" + _NEXT, re.I), "fall"),
+         (re.compile(_NOUN + r"\b(?:tumbles|plunges|slumps|plummets)" + _NEXT, re.I), "falls sharply"), (re.compile(_NOUN + r"\b(?:tumble|plunge|slump|plummet)" + _NEXT, re.I), "fall sharply"),
+         (re.compile(_NOUN + r"\b(?:soars|surges|jumps|spikes|rallies)" + _NEXT, re.I), "rises sharply"), (re.compile(_NOUN + r"\b(?:soar|surge|jump|spike|rally)" + _NEXT, re.I), "rise sharply"),
+         (re.compile(r"\b(?:edges?|inch(?:es)?|ticks?|creeps?) (?:up|higher)\b", re.I), "rises slightly"), (re.compile(r"\b(?:edges?|inch(?:es)?|ticks?|creeps?) (?:down|lower)\b", re.I), "falls slightly"),
+         (re.compile(r"\bholds? (?:steady|firm|ground|its ground)\b", re.I), "stays steady"), (re.compile(r"\bsteadies\b", re.I), "stays steady"),
+         (re.compile(r"\beyes(?=\s+(?:a|an|the|record|fresh|new|more|further|fed|rate|\d|[$€£₩]))", re.I), "targets"),
+         (re.compile(r"\bgreenback\b", re.I), "US dollar"), (re.compile(r"\b(?:bullion|yellow metal)\b", re.I), "gold"), (re.compile(r"\bloonie\b", re.I), "Canadian dollar"), (re.compile(r"\bkiwi\b", re.I), "New Zealand dollar"),
+         (re.compile(r"\bAussie\b"), "Australian dollar"), (re.compile(r"(?:\b(?:US|U\.S\.)\s+)?\bTreasur(?:y|ies) yields?\b", re.I), "US government bond yields")]
+
+
+def plain_en(s):
+    """번역기에 보낼 문장: 시황 기사 특유의 동사·별명을 평범한 말로."""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    if not re.search(r"[A-Za-z]{3}", s): return s
+    for rx, to in GLOSS: s = rx.sub(to, s)
+    return s
+
+
 def need_ko(s):
     s = (s or "").strip()
     return len(s) >= 8 and not HAN.search(s) and bool(re.search(r"[^\W\d_]{3}", s))
@@ -477,7 +499,7 @@ def tfetch(url):
 
 def gtx(texts):
     """Google 번역 웹 엔드포인트(키 없음). 여러 줄을 한 번에 보내고, 돌아온 줄 수가 같을 때만 받아들인다."""
-    q = "\n".join(re.sub(r"\s+", " ", t).strip() for t in texts)
+    q = "\n".join(plain_en(t) for t in texts)
     data = json.loads(tfetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q=" + quote(q)))
     out = [x.strip() for x in "".join(seg[0] for seg in data[0] if seg and seg[0]).split("\n")]
     if len(out) != len(texts): raise ValueError(f"줄 수 다름 {len(out)}/{len(texts)}")
@@ -486,7 +508,7 @@ def gtx(texts):
 
 def mymemory(text):
     """예비: MyMemory 무료 번역(영어→한국어, 한 번에 500바이트까지)."""
-    j = json.loads(tfetch("https://api.mymemory.translated.net/get?langpair=en|ko&q=" + quote(re.sub(r"\s+", " ", text).strip()[:450])))
+    j = json.loads(tfetch("https://api.mymemory.translated.net/get?langpair=en|ko&q=" + quote(plain_en(text)[:450])))
     if str(j.get("responseStatus")) != "200": raise ValueError(str(j.get("responseDetails"))[:80])
     return (j.get("responseData") or {}).get("translatedText") or ""
 
@@ -516,6 +538,7 @@ def translate_all(strings, cache, budget=90, secs=45):
                 res.append(k)
         for s, k in zip(batch, res):
             k = H.unescape(k or "").strip()
+            if k.endswith(".") and not s.rstrip().endswith("."): k = k[:-1].rstrip()      # 제목은 마침표 없이
             if k and HAN.search(k): cache[s] = k; ok += 1
             elif k: cache[s] = ""; fail += 1             # 번역은 됐는데 한글이 없음(고유명사뿐인 줄 등) → 다음부터 다시 묻지 않는다
             else: fail += 1
@@ -526,11 +549,13 @@ def translate_all(strings, cache, budget=90, secs=45):
 def add_korean(news_out, figs_out, why, old):
     """내보낼 뉴스·인용 문장·이유 줄에 한국어 번역을 덧붙인다. 지난번에 번역해 둔 것은 다시 번역하지 않는다."""
     cache = {}
+    same_v = old.get("tr_v") == TR_V
+    keep = lambda src: same_v or plain_en(src) == re.sub(r"\s+", " ", src).strip()      # 번역 방식이 바뀌었으면, 바뀐 방식에 걸리는 문장은 버리고 다시
     for x in (old.get("news") or []) + (old.get("figs") or []):
-        if x.get("title_ko"): cache[CUT(x.get("title"))] = x["title_ko"]
-        if x.get("text_ko"): cache[SNIP(x.get("text"))] = x["text_ko"]
+        if x.get("title_ko") and keep(CUT(x.get("title"))): cache[CUT(x.get("title"))] = x["title_ko"]
+        if x.get("text_ko") and keep(SNIP(x.get("text"))): cache[SNIP(x.get("text"))] = x["text_ko"]
     for h in ((old.get("why") or {}).get("heads") or []):
-        if h.get("t_ko"): cache[h["t"]] = h["t_ko"]
+        if h.get("t_ko") and keep(h["t"]): cache[h["t"]] = h["t_ko"]
     for sk in old.get("tr_skip") or []: cache.setdefault(sk, "")
     heads = (why or {}).get("heads") or []
     want = [h["t"] for h in heads if need_ko(h["t"])]
@@ -596,7 +621,7 @@ def main():
     try: tr_skip = add_korean(news_out, figs_out, why, old)
     except Exception as e: note("번역 실패", type(e).__name__, str(e)[:120])
     out = dict(ts=int(now.timestamp()), fw=fw, why=why, meets=[{k: iso(v) for k, v in m.items()} for m in meets],
-               figs=figs_out, counts=cnt, fig_src=bysrc, news=news_out, comm=[ser(x) for x in comm[:30]], tr_skip=tr_skip, diag=DIAG, hist=hist[-3000:])
+               figs=figs_out, counts=cnt, fig_src=bysrc, news=news_out, comm=[ser(x) for x in comm[:30]], tr_skip=tr_skip, tr_v=TR_V, diag=DIAG, hist=hist[-3000:])
     json.dump(out, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     for m in meets:
         print("FedWatch 인용", m["date"], "인상", m["hike_est"], ("(≈100−동결)" if m["derived"] else ""), "동결", m["hold"], "인하", m["cut"], "| 숫자", m["n"], "개")
