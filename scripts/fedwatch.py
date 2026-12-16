@@ -7,8 +7,9 @@ CME FedWatch 사이트(확률 화면)는 막혀 있어서, 그 숫자를 인용�
 각 글에서 'FedWatch·페드워치·확률·odds' 근처의 퍼센트를 인상/동결/인하로 나누고, 어느 회의(달) 얘기인지 붙인다.
 회의마다 최근 인용 숫자의 가운데값 = 'FedWatch 기준 인상 확률(인용값)'.
 그 밖에 언급 수(검색어별 24시간/7일), 반응 뉴스, 커뮤니티 글도 저장. 기록은 30일 쌓아 추이를 그린다.
+화면에 내보내는 글 가운데 한글이 아닌 제목·요약은 한국어로 자동 번역해 title_ko·text_ko 로 덧붙인다(원문은 그대로 둠 · 숫자 뽑기와 집계는 원문으로만).
 """
-import json, os, re, sys, gzip
+import json, os, re, sys, gzip, time
 import html as H
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -456,6 +457,97 @@ def why_calc(fw, old, news, now, hist):
     return dict(t=now.isoformat(timespec="minutes"), since=since, meet=m["date"], **{"from": frm}, to=cur, d=d, fut=fut, l1=l1, heads=heads)
 
 
+# ── 번역: 한글이 아닌 제목·요약 → 한국어 (화면 표시용. 숫자 뽑기·집계에는 원문만 쓴다) ──
+HAN = re.compile(r"[가-힣]")
+CUT = lambda t: re.sub(r"\s+-\s+[^-]+$", "", t or "").strip()      # 제목 끝의 ' - 언론사' 떼기(화면에서도 같은 식으로 뗀다)
+SNIP = lambda t: (t or "")[:240]                                     # 요약은 화면에 150자쯤만 보이므로 앞부분만 번역
+
+
+def need_ko(s):
+    s = (s or "").strip()
+    return len(s) >= 8 and not HAN.search(s) and bool(re.search(r"[^\W\d_]{3}", s))
+
+
+def tfetch(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=dict(BH)), timeout=8) as r:
+        b = r.read()
+        if r.headers.get("Content-Encoding") == "gzip": b = gzip.decompress(b)
+        return b.decode("utf-8", "replace")
+
+
+def gtx(texts):
+    """Google 번역 웹 엔드포인트(키 없음). 여러 줄을 한 번에 보내고, 돌아온 줄 수가 같을 때만 받아들인다."""
+    q = "\n".join(re.sub(r"\s+", " ", t).strip() for t in texts)
+    data = json.loads(tfetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q=" + quote(q)))
+    out = [x.strip() for x in "".join(seg[0] for seg in data[0] if seg and seg[0]).split("\n")]
+    if len(out) != len(texts): raise ValueError(f"줄 수 다름 {len(out)}/{len(texts)}")
+    return out
+
+
+def mymemory(text):
+    """예비: MyMemory 무료 번역(영어→한국어, 한 번에 500바이트까지)."""
+    j = json.loads(tfetch("https://api.mymemory.translated.net/get?langpair=en|ko&q=" + quote(re.sub(r"\s+", " ", text).strip()[:450])))
+    if str(j.get("responseStatus")) != "200": raise ValueError(str(j.get("responseDetails"))[:80])
+    return (j.get("responseData") or {}).get("translatedText") or ""
+
+
+def translate_all(strings, cache, budget=90, secs=45):
+    """strings 가운데 cache 에 없는 것을 번역해 cache[원문] = 한국어 로 넣는다. 한 번 실행에 budget 개·secs 초까지만(나머지는 다음 실행에)."""
+    todo = [s for s in dict.fromkeys(strings) if s and s not in cache][:budget]
+    if not todo: return
+    t0 = time.monotonic(); ok = fail = 0; err = ""; g_bad = m_bad = 0; i = 0
+    while i < len(todo) and time.monotonic() - t0 < secs and (g_bad < 2 or m_bad < 2):
+        batch, n = [], 0
+        while i < len(todo) and len(batch) < 12 and (not batch or n + len(todo[i]) <= 1300): batch.append(todo[i]); n += len(todo[i]) + 1; i += 1
+        res = None
+        if g_bad < 2:
+            try: res = gtx(batch); g_bad = 0
+            except Exception as e: err = f"google {type(e).__name__} {str(e)[:60]}"; g_bad += 1
+        if res is None:                                  # 묶음이 안 되면 한 줄씩: Google → 안 되면 MyMemory
+            res = []
+            for s in batch:
+                k = None
+                if g_bad < 2 and len(batch) > 1:
+                    try: k = gtx([s])[0]; g_bad = 0
+                    except Exception as e: err = f"google {type(e).__name__} {str(e)[:60]}"; g_bad += 1
+                if k is None and m_bad < 2 and re.search(r"[A-Za-z]{3}", s):
+                    try: k = mymemory(s); m_bad = 0
+                    except Exception as e: err = f"mymemory {type(e).__name__} {str(e)[:60]}"; m_bad += 1
+                res.append(k)
+        for s, k in zip(batch, res):
+            k = H.unescape(k or "").strip()
+            if k and HAN.search(k): cache[s] = k; ok += 1
+            elif k: cache[s] = ""; fail += 1             # 번역은 됐는데 한글이 없음(고유명사뿐인 줄 등) → 다음부터 다시 묻지 않는다
+            else: fail += 1
+        time.sleep(0.3)
+    note("번역", f"새로 {ok}개 · 실패 {fail}개 · 남음 {len(todo) - ok - fail}개", err)
+
+
+def add_korean(news_out, figs_out, why, old):
+    """내보낼 뉴스·인용 문장·이유 줄에 한국어 번역을 덧붙인다. 지난번에 번역해 둔 것은 다시 번역하지 않는다."""
+    cache = {}
+    for x in (old.get("news") or []) + (old.get("figs") or []):
+        if x.get("title_ko"): cache[CUT(x.get("title"))] = x["title_ko"]
+        if x.get("text_ko"): cache[SNIP(x.get("text"))] = x["text_ko"]
+    for h in ((old.get("why") or {}).get("heads") or []):
+        if h.get("t_ko"): cache[h["t"]] = h["t_ko"]
+    for sk in old.get("tr_skip") or []: cache.setdefault(sk, "")
+    heads = (why or {}).get("heads") or []
+    want = [h["t"] for h in heads if need_ko(h["t"])]
+    want += [CUT(x.get("title")) for x in news_out if need_ko(CUT(x.get("title")))]              # 제목부터(화면에 먼저 보이는 것)
+    want += [CUT(x.get("title")) for x in figs_out if need_ko(CUT(x.get("title")))]
+    want += [SNIP(x.get("text")) for x in news_out + figs_out if x.get("text") and x.get("text") != x.get("title") and need_ko(SNIP(x.get("text")))]
+    translate_all(want, cache)
+    for x in news_out + figs_out:
+        t, sn = CUT(x.get("title")), SNIP(x.get("text"))
+        if need_ko(t) and cache.get(t): x["title_ko"] = cache[t]
+        if x.get("text") and need_ko(sn) and cache.get(sn): x["text_ko"] = cache[sn]
+    for h in heads:
+        if need_ko(h["t"]) and cache.get(h["t"]): h["t_ko"] = cache[h["t"]]
+        else: h.pop("t_ko", None)
+    return [w for w in dict.fromkeys(want) if cache.get(w) == ""][:100]
+
+
 def main():
     now = datetime.now(timezone.utc)
     try: old = json.load(open(OUT))
@@ -498,9 +590,13 @@ def main():
     hist = [h for h in old.get("hist", []) if "m" in h and datetime.fromisoformat(h["t"]) >= now - timedelta(days=30)] + [snap]
     try: why = why_calc(fw, old, news, now, hist)
     except Exception as e: why = old.get("why"); note("이유 요약 실패", type(e).__name__, str(e)[:120])
+    news_out = [ser(x) for x in news[:50]]
+    figs_out = [{k: iso(v) for k, v in f.items()} for f in sorted(figs, key=lambda f: f["ts"], reverse=True)[:60]]
+    tr_skip = old.get("tr_skip") or []
+    try: tr_skip = add_korean(news_out, figs_out, why, old)
+    except Exception as e: note("번역 실패", type(e).__name__, str(e)[:120])
     out = dict(ts=int(now.timestamp()), fw=fw, why=why, meets=[{k: iso(v) for k, v in m.items()} for m in meets],
-               figs=[{k: iso(v) for k, v in f.items()} for f in sorted(figs, key=lambda f: f["ts"], reverse=True)[:60]],
-               counts=cnt, fig_src=bysrc, news=[ser(x) for x in news[:50]], comm=[ser(x) for x in comm[:30]], diag=DIAG, hist=hist[-3000:])
+               figs=figs_out, counts=cnt, fig_src=bysrc, news=news_out, comm=[ser(x) for x in comm[:30]], tr_skip=tr_skip, diag=DIAG, hist=hist[-3000:])
     json.dump(out, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     for m in meets:
         print("FedWatch 인용", m["date"], "인상", m["hike_est"], ("(≈100−동결)" if m["derived"] else ""), "동결", m["hold"], "인하", m["cut"], "| 숫자", m["n"], "개")

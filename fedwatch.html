@@ -150,7 +150,7 @@ const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const KN={cut:'인하',hold:'동결',hike:'인상'};
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function whyBox(w,meet){ if(!w||w.meet!==meet) return ''; const d=+w.d, col=d>0?'var(--hike)':d<0?'var(--cut)':'var(--muted)';
-  const hd=(w.heads||[]).map(x=>`<div>· <a href="${escH(x.link)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${escH(x.t)}</a> <span style="opacity:.6">${escH(x.src||'')}</span></div>`).join('');
+  const hd=(w.heads||[]).map(x=>`<div>· <a href="${escH(x.link)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"${x.t_ko?` title="${escH(x.t)}"`:''}>${escH(x.t_ko||x.t)}</a> <span style="opacity:.6">${escH(x.src||'')}${x.t_ko?' · 번역':''}</span></div>`).join('');
   return `<div class="why"><div class="wh">${d?`<b style="color:${col}">${(+w.from).toFixed(1)}% → ${(+w.to).toFixed(1)}% (${d>0?'+':''}${d.toFixed(1)}%p)</b>`:'<b>변동 없음</b>'} <span>${kst(w.t)} 변동</span></div><div>· ${escH(w.l1)}</div>${hd}<div style="opacity:.55">뉴스 줄은 변동 시점의 최신 관련 기사 제목(자동)</div></div>`; }
 const md=ds=>`${+ds.slice(5,7)}/${+ds.slice(8,10)}`;
 const f1=v=>v==null?'—':(+v).toFixed(1);
@@ -203,15 +203,17 @@ function render(){
   $('#cross').innerHTML='<tr><th>회의</th><th class="r">선물 계산 인상</th><th class="r">뉴스 인용 인상</th><th class="r">차이</th><th>인용</th></tr>'+M.slice(0,3).map(x=>{ const q=Q.find(y=>y.date===x.date); const qv=q?q.hike_est:null; const d=qv!=null?qv-x.hike:null;
     return `<tr><td>${x.date}</td><td class="r" style="color:var(--hike)">${f1(x.hike)}%</td><td class="r">${qv!=null?(q.derived?'≈':'')+f1(qv)+'%':'—'}</td><td class="r ${d==null?'':Math.abs(d)<=5?'flat':'up'}">${d==null?'—':(d>0?'+':'')+d.toFixed(1)+'%p'}</td><td class="muted">${q&&q.window?`${q.hike_n+q.hold_n+q.cut_n}개 · 마지막 ${kst(q.latest)}`:'없음'}</td></tr>`; }).join('');
   const FG=FW.figs||[];
-  $('#figs').innerHTML='<tr><th>시각</th><th>회의</th><th>숫자</th><th>출처 · 문장</th></tr>'+(FG.length?FG.slice(0,40).map(f=>`<tr><td class="r">${kst(f.ts)}</td><td>${md(f.meet)}</td><td class="${f.kind==='hike'?'up':f.kind==='cut'?'dn':''}" style="white-space:nowrap;font-weight:700">${KN[f.kind]} ${f.v}%</td><td><a href="${esc(f.link)}" target="_blank" rel="noopener" style="color:var(--fg)">${esc((f.title||'').replace(/\s+-\s+[^-]+$/,'').slice(0,100))}</a> <span class="muted">${esc(f.src)}</span>${f.text&&f.text!==f.title?`<div class="snip">${esc(f.text.slice(0,150))}…</div>`:''}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">없음</td></tr>');
+  $('#figs').innerHTML='<tr><th>시각</th><th>회의</th><th>숫자</th><th>출처 · 문장</th></tr>'+(FG.length?FG.slice(0,40).map(f=>`<tr><td class="r">${kst(f.ts)}</td><td>${md(f.meet)}</td><td class="${f.kind==='hike'?'up':f.kind==='cut'?'dn':''}" style="white-space:nowrap;font-weight:700">${KN[f.kind]} ${f.v}%</td><td><a href="${esc(f.link)}" target="_blank" rel="noopener" style="color:var(--fg)"${f.title_ko?` title="${esc(f.title||'')}"`:''}>${esc((f.title_ko||(f.title||'').replace(/\s+-\s+[^-]+$/,'')).slice(0,100))}</a> <span class="muted">${esc(f.src)}${f.title_ko||f.text_ko?' · 번역':''}</span>${f.text&&f.text!==f.title?`<div class="snip">${esc((f.text_ko||f.text).slice(0,150))}…</div>`:''}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">없음</td></tr>');
   // 언급 수
   const cnt=FW.counts||{}, heat=(h,d7)=>d7?h/(d7/7):null, hs=(h,d7)=>{ const r=heat(h,d7); return r?`평소의 <b class="${r>=2?'up':''}">${r.toFixed(1)}배</b> · 7일 ${d7}건`:`7일 ${d7??0}건`; };
   $('#cards').innerHTML=`<div><div class="k">'FedWatch·페드워치' 뉴스 (24시간)</div><div class="v">${cnt.fw24??'—'}건</div><div class="s">${hs(cnt.fw24,cnt.fw7d)}</div></div>
     <div><div class="k">금리 확률 뉴스 전체 (24시간)</div><div class="v">${cnt.n24??'—'}건</div><div class="s">${hs(cnt.n24,cnt.n7d)}</div></div>`;
   $('#byq').innerHTML='<tr><th>검색어 (Google 뉴스)</th><th class="r">24시간</th><th class="r">7일</th><th class="r">평소 대비</th></tr>'+Object.entries(cnt.byq||{}).map(([q,v])=>{ const r=heat(v.h24,v.d7); return `<tr><td>${esc(q)}</td><td class="r">${v.h24}</td><td class="r">${v.d7}</td><td class="r ${r>=2?'up':''}">${r?r.toFixed(1)+'배':'—'}</td></tr>`; }).join('');
-  const row=(x,title)=>`<div class="row"><div class="tm">${kst(x.ts)}</div><div><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(title)}</a> <span class="src">${esc(x.src)}</span>${(x.probs||[]).map(p=>`<span class="tag ${p[0]}">${KN[p[0]]} ${p[1]}%</span>`).join('')}${x.text&&x.text!==x.title?`<div class="snip">${esc(x.text.slice(0,150))}…</div>`:''}</div></div>`;
+  // 영어(등) 제목·요약은 서버가 한국어로 번역해 둔 것(title_ko·text_ko)을 보여 준다 — 원문 제목은 링크에 마우스를 올리면 보임
+  const row=(x,title)=>`<div class="row"><div class="tm">${kst(x.ts)}</div><div><a href="${esc(x.link)}" target="_blank" rel="noopener"${x.title_ko?` title="${esc(x.title)}"`:''}>${esc(x.title_ko||title)}</a> <span class="src">${esc(x.src)}${x.title_ko||x.text_ko?' · 번역':''}</span>${(x.probs||[]).map(p=>`<span class="tag ${p[0]}">${KN[p[0]]} ${p[1]}%</span>`).join('')}${x.text&&x.text!==x.title?`<div class="snip">${esc((x.text_ko||x.text).slice(0,150))}…</div>`:''}</div></div>`;
   const rel=/fed|fomc|rate|연준|금리|페드워치|treasury|yield|powell|warsh/i;
-  $('#news').innerHTML=(FW.news||[]).filter(n=>rel.test(n.title)).slice(0,20).map(n=>row(n,n.title.replace(/\s+-\s+[^-]+$/,''))).join('')||'<span class="muted">기사 없음</span>';
+  const NW=(FW.news||[]).filter(n=>rel.test(n.title)).slice(0,20);
+  $('#news').innerHTML=(NW.some(n=>n.title_ko)?'<div class="muted" style="font-size:11.5px;padding:2px 0 6px">영어 기사 제목은 한국어로 자동 번역해 보여 줍니다(\'번역\' 표시) · 누르면 원문 기사</div>':'')+(NW.map(n=>row(n,n.title.replace(/\s+-\s+[^-]+$/,''))).join('')||'<span class="muted">기사 없음</span>');
   tick();
   drawHist();
 }
