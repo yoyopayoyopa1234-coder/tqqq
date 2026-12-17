@@ -1,24 +1,24 @@
 {
- "at": "2026-12-17T21:07+00:00",
- "at_kst": "12/18 06:07",
+ "at": "2026-12-17T21:19+00:00",
+ "at_kst": "12/18 06:19",
  "market": "unknown",
- "verdict": "신호 판단 불일치 1건 — 아래 차이를 확인하고, TradingView 화면을 직접 보세요.",
- "level": "bad",
+ "verdict": "신호 판단은 일치, 수치 1건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
+ "level": "minor",
  "checks": [
   {
    "name": "SPX 가격",
-   "ok": false,
-   "detail": "+0.108%"
+   "ok": true,
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 200일선",
    "ok": true,
-   "detail": "+0.001%"
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 밴드 위치",
-   "ok": false,
-   "detail": "TV below / 사이트 band"
+   "ok": true,
+   "detail": "TV band / 사이트 band"
   },
   {
    "name": "SPX 보유/대피 (AgiTQ)",
@@ -33,31 +33,29 @@
   {
    "name": "공포·탐욕 지수",
    "ok": true,
-   "detail": "AgiTQ 31 / 사이트 32"
+   "detail": "AgiTQ 32 / 사이트 32"
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 하단 밴드 아래 (상단 대비 -4.92%, 하단 대비 -0.05%). 밴드 경계에 가까워 종가에 따라 신호가 바뀔 수 있습니다.",
-  "차이: SPX 가격 — +0.108%",
-  "차이: SPX 밴드 위치 — TV below / 사이트 band",
+  "SPX: TradingView 기준 밴드 안 (상단 대비 -4.83%, 하단 대비 +0.06%). 밴드 경계에 가까워 종가에 따라 신호가 바뀔 수 있습니다.",
   "차이: TQQQ 가격 — -0.078%"
  ],
  "items": {
   "spx": {
-   "tv_px": 7189.07,
-   "tv_ma": 7377.02,
-   "my_px": 7196.81,
+   "tv_px": 7196.6,
+   "tv_ma": 7377.06,
+   "my_px": 7196.6,
    "my_ma": 7377.06,
    "my_zone": "band",
    "my_state": "OUT",
-   "tv_up": 7561.45,
-   "tv_lo": 7192.59,
-   "tv_zone": "below",
-   "tv_dist_up": -4.92,
-   "tv_dist_lo": -0.05,
-   "px_diff_pct": 0.108,
-   "ma_diff_pct": 0.001,
-   "zone_match": false,
+   "tv_up": 7561.49,
+   "tv_lo": 7192.63,
+   "tv_zone": "band",
+   "tv_dist_up": -4.83,
+   "tv_dist_lo": 0.06,
+   "px_diff_pct": 0.0,
+   "ma_diff_pct": 0.0,
+   "zone_match": true,
    "ag_state": "OUT",
    "ag_days": null,
    "ag_dd": null,
@@ -72,7 +70,7 @@
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.18. 06:06 기준",
+  "26.12.18. 06:18 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
@@ -86,17 +84,11 @@
   "TQQQ 최고점 대비 N/A",
   "공포와 탐욕 지수 (CNN FGI)",
   "공포 (Fear)",
-  "현재 31",
+  "현재 32",
   "/",
   "30일 평균 29"
  ],
  "history": [
-  {
-   "at": "12/17 18:45",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/17 19:00",
    "level": "ok",
@@ -377,6 +369,12 @@
    "at": "12/18 06:07",
    "level": "bad",
    "ok": 3,
+   "n": 6
+  },
+  {
+   "at": "12/18 06:19",
+   "level": "minor",
+   "ok": 5,
    "n": 6
   }
  ]
