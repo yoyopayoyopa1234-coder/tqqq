@@ -25,6 +25,7 @@
   table.t th, table.t td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
   table.t th:first-child, table.t td:first-child { text-align:left; } table.t th { color:var(--muted); font-weight:500; }
   table.t tr.me td { color:var(--accent); font-weight:700; } .tw { overflow-x:auto; padding:0 4px; }
+  table.t.c th, table.t.c td { padding:7px 5px; } table.t.c th:first-child, table.t.c td:first-child { white-space:normal; padding-left:8px; } table.t.c th:last-child, table.t.c td:last-child { padding-right:8px; }
   table.t tr.grp td { color:var(--muted); font-size:11.5px; padding-top:10px; border-bottom:0; }
   .rl { padding:10px 12px; font-size:13.5px; line-height:1.75; }
   .body { padding:12px; display:flex; flex-direction:column; gap:12px; font-size:13.5px; line-height:1.65; }
@@ -94,7 +95,7 @@
       <div><label for="bal">지금 굴리는 돈</label><div class="inp"><input id="bal" inputmode="numeric" autocomplete="off" value="10,000"><span>만원</span></div></div>
       <div><label>이번 달 꺼낼 돈 (1%)</label><div class="out"><div class="v" id="payv">—</div><div class="s" id="pays"></div></div></div>
     </div>
-    <div class="rl note" style="padding-top:0">금액은 이 기기에만 저장됩니다. 들고 있는 것(QLD·QQQ·SGOV)에서 1%어치를 팔아 꺼냅니다. 잔고가 줄면 꺼내는 돈도 같이 줄어서 계좌가 0이 되지는 않지만, 그만큼 생활비가 들쭉날쭉합니다 — 아래 "매달 1%씩 꺼내 쓰면"에서 확인하세요.</div>
+    <div class="rl note" style="padding-top:0">금액은 이 기기에만 저장됩니다. 들고 있는 것(QLD·QQQ·SGOV)에서 1%어치를 팔아 꺼냅니다. 잔고가 줄면 꺼내는 돈도 같이 줄어서 계좌가 0이 되지는 않지만, 그만큼 생활비가 들쭉날쭉합니다 — 아래 "언제 시작했느냐에 따라"에서 확인하세요.</div>
   </div>
 
   <div class="panel">
@@ -109,30 +110,31 @@
   </div>
 
   <div class="panel">
-    <h2>40년 성적<span class="desc" id="period"></span></h2>
+    <h2>매달 1%씩 꺼내 쓴 40년<span class="desc" id="period"></span></h2>
     <div class="kv" id="kv"></div>
-    <div class="tw"><table class="t" id="tbl"></table></div>
+    <div class="tw"><table class="t c" id="tbl"></table></div>
     <div class="rl note" id="tnote"></div>
   </div>
 
   <div class="panel">
-    <h2>숫자를 바꿔도 버티나<span class="desc">과최적화 점검 · 규칙의 숫자를 흔들었을 때 40년 연복리와 최대낙폭</span></h2>
-    <div class="tw"><table class="t" id="rob"></table></div>
-    <div class="rl note" id="robnote"></div>
-  </div>
-
-  <div class="panel">
-    <h2>매달 1%씩 꺼내 쓰면<span class="desc">위에 적은 금액으로 그 해 1월에 시작했다면 · 20년</span></h2>
+    <h2>언제 시작했느냐에 따라<span class="desc">위에 적은 금액으로 그 해 1월에 시작해 매달 1%씩 · 20년</span></h2>
     <div class="chips" id="chips"></div>
     <div class="story" id="story"></div>
     <div class="plot" id="plot-w"></div>
     <div class="tw"><table class="t" id="wsum"></table></div>
+    <div class="tw"><table class="t c" id="wrate"></table></div>
     <details><summary>시작 연도별 전부 보기</summary><div class="tw"><table class="t" id="wtbl"></table></div></details>
     <div class="rl note" id="wnote"></div>
   </div>
 
   <div class="panel">
-    <h2>계좌 곡선<span class="desc">꺼내 쓰지 않았을 때 · 1 → ? · 로그 눈금 · 아래는 고점 대비 낙폭</span></h2>
+    <h2>숫자를 바꿔도 버티나<span class="desc">과최적화 점검 · 매달 1%를 꺼내는 조건에서 규칙의 숫자를 흔들었을 때</span></h2>
+    <div class="tw"><table class="t c" id="rob"></table></div>
+    <div class="rl note" id="robnote"></div>
+  </div>
+
+  <div class="panel">
+    <h2>잔고 곡선<span class="desc">매달 1%를 꺼내면서 · 처음 = ×1 · 로그 눈금 · 아래는 고점 대비 낙폭</span></h2>
     <div class="plot" id="plot-e"></div>
   </div>
 
@@ -192,7 +194,7 @@ function simulate(D,lab,o){ o=Object.assign({a:D.a0,b:D.N-1,wd:0,tax:0,lag:0,W:{
 /* 그 해 1월 첫 거래일부터 yrs년(자료가 모자라면 끝까지) */
 function windowOf(D,y0,yrs){ const a=D.d.findIndex(x=>x>=y0+'-01-01'); let b=D.N-1; const end=(y0+yrs-1)+'-12-31'; while(b>a&&D.d[b]>end) b--; return {a,b,full:D.d[D.N-1].slice(0,4)>=String(y0+yrs-1)}; }
 function withdrawRuns(D,lab,o){ o=Object.assign({yrs:20,wd:0.01,tax:0},o||{}); const rows=[], y1=+D.d[D.N-1].slice(0,4);
-  for(let y0=1987;y0+o.yrs-1<=y1;y0++){ const w=windowOf(D,y0,o.yrs), so={a:w.a,b:w.b,wd:o.wd,tax:o.tax}; if(o.W) so.W=o.W; const r=simulate(D,lab,so); if(!r.out.length) continue;
+  for(let y0=1987;y0+o.yrs-1<=y1;y0++){ const w=windowOf(D,y0,o.yrs), so={a:w.a,b:w.b,wd:o.wd,tax:o.tax}; if(o.W) so.W=o.W; if(o.lag) so.lag=o.lag; const r=simulate(D,lab,so); if(!r.out.length) continue;
     const xs=r.out.map(e=>e[1]); let mi=0; xs.forEach((x,k)=>{ if(x<xs[mi]) mi=k; });
     rows.push({y0,x:r.x,first:o.wd,lo:xs[mi],loD:D.d[r.out[mi][0]],last:xs[xs.length-1],sum:xs.reduce((s,x)=>s+x,0),minv:r.minv}); }
   return rows;
@@ -203,7 +205,7 @@ if(typeof module!=='undefined') module.exports={buildData,sma,gear,simulate,wind
 const $=s=>document.querySelector(s);
 $('#today').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
 const pc=(v,dg=1)=>(v>=0?'+':'−')+Math.abs(v).toFixed(dg)+'%', neg=(v,dg=1)=>(v<0?'−':'')+Math.abs(v).toFixed(dg)+'%';
-const fixMinus=()=>{ for(const id of ['kv','tbl','tnote','rob','robnote','story','wsum','wtbl','wnote','warn']){ const el=document.getElementById(id); if(!el) continue; const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n; while(n=w.nextNode()){ const t=n.nodeValue.replace(/(^|[^\d])-(?=\d)/g,'$1−'); if(t!==n.nodeValue) n.nodeValue=t; } } };
+const fixMinus=()=>{ for(const id of ['kv','tbl','tnote','rob','robnote','story','wsum','wrate','wtbl','wnote','warn']){ const el=document.getElementById(id); if(!el) continue; const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n; while(n=w.nextNode()){ const t=n.nodeValue.replace(/(^|[^\d])-(?=\d)/g,'$1−'); if(t!==n.nodeValue) n.nodeValue=t; } } };
 const f0=v=>v.toLocaleString('en-US',{maximumFractionDigits:0}), f2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const won=m=>{ m=Math.round(m); const a=Math.abs(m), e=Math.floor(a/10000), r=a%10000; return (m<0?'−':'')+(e?e.toLocaleString()+'억'+(r?' '+r.toLocaleString()+'만원':'원'):r.toLocaleString()+'만원'); };
 const med=a=>{ const s=a.slice().sort((x,y)=>x-y), n=s.length; return n? (n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2) : null; };
@@ -264,39 +266,47 @@ function hero(D,G,J){
   requestAnimationFrame(()=>setTimeout(()=>el.querySelectorAll('.fill').forEach(x=>x.style.width=x.dataset.w+'%'),60));
 }
 
-/* ── 40년 성적 · 과최적화 점검 ── */
+/* ── 매달 1% 꺼내 쓴 성적 · 과최적화 점검 (전부 인출 조건) ── */
 function tables(D,G,X){
-  const {d,N,a0}=D, lab=G.lab, R=simulate(D,lab), RT=simulate(D,lab,{tax:0.22}), RL=simulate(D,lab,{lag:1});
-  const only=gear(D,{ts:null}).lab, A=simulate(D,only), Bq=simulate(D,only,{W:{C:'CASH',T:'QQQ',M:'QQQ'}}), H=simulate(D,only.map(()=>'T'),{W:{C:'QQQ',T:'QQQ',M:'QQQ'}});
-  const ys=Object.values(R.yr), worst=Math.min(...ys), lossY=ys.filter(v=>v<0).length;
-  $('#period').textContent=`${d[a0]} ~ ${d[N-1]} · 거치식 · 꺼내 쓰지 않았을 때`;
-  $('#kv').innerHTML=[['연복리',R.c.toFixed(1)+'%','세금 뗀 뒤 '+RT.c.toFixed(1)+'%'],['최대낙폭',R.m.toFixed(1)+'%',R.w?R.w[0].slice(0,7)+' ~ '+R.w[1].slice(0,7):''],['가성비',R.gs.toFixed(2),'연복리 ÷ 최대낙폭'],
-    ['승률',R.win.toFixed(0)+'%',R.n+'번 들어가서'],['갈아타기','연 '+R.sw.toFixed(1)+'번','40년에 '+Math.round(R.sw*R.years)+'번'],['가장 나빴던 해',pc(worst,0),ys.length+'해 중 '+lossY+'해 손실']]
+  const {d,N,a0}=D, lab=G.lab, WD=0.01, X2=v=>'×'+v.toFixed(2), X1=v=>'×'+v.toFixed(1);
+  const R=simulate(D,lab), RT=simulate(D,lab,{tax:0.22}), RL=simulate(D,lab,{lag:1});                     // 꺼내기 전
+  const RW=simulate(D,lab,{wd:WD}), RWT=simulate(D,lab,{wd:WD,tax:0.22});                                  // 매달 1% 꺼내면서
+  const only=gear(D,{ts:null}).lab, hold=only.map(()=>'T'), Wq={C:'CASH',T:'QQQ',M:'QQQ'}, Wh={C:'QQQ',T:'QQQ',M:'QQQ'};
+  const A=simulate(D,only), Bq=simulate(D,only,{W:Wq}), H=simulate(D,hold,{W:Wh}), AW=simulate(D,only,{wd:WD}), HW=simulate(D,hold,{W:Wh,wd:WD});
+  // 시작 연도를 한 해씩 옮긴 20년 창들의 요약
+  const WS=(lb,o)=>{ const rows=withdrawRuns(D,lb,o), xs=rows.map(r=>r.x), lo=rows.map(r=>r.lo/r.first*100); return {n:rows.length,mx:med(xs),nx:Math.min(...xs),nl:Math.min(...lo),ml:med(lo)}; };
+  const sR=WS(lab), sA=WS(only), sB=WS(only,{W:Wq}), sH=WS(hold,{W:Wh});
+  const tot=RW.out.reduce((t,e)=>t+e[1],0), lo40=Math.min(...RW.out.map(e=>e[1]))/WD*100;
+  $('#period').textContent=`${d[a0]} ~ ${d[N-1]} · 거치식 · 매달 마지막 거래일에 잔고의 1%`;
+  $('#kv').innerHTML=[['꺼내기 전 연복리',R.c.toFixed(1)+'%','세금 뗀 뒤 '+RT.c.toFixed(1)+'%'],['꺼내고 남은 잔고','연 '+pc(RW.c),'세금 뗀 뒤 연 '+pc(RWT.c)],['40년간 꺼낸 돈',X1(tot),'처음 넣은 돈 = ×1 · 남은 잔고 '+X1(RW.x)],
+    ['최대낙폭 (꺼낸 돈 포함)',RW.m.toFixed(1)+'%',(RW.w?RW.w[0].slice(0,7)+' ~ '+RW.w[1].slice(0,7):'')],['가장 적었던 달',lo40.toFixed(0),'처음 기준 = 100'],['승률 · 갈아타기',RW.win.toFixed(0)+'%',RW.n+'번 들어가서 · 연 '+RW.sw.toFixed(1)+'번 갈아탐']]
     .map(k=>`<div><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
-  const row=(n,r,cls,rules)=>`<tr class="${cls||''}"><td>${n}</td><td>${r.c.toFixed(1)}%</td><td>${r.m.toFixed(1)}%</td><td>${r.gs!=null?r.gs.toFixed(2):'—'}</td><td>${r.win!=null?r.win.toFixed(0)+'%':'—'}</td><td>${rules}</td></tr>`;
+  const row=(n,r,w,cls)=>`<tr class="${cls||''}"><td>${n}</td><td>${r.c.toFixed(1)}%</td><td>${w?X2(w.mx):'—'}</td><td>${w?X2(w.nx):'—'}</td><td>${w?w.nl.toFixed(0):'—'}</td></tr>`;
   const bb=X&&X.bt&&X.bt['반반형'];
-  $('#tbl').innerHTML='<tr><th>방법</th><th>연복리</th><th>최대낙폭</th><th>가성비</th><th>승률</th><th>외울 것</th></tr>'+
-    row('노후형 (QLD → QQQ → SGOV)',R,'me','규칙 3개')+
-    (bb?row('반반형 (지금 주력)',{c:bb.c,m:bb.m,gs:bb.c/Math.abs(bb.m),win:bb.win},'','규칙 4단계 · 매일 확인'):'')+
-    row('같은 신호로 QLD만',A,'','규칙 2개')+row('같은 신호로 QQQ만',Bq,'','규칙 2개')+row('QQQ 계속 보유',H,'','없음');
-  $('#tnote').innerHTML=`기어를 내리는 2번 규칙 하나가 "QLD만"의 최대낙폭 <b>${A.m.toFixed(0)}%</b>를 <b>${R.m.toFixed(0)}%</b>로 줄입니다(연복리는 ${A.c.toFixed(1)}% → ${R.c.toFixed(1)}%). ${bb?`반반형보다 연복리가 ${(bb.c-R.c).toFixed(1)}%p 낮고 가성비도 ${(bb.c/Math.abs(bb.m)).toFixed(2)} → ${R.gs.toFixed(2)}로 떨어지는 대신, 볼 것이 줄고 갈아타기가 1년에 한두 번입니다. `:''}다음 거래일 종가에 체결해도 연 ${RL.c.toFixed(1)}%. 세금은 해외주식 양도세 22%를 해마다 실현이익에 매긴 값(기본공제 무시). 2010년 이전 QLD는 나스닥100 2배에서 차입이자·보수를 뺀 환산값, QQQ는 지수(배당 제외), SGOV는 기준금리.`;
+  $('#tbl').innerHTML='<tr><th>방법</th><th>꺼내기 전</th><th>잔고 중간</th><th>최악</th><th>최저 달</th></tr>'+
+    row('노후형',R,sR,'me')+row('같은 신호 QLD만',A,sA,'')+row('같은 신호 QQQ만',Bq,sB,'')+row('QQQ 계속 보유',H,sH,'')+(bb?row('반반형',{c:bb.c},null,''):'');
+  $('#tnote').innerHTML=`표 읽는 법: 꺼내기 전 = 꺼내 쓰지 않았을 때 40년 연복리. 잔고·최저 달은 <b style="color:#c9cfd8">매달 1%를 꺼내면서</b> 시작 연도를 한 해씩 옮겨 본 ${sR.n}가지(각 20년)의 값 — 잔고 = 20년 뒤 잔고(처음 넣은 돈 = ×1), 최저 달 = 한 달 돈이 가장 적었던 달(처음 잔고의 1% = 100).<br>
+    <b style="color:#c9cfd8">1%를 꺼내는 조건에서 남는 것</b> — 1배짜리(QQQ만)는 20년 뒤 잔고 중간이 ${X2(sB.mx)}에 그쳐 1년에 11%씩 꺼내는 속도를 겨우 따라가고, QLD만 들면 잔고는 더 불지만 한 달 돈이 처음 기준 100에서 ${sA.nl.toFixed(0)}까지 깎인 적이 있습니다. 기어를 내리는 2번 규칙을 넣으면 그 바닥이 ${sA.nl.toFixed(0)} → ${sR.nl.toFixed(0)}.<br>
+    <b style="color:#ff9a9d">세금까지 내면 빠듯합니다</b> — 40년 동안 매달 1%를 꺼내면 잔고는 연 ${pc(RW.c)}씩 늘었지만, 세금을 뗀 계산으로는 연 ${pc(RWT.c)}라 거의 제자리이고 물가는 못 따라갑니다.<br>
+    꺼내지 않았을 때: 연복리 ${R.c.toFixed(1)}% · 최대낙폭 ${R.m.toFixed(1)}% · 가성비 ${R.gs.toFixed(2)} · 승률 ${R.win.toFixed(0)}%${bb?` (반반형 ${bb.c.toFixed(1)}% · ${bb.m.toFixed(1)}% · ${(bb.c/Math.abs(bb.m)).toFixed(2)} · ${bb.win.toFixed(0)}% — 반반형의 인출 계산은 이 화면에 없습니다)`:''}. 세금은 해외주식 양도세 22%를 해마다 실현이익에 매긴 값(기본공제 무시). 2010년 이전 QLD는 나스닥100 2배에서 차입이자·보수를 뺀 환산값, QQQ는 지수(배당 제외), SGOV는 기준금리.`;
 
-  // 숫자 흔들기
-  const S=(o,so)=>simulate(D,gear(D,o).lab,so), rr=[];
-  const g=(title,list)=>{ rr.push(`<tr class="grp"><td colspan="4">${title}</td></tr>`); const rs=list.map(([n,r,me])=>{ rr.push(`<tr class="${me?'me':''}"><td>${n}</td><td>${r.c.toFixed(1)}%</td><td>${r.m.toFixed(1)}%</td><td>${r.gs.toFixed(2)}</td></tr>`); return r; }); return rs; };
-  const t1=g('기어 내리는 선 (−10%)',[0.06,0.08,0.10,0.12,0.15].map(v=>['−'+Math.round(v*100)+'%',S({ts:v}),v===0.10]));
-  const t2=g('밴드 폭 (±2.5%)',[0.015,0.02,0.025,0.03,0.04,0.05].map(v=>['±'+(v*100).toFixed(1).replace('.0','')+'%',S({band:v}),v===0.025]));
-  const t3=g('평균 길이 (200일)',[150,175,200,225,250].map(v=>[v+'일',S({n:v}),v===200]));
-  const t4=g('확인 주기 · 체결',[['매일 종가',R,1],['일주일에 한 번 (주 마지막 거래일)',S({weekly:true})],['다음 거래일 종가에 체결',RL]]);
+  // 숫자 흔들기 — 전부 매달 1% 인출, 20년 창
+  const rr=[], V=(o,so)=>{ const lb=gear(D,o).lab; return Object.assign(WS(lb,so),{c:simulate(D,lb,so&&so.lag?{lag:so.lag}:{}).c}); };
+  const g=(title,list)=>{ rr.push(`<tr class="grp"><td colspan="5">${title}</td></tr>`); return list.map(([n,r,me])=>{ rr.push(`<tr class="${me?'me':''}"><td>${n}</td><td>${r.c.toFixed(1)}%</td><td>${X2(r.mx)}</td><td>${X2(r.nx)}</td><td>${r.nl.toFixed(0)}</td></tr>`); return r; }); };
+  const base=Object.assign({},sR,{c:R.c});
+  const t1=g('기어 내리는 선 (−10%)',[0.06,0.08,0.10,0.12,0.15].map(v=>['−'+Math.round(v*100)+'%',v===0.10?base:V({ts:v}),v===0.10]));
+  const t2=g('밴드 폭 (±2.5%)',[0.015,0.02,0.025,0.03,0.04,0.05].map(v=>['±'+(v*100).toFixed(1).replace('.0','')+'%',v===0.025?base:V({band:v}),v===0.025]));
+  const t3=g('평균 길이 (200일)',[150,175,200,225,250].map(v=>[v+'일',v===200?base:V({n:v}),v===200]));
+  const t4=g('확인 주기 · 체결',[['매일 종가',base,1],['일주일에 한 번',V({weekly:true})],['다음 날 종가 체결',V({}, {lag:1})]]);
+  $('#rob').innerHTML='<tr><th>바꾼 것</th><th>꺼내기 전</th><th>잔고 중간</th><th>최악</th><th>최저 달</th></tr>'+rr.join('');
   const seg=(a,b)=>{ const ia=Math.max(a0,d.findIndex(x=>x>=a)); let ib=N-1; while(d[ib]>b) ib--; return simulate(D,lab,{a:ia,b:ib}); };
-  const y1=d[N-1].slice(0,4), P=[['1986-10-01','1999-12-31'],['2000-01-01','2012-12-31'],['2013-01-01',y1+'-12-31'],['2000-01-01',y1+'-12-31']];
-  const t5=g('시기별 (같은 규칙)',P.map(([a,b])=>[a.slice(0,4)+' ~ '+b.slice(0,4),seg(a,b)]));
-  $('#rob').innerHTML='<tr><th>바꾼 것</th><th>연복리</th><th>최대낙폭</th><th>가성비</th></tr>'+rr.join('');
-  const rng=(rs,k)=>{ const v=rs.map(r=>r[k]); return [Math.min(...v),Math.max(...v)]; }, c1=rng(t1,'c'), m1=rng(t1,'m'), wide=t2.filter((_,k)=>k>=2), cw=rng(wide,'c'), mw=rng(wide,'m'), c3=rng(t3.slice(1),'c'), m3=rng(t3.slice(1),'m');
-  $('#robnote').innerHTML=`<b style="color:#c9cfd8">버티는 것</b> — 기어 선을 −6%~−15% 어디에 둬도 연 ${c1[0].toFixed(1)}~${c1[1].toFixed(1)}%, 낙폭 ${m1[1].toFixed(0)}~${m1[0].toFixed(0)}%. 밴드를 2.5%보다 넓혀도 연 ${cw[0].toFixed(1)}~${cw[1].toFixed(1)}% · 낙폭 ${mw[1].toFixed(0)}~${mw[0].toFixed(0)}%. 일주일에 한 번만 봐도 비슷합니다.<br>
-    <b style="color:#ff9a9d">약한 곳</b> — 밴드를 2%보다 좁히면 낙폭이 ${t2[1].m.toFixed(0)}%·${t2[0].m.toFixed(0)}%로 커지고, 평균 길이도 175~250일에서 낙폭이 ${m3[1].toFixed(0)}~${m3[0].toFixed(0)}%로 벌어집니다(150일은 ${t3[0].m.toFixed(0)}%). 그래서 최대낙폭 ${R.m.toFixed(0)}%는 운이 좋은 쪽 값이고, 실제로는 <b style="color:#ff9a9d">−40~−55%</b>까지 각오하는 것이 맞습니다.<br>
-    <b style="color:#ff9a9d">15%에 못 미친 시기</b> — 2000년부터 지금까지는 연 ${t5[3].c.toFixed(1)}%, 2000~2012년은 연 ${t5[1].c.toFixed(1)}%였습니다. 40년 평균 ${R.c.toFixed(1)}%는 1990년대(연 ${t5[0].c.toFixed(0)}%)가 끌어올린 숫자입니다.`;
-  return {R,RT,A,H,t5};
+  const y1=d[N-1].slice(0,4), t5=[['1986-10-01','1999-12-31'],['2000-01-01','2012-12-31'],['2013-01-01',y1+'-12-31'],['2000-01-01',y1+'-12-31']].map(([a,b])=>seg(a,b));
+  const rng=(rs,k)=>{ const v=rs.map(r=>r[k]); return [Math.min(...v),Math.max(...v)]; }, m1=rng(t1,'mx'), l1=rng(t1,'nl'), c1=rng(t1,'c'), wide=t2.slice(2), mw=rng(wide,'mx'), lw=rng(wide,'nl'), late=t1.slice(3), allMax=Math.max(...[...t1,...t2,...t3,...t4].map(r=>r.nl));
+  $('#robnote').innerHTML=`<b style="color:#c9cfd8">버티는 것</b> — 기어 선을 −6%~−15% 어디에 둬도 꺼내기 전 연 ${c1[0].toFixed(1)}~${c1[1].toFixed(1)}%, 20년 뒤 잔고 중간 ${X2(m1[0])}~${X2(m1[1])}, 가장 적었던 달 ${l1[0].toFixed(0)}~${l1[1].toFixed(0)}. 밴드를 2.5%보다 넓혀도 중간 ${X2(mw[0])}~${X2(mw[1])} · 가장 적었던 달 ${lw[0].toFixed(0)}~${lw[1].toFixed(0)}. 일주일에 한 번만 봐도 비슷합니다.<br>
+    <b style="color:#ff9a9d">약한 곳</b> — 밴드를 2%보다 좁히면 가장 적었던 달이 ${t2[1].nl.toFixed(0)}·${t2[0].nl.toFixed(0)}까지 내려가고, 평균 길이도 175일은 ${t3[1].nl.toFixed(0)}, 150일은 ${t3[0].nl.toFixed(0)}입니다. 표의 어느 숫자를 써도 최악의 시작에서는 한 달 돈이 <b style="color:#ff9a9d">처음의 ${allMax.toFixed(0)} 이하</b>로 줄었던 것은 같습니다.<br>
+    ${late[0].nx>base.nx&&late[1].nx>base.nx?`<b style="color:#c9cfd8">좋은 쪽을 고르지 않은 것</b> — 기어 선을 −12%·−15%로 늦추면 인출 조건에서 최악의 잔고가 ${X2(late[0].nx)}·${X2(late[1].nx)}로 −10%(${X2(base.nx)})보다 나았습니다. 하지만 그 차이는 2000년 1월 첫 주에 나스닥이 10% 넘게 밀렸다가 석 달 더 오른 한 장면에서 갈린 것이라, 결과가 좋은 숫자를 골라 쓰지 않고 −10%를 그대로 뒀습니다.<br>`:''}
+    <b style="color:#ff9a9d">15%에 못 미친 시기</b> — 꺼내기 전 연복리가 2000년부터 지금까지는 ${t5[3].c.toFixed(1)}%, 2000~2012년은 ${t5[1].c.toFixed(1)}%였습니다. 40년 평균 ${R.c.toFixed(1)}%는 1990년대(연 ${t5[0].c.toFixed(0)}%)가 끌어올린 숫자입니다.`;
+  return {R,RT,RW,RWT,A,H,AW,HW,t5};
 }
 
 /* ── 매달 1% ── */
@@ -338,23 +348,27 @@ function withdrawPanel(D,G){
   $('#wtbl').innerHTML='<tr><th>시작</th><th>20년 뒤 잔고</th><th>세금 뗀 뒤</th><th>가장 적었던 달</th><th>그때</th><th>꺼낸 돈 합</th></tr>'+
     rows.map((r,k)=>`<tr${r.x<1?' style="color:#ff9a9d"':''}><td>${r.y0}</td><td>${X(r.x)}</td><td>${X(rowsT[k].x)}</td><td>${I(lo(r))}</td><td>${r.loD.slice(0,7)}</td><td>${X(r.sum)}</td></tr>`).join('');
   const under=rows.filter(r=>r.x<1).length, underT=rowsT.filter(r=>r.x<1).length, half=rows.filter(r=>lo(r)<70).length;
-  $('#wnote').innerHTML=`표 읽는 법: 잔고·합계는 처음 넣은 돈 = ×1, 한 달 돈은 처음 기준(처음 잔고의 1%) = 100. ${rows.length}가지 = 시작 연도를 한 해씩 옮겨 본 것. 매달 1%는 1년에 잔고의 약 11%입니다. 40년 평균 연복리(세금 뗀 뒤 ${window.__RT.c.toFixed(1)}%)보다 조금 낮은 수준이라 좋은 시기에 시작하면 꺼내 쓰면서도 불어났지만, 여유가 크지 않습니다 — ${rows.length}가지 시작 연도 가운데 <b style="color:#ff9a9d">${half}가지</b>에서 한 달 꺼내는 돈이 처음 기준의 70% 아래로 내려간 적이 있고, 20년 뒤 잔고가 처음보다 적었던 경우가 ${under}가지(세금 뗀 계산으로는 ${underT}가지)입니다. 물가는 반영하지 않은 금액입니다.`;
+  $('#wrate').innerHTML='<tr><th>꺼내는 비율</th><th>잔고 중간</th><th>최악</th><th>세후 중간</th><th>최저 달</th></tr>'+[0.005,0.007,0.01].map(w=>{
+    const a=w===0.01?rows:withdrawRuns(D,lab,{wd:w}), t=w===0.01?rowsT:withdrawRuns(D,lab,{wd:w,tax:0.22}), xs=a.map(r=>r.x);
+    return `<tr class="${w===0.01?'me':''}"><td>매달 ${(w*100).toFixed(1).replace('.0','')}%</td><td>${X(med(xs))}</td><td>${X(Math.min(...xs))}</td><td>${X(med(t.map(r=>r.x)))}</td><td>${I(Math.min(...a.map(lo)))}</td></tr>`; }).join('');
+  $('#wnote').innerHTML=`표 읽는 법: 잔고·합계는 처음 넣은 돈 = ×1, 한 달 돈과 최저 달은 처음 기준(처음 잔고에 그 비율을 곱한 돈) = 100. 매달 0.5%는 1년에 약 6%, 0.7%는 약 8%. ${rows.length}가지 = 시작 연도를 한 해씩 옮겨 본 것. 매달 1%는 1년에 잔고의 약 11%입니다. 40년 평균 연복리(세금 뗀 뒤 ${window.__RT.c.toFixed(1)}%)보다 조금 낮은 수준이라 좋은 시기에 시작하면 꺼내 쓰면서도 불어났지만, 여유가 크지 않습니다 — ${rows.length}가지 시작 연도 가운데 <b style="color:#ff9a9d">${half}가지</b>에서 한 달 꺼내는 돈이 처음 기준의 70% 아래로 내려간 적이 있고, 20년 뒤 잔고가 처음보다 적었던 경우가 ${under}가지(세금 뗀 계산으로는 ${underT}가지)입니다. 물가는 반영하지 않은 금액입니다.`;
   return {rows,rowsT,worst};
 }
 
 function curve(D,T){
   if(!window.Plotly) return; const {d,a0}=D, x=d.slice(a0), dd=c=>{ let p=0; return c.map(v=>{ if(v>p) p=v; return (v/p-1)*100; }); };
-  const ln=(y,c,n,ax,w)=>({x,y,name:n,mode:'lines',line:{color:c,width:w},yaxis:ax,hovertemplate:ax==='y'?'×%{y:,.1f}':'%{y:.0f}%'});
-  Plotly.react('plot-e',[ln(T.H.cur,'#8a93a3','QQQ 보유','y',1.2),ln(T.A.cur,'#5d7fa8','QLD만','y',1.2),ln(T.R.cur,'#f0b429','노후형','y',2),Object.assign(ln(dd(T.H.cur),'#8a93a3','QQQ 낙폭','y2',1),{showlegend:false}),Object.assign(ln(dd(T.R.cur),'#f0b429','노후형 낙폭','y2',1.4),{showlegend:false})],
-    {paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c9cfd8',size:11},margin:{l:8,r:52,t:44,b:26},hovermode:'x unified',showlegend:true,legend:{orientation:'h',y:1.02,yanchor:'bottom',x:0,traceorder:'normal'},dragmode:false,
+  const ln=(y,c,n,ax,w,dash)=>({x,y,name:n,mode:'lines',line:{color:c,width:w,dash:dash||'solid'},yaxis:ax,hovertemplate:ax==='y'?'×%{y:,.2f}':'%{y:.0f}%'});
+  Plotly.react('plot-e',[ln(T.HW.cur,'#8a93a3','QQQ 보유','y',1.2),ln(T.AW.cur,'#5d7fa8','QLD만','y',1.2),ln(T.RW.cur,'#f0b429','노후형','y',2),ln(T.R.cur,'#f0b429','노후형 · 안 꺼냈을 때','y',1,'dot'),
+     Object.assign(ln(dd(T.HW.cur),'#8a93a3','QQQ 보유 낙폭','y2',1),{showlegend:false}),Object.assign(ln(dd(T.RW.cur),'#f0b429','노후형 낙폭','y2',1.4),{showlegend:false})],
+    {paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c9cfd8',size:11},margin:{l:8,r:52,t:58,b:26},hovermode:'x unified',showlegend:true,legend:{orientation:'h',y:1.02,yanchor:'bottom',x:0,traceorder:'normal'},dragmode:false,
      xaxis:{gridcolor:'#262c35'},yaxis:{domain:[0.32,1],type:'log',dtick:1,tickprefix:'×',gridcolor:'#262c35',side:'right'},yaxis2:{domain:[0,0.25],gridcolor:'#262c35',side:'right',ticksuffix:'%'}},
     {responsive:true,displaylogo:false,displayModeBar:false});
 }
 function warn(T,Wp){
   const R=T.R, w=Wp&&Wp.worst;
   $('#warn').innerHTML=[
-    `<b>레버리지 상품입니다.</b> QLD는 하루 수익률의 2배를 따라가서 오래 횡보하거나 급락하면 지수보다 훨씬 크게 깎입니다. 40년 계산에서도 고점 대비 ${R.m.toFixed(0)}%까지 빠진 적이 있고, 손실로 끝난 해가 ${Object.values(R.yr).filter(v=>v<0).length}번입니다.`,
-    `<b>15%는 보장이 아닙니다.</b> 40년 평균은 연 ${R.c.toFixed(1)}%지만 2000년 이후만 보면 연 ${T.t5[3].c.toFixed(1)}%였습니다.`,
+    `<b>레버리지 상품입니다.</b> QLD는 하루 수익률의 2배를 따라가서 오래 횡보하거나 급락하면 지수보다 훨씬 크게 깎입니다. 40년 계산에서 잔고가 고점 대비 ${R.m.toFixed(0)}%, 매달 1%를 꺼내면서는 ${T.RW.m.toFixed(0)}%까지 줄어든 적이 있습니다.`,
+    `<b>15%는 보장이 아닙니다.</b> 꺼내기 전 40년 평균은 연 ${R.c.toFixed(1)}%지만 2000년 이후만 보면 연 ${T.t5[3].c.toFixed(1)}%였습니다. 1년에 약 11%를 꺼내므로 수익률이 그 아래인 시기에는 잔고가 줄어듭니다.`,
     w?`<b>꺼내 쓰는 돈이 크게 줄 수 있습니다.</b> ${w.y0}년에 시작했다면 한 달 꺼내는 돈이 처음 기준의 ${(w.lo/w.first*100).toFixed(0)}%까지 줄었고(${w.loD.slice(0,7)}), 20년 뒤 잔고는 처음의 ${(w.x*100).toFixed(0)}%였습니다. 생활비 전부를 여기에 기대면 그 시기를 버티기 어렵습니다.`:'',
     `<b>과거 계산입니다.</b> 2010년 이전 QLD 값은 실제 상품이 아니라 지수로 환산한 것이고, 세금·환율·물가·매매 실수는 다 반영하지 못합니다. 이 화면은 정보이며 투자 권유가 아닙니다.`
   ].filter(Boolean).map(x=>`<li>${x}</li>`).join('');
