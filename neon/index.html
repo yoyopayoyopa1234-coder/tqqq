@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko" class="sh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#06030f">
+<title>네온 · TQQQ</title>
+<!-- 네온(neon) 화면: 원래 화면(../*.html)을 그대로 불러와 계기판(게이지·카드)을 얹고, 화면 전체가 계속 움직이게 한 판.
+     배경의 불꽃은 그 종목의 오늘 등락(오르면 솟고 내리면 떨어짐), 계산·자료는 원래 화면 것 그대로. 뼈대는 ../dash/ 와 같다. -->
+<link rel="preload" href="fonts/gabarito.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/unbounded.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="page.css?v=1" as="fetch" crossorigin>
+<link rel="stylesheet" href="neon.css?v=1">
+</head>
+<body>
+<div class="bgx" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+<aside class="rail" id="rail" aria-label="화면 목록"></aside>
+
+<div class="col">
+  <header class="top">
+    <div class="mk" id="mk" data-s="wait"><i class="lamp"></i><span id="mk-t">미국 장 시간 확인 중</span><b id="mk-c"></b></div>
+    <button class="tk" id="tk" type="button" aria-expanded="false" aria-controls="sheet" aria-label="시세 한눈에 보기">
+      <span class="tk-win" id="tk-win"><span class="tape" id="tape"><span class="tk-it wait">시세 불러오는 중</span></span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </header>
+
+  <section class="sheet" id="sheet" hidden aria-label="시세 한눈에 보기">
+    <div class="sheet-in">
+      <div class="grid" id="grid"></div>
+      <p class="sheet-note" id="sheet-note"></p>
+    </div>
+  </section>
+
+  <nav class="sub" id="sub" aria-label="이 묶음의 화면"><div class="sub-in" id="sub-in"></div><i class="bar" aria-hidden="true"></i></nav>
+
+  <main class="stage" id="stage" data-s="load">
+    <div class="floor" aria-hidden="true"><i></i></div>
+    <canvas class="trace" id="trace" aria-hidden="true"></canvas>
+    <div class="cap" id="cap" aria-hidden="true"></div>
+    <div class="ghost" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="fail" id="fail" hidden>
+      <p>화면을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.</p>
+      <button type="button" id="retry">다시 시도</button>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span id="foot-age"></span>
+    <a id="foot-orig" href="../analysis.html">원래 화면으로 보기</a>
+    <a id="foot-live" href="../live/analysis.html">전광판 화면</a>
+    <a id="foot-pulse" href="../pulse/#analysis">맥박 화면</a>
+    <a id="foot-dash" href="../dash/#analysis">계기판 화면</a>
+    <span class="dim">배경의 불꽃은 이 화면 종목의 오늘 등락을 따릅니다(오르면 초록이 솟고, 내리면 빨강이 떨어짐). 숫자는 원래 화면에 찍힌 값 그대로입니다.</span>
+  </footer>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="묶음"></nav>
+<button class="pill" id="pill" type="button" hidden><i></i>새 시세가 들어왔어요 · 화면 갱신</button>
+<div class="rip" id="rip" aria-hidden="true"></div>
+
+<script>
+/* 첫 화면을 조금이라도 빨리: neon.js 가 오기 전에 본문(원래 화면)부터 불러오기 시작한다 */
+(function(){var m=/^#\/?([a-z0-9_-]{1,40})(?:\.html)?$/i.exec(location.hash),s=(m?m[1]:'analysis').toLowerCase();if(s==='index')s='analysis';
+var f=document.createElement('iframe');f.className='pg wait';f.setAttribute('scrolling','no');f.title='본문';f.src='../'+s+'.html';
+document.getElementById('stage').appendChild(f);window.__pu={f:f,slug:s};})();
+</script>
+<script src="neon.js?v=1" defer></script>
+</body>
+</html>
