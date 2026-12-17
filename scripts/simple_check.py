@@ -69,20 +69,21 @@ def mk_levels(D, cfg):
 
 def mk_gear(D, cfg):
     """노후형 단계 (simple.html mkGear 와 같은 규칙): 밴드 위로 → T(QLD). 나스닥100 종가가 구간 최고 종가 × (1 − gear) 이하 → M(QQQ),
-    밴드를 나갈 때까지 유지(다시 올리지 않음). 밴드 아래로 → C. 구간 최고 종가는 들어간 날 종가부터 셈."""
+    밴드를 나갈 때까지 유지(다시 올리지 않음). 밴드 아래로 → C. 구간 최고 종가는 들어간 날 종가부터 셈.
+    초입형(cfg 에 tp 가 있음): 나스닥100 종가가 진입일 종가 × (1 + tp) 이상(익절)이어도 같은 날 M 으로 내린다 — 익절·손절 중 먼저 오는 쪽."""
     N, nd, sp, mav, sp200 = D["N"], D["nd"], D["sp"], D["mav"], D["sp200"]
-    lv = []; pk = []; inm = False; st = "C"; p = 0.0
+    lv = []; pk = []; en = []; inm = False; st = "C"; p = 0.0; e0 = 0.0; tp = cfg.get("tp")
     for i in range(N):
         m = sp200[i]
-        if m is None or mav(200, i) is None: lv.append("C"); pk.append(None); continue
+        if m is None or mav(200, i) is None: lv.append("C"); pk.append(None); en.append(None); continue
         if not inm:
-            if sp[i] > m * (1 + cfg["bIn"]): inm = True; st = "T"; p = nd[i]
+            if sp[i] > m * (1 + cfg["bIn"]): inm = True; st = "T"; p = e0 = nd[i]
         elif sp[i] < m * (1 - cfg["bOut"]): inm = False; st = "C"
         elif st == "T":
             p = max(p, nd[i])
-            if nd[i] <= p * (1 - cfg["gear"]): st = "M"
-        lv.append(st if inm else "C"); pk.append(p if inm else None)
-    return lv, pk
+            if (tp and nd[i] >= e0 * (1 + tp)) or nd[i] <= p * (1 - cfg["gear"]): st = "M"
+        lv.append(st if inm else "C"); pk.append(p if inm else None); en.append(e0 if inm else None)
+    return lv, pk, en
 
 def engine(D, lv, W, a, b, ts=0.25):
     """비중 혼합 엔진 (simple.html engineH 와 같은 규칙): 단계 바뀔 때 비중 설정, 월초 재조정, TQQQ 몫 TS."""
@@ -140,6 +141,10 @@ STRATS = {
     "노후형": (dict(gear=0.15, bIn=0.025, bOut=0.025), {"T": {"L": 1}, "M": {"Q": 1}, "C": {"C": 1}}, None, {"T": "QLD", "M": "QQQ", "C": "SGOV"}),
     # QLD형: 밴드 ±2.5% 안팎만 봄 — 위면 QLD 100%, 아래면 SGOV (52주 고점·과열 조건 없음)
     "QLD형": (dict(eIn=INF, eOut=INF, tIn=INF, tOut=INF, oh=INF, confirm=1, bIn=0.025, bOut=0.025), {"T": {"L": 1}, "M": {"L": 1}, "X": {"L": 1}, "C": {"C": 1}}, None, {"T": "QLD", "C": "SGOV"}),
+    # 초입형: 밴드 ±2.5% 로 들어가 TQQQ → 나스닥100이 진입일 종가 +20%(익절) 또는 구간 최고 종가 −8%(손절) 중 먼저 닿으면 QQQ 로 내림(밴드 탈출까지 유지) → 밴드 아래 SGOV
+    "초입형": (dict(gear=0.08, tp=0.20, bIn=0.025, bOut=0.025), {"T": {"T": 1}, "M": {"Q": 1}, "C": {"C": 1}}, None, {"T": "TQQQ", "M": "QQQ", "C": "SGOV"}),
+    # QLD초입형: 초입형과 같은 단계, TQQQ 대신 QLD
+    "QLD초입형": (dict(gear=0.08, tp=0.20, bIn=0.025, bOut=0.025), {"T": {"L": 1}, "M": {"Q": 1}, "C": {"C": 1}}, None, {"T": "QLD", "M": "QQQ", "C": "SGOV"}),
 }
 
 def jonghap_today(Q, TQ):
@@ -178,14 +183,15 @@ def main():
     dv = nd[-1] / hi[-1] - 1; m2 = mav(200, N - 1); dis = nd[-1] / m2 - 1; spm = sp[-1] / sp200[-1] - 1
     signals["종합형"] = jonghap_today(Q, TQ)
     for nm, (cfg, W, ts, lab) in STRATS.items():
-        gpk = None
-        if cfg.get("gear"): lv, gpk = mk_gear(D, cfg)
+        gpk = gen = None
+        if cfg.get("gear"): lv, gpk, gen = mk_gear(D, cfg)
         else: lv = mk_levels(D, cfg)
         e = engine(D, lv, W, a0, N - 1, ts); st = lv[-1]; L = lab.get(st, "SGOV")
         cutnow = isinstance(L, list) and e["cut"] and e["cur"] == st
         text = (L[1] if cutnow else L[0]) if isinstance(L, list) else L
         signals[nm] = dict(text=text, level=st, cut=bool(cutnow), ts_line=round(e["tpk"] * (1 - ts), 2) if (ts and isinstance(L, list) and not cutnow) else None)
-        if gpk is not None and st == "T": signals[nm]["gear_line"] = round(gpk[-1] * (1 - cfg["gear"]), 2)   # 나스닥100 기준 기어 내리는 선
+        if gpk is not None and st == "T": signals[nm]["gear_line"] = round(gpk[-1] * (1 - cfg["gear"]), 2)   # 나스닥100 기준 기어 내리는 선(초입형은 손절선)
+        if gen is not None and st == "T" and cfg.get("tp"): signals[nm]["tp_line"] = round(gen[-1] * (1 + cfg["tp"]), 2)   # 나스닥100 기준 익절선(초입형)
         trs = e["tr"]; win = sum(1 for x in trs if x > 0) / len(trs) * 100 if trs else 0
         bt[nm] = dict(c=round(e["c"], 2), m=round(e["m"], 2), n=len(trs), win=round(win, 1), mdd_from=e["w"][0], mdd_to=e["w"][1])
     # 분산형: 세 구좌(구간 −8/−10/−12% · TS −20/−25/−30%) 독립 운용 후 합산
@@ -219,12 +225,15 @@ def main():
                     (-0.12, "고급형 구간 해제선"), (-0.15, "복합형·고급형 탈출선 / 삼단형 QLD→QQQ 선")):
         gap = (dv - th) * 100
         if abs(gap) < 1.0: near.append(f"QQQ 52주 고점 대비 {dv*100:.1f}% — {who}({th*100:.0f}%)까지 {gap:+.1f}%p")
-    for th, who in ((0.025, "절충형·반반형·삼단형·노후형·QLD형·신호판 진입선(+2.5%)"), (-0.025, "절충형·반반형·삼단형·노후형·QLD형·신호판 탈출선(−2.5%)"), (0.03, "과열형·상시형·고점형 진입선(+3%)"), (-0.03, "과열형·상시형·고점형 탈출선(−3%)"), (0.035, "최고점형 진입선(+3.5%)"), (-0.035, "최고점형 탈출선(−3.5%)"), (0.0, "종합형·복합형·고급형 200일선")):
+    for th, who in ((0.025, "절충형·반반형·삼단형·노후형·QLD형·초입형·QLD초입형·신호판 진입선(+2.5%)"), (-0.025, "절충형·반반형·삼단형·노후형·QLD형·초입형·QLD초입형·신호판 탈출선(−2.5%)"), (0.03, "과열형·상시형·고점형 진입선(+3%)"), (-0.03, "과열형·상시형·고점형 탈출선(−3%)"), (0.035, "최고점형 진입선(+3.5%)"), (-0.035, "최고점형 탈출선(−3.5%)"), (0.0, "종합형·복합형·고급형 200일선")):
         gap = (spm - th) * 100
         if abs(gap) < 0.7: near.append(f"S&P500이 200일선 대비 {spm*100:+.2f}% — {who}까지 {gap:+.2f}%p")
     if abs(dis - 0.15) * 100 < 1.0: near.append(f"QQQ가 200일선 대비 {dis*100:+.1f}% — 과열선(+15%)까지 {(dis-0.15)*100:+.1f}%p")
     gl = signals["노후형"].get("gear_line")
     if gl and nd[-1] / gl - 1 < 0.02: near.append(f"노후형 기어 내리는 선 나스닥100 {gl:,.2f} — 지금 {nd[-1]:,.2f}, {(nd[-1]/gl-1)*100:+.1f}% 위")
+    gl = signals["초입형"].get("gear_line"); tl = signals["초입형"].get("tp_line")   # QLD초입형도 같은 선
+    if gl and nd[-1] / gl - 1 < 0.02: near.append(f"초입형·QLD초입형 손절선 나스닥100 {gl:,.2f} — 지금 {nd[-1]:,.2f}, {(nd[-1]/gl-1)*100:+.1f}% 위")
+    if tl and 1 - nd[-1] / tl < 0.02: near.append(f"초입형·QLD초입형 익절선 나스닥100 {tl:,.2f} — 지금 {nd[-1]:,.2f}, {(nd[-1]/tl-1)*100:+.1f}%")
     for nm, sg in signals.items():
         if sg.get("ts_line") and T[-1] / sg["ts_line"] - 1 < 0.03: near.append(f"{nm} TS선 {sg['ts_line']} — TQQQ {T[-1]:.2f}, {(T[-1]/sg['ts_line']-1)*100:+.1f}% 위")
     chk("경계 근처 지표", not near, " / ".join(near) if near else "모든 지표가 기준선에서 1%p 이상 떨어져 있음")
