@@ -480,7 +480,7 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
   </header>
 
   <div class="panel">
-    <h2>자금 계획<span class="desc">MSTR 100→350달러 · SOXL 30→150→240달러</span></h2>
+    <h2>자금 계획<span class="desc">1차 MSTR 100→350달러 · 2차 TQQQ 1억→4억</span></h2>
     <style>
       .memo { display:inline-flex; align-items:center; gap:8px; margin:10px 12px 0; padding:5px 12px 5px 10px; border:1px solid rgba(240,180,41,.6); border-radius:999px;
         font-size:13px; font-weight:700; color:#f0b429; position:relative; overflow:hidden; background:rgba(240,180,41,.08); animation:memoGlow 2.4s ease-in-out infinite; }
@@ -501,12 +501,6 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
   </div>
 
   <div class="panel">
-    <h2>SOXL<span class="desc">주가(로그) · 200일선 · 이격도</span></h2>
-    <div class="sum" id="sum-soxl">불러오는 중…</div>
-    <div class="plotbox"><div class="plot" id="plot-soxl"></div></div>
-  </div>
-
-  <div class="panel">
     <h2>TQQQ<span class="desc">주가(로그) · 200일선 · 이격도</span></h2>
     <div class="sum" id="sum-tqqq">불러오는 중…</div>
     <div class="plotbox"><div class="plot" id="plot-tqqq"></div></div>
@@ -519,7 +513,7 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
   </div>
 
   <div class="panel">
-    <h2>월봉 RSI 14<span class="desc">SOXL · 나스닥100(QQQ, TQQQ용) · MSTR · 이번 달은 진행 중인 값</span></h2>
+    <h2>월봉 RSI 14<span class="desc">나스닥100(QQQ, TQQQ용) · MSTR · 이번 달은 진행 중인 값</span></h2>
     <div class="sum" id="sum-rsi">불러오는 중…</div>
     <div class="plotbox"><div class="plot" id="plot-rsi"></div></div>
   </div>
@@ -539,8 +533,8 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
 <script>
 /* ── 자금 계획 (단위: 만원) ── px=[매수가, 매도가](달러), in=넣는 돈, out=목표 금액, cash=현금으로 두는 돈 */
 const FUND=[
-  {name:'1차', rows:[{t:'MSTR',c:'#f0b429',px:[100,350],in:4000,out:14000},{t:'SOXL',c:'#5aa9ff',px:[30,150],in:2700,out:13000}]},
-  {name:'2차', rows:[{t:'SOXL',c:'#5aa9ff',px:[30,240],in:7000,out:56000},{t:'현금',c:'#c9cfd8',in:14000,out:14000,cash:true}]} ];
+  {name:'1차', rows:[{t:'MSTR',c:'#f0b429',px:[100,350],in:4000,out:14000}]},
+  {name:'2차', rows:[{t:'TQQQ',c:'#5ad445',in:10000,out:40000},{t:'현금',c:'#c9cfd8',in:14000,out:14000,cash:true}]} ];
 (()=>{
   const won=v=>v>=10000?(v/10000).toFixed(2).replace(/\.?0+$/,'')+'억':v.toLocaleString('en-US')+'만';
   document.getElementById('fund').innerHTML='<div class="fd">'+FUND.map(g=>{
@@ -557,8 +551,7 @@ const today = () => new Date().toLocaleDateString('ko-KR',{month:'long',day:'num
 $('#today').textContent = today();
 
 /* ── 데이터 (서버가 미리 받아둔 *_data.json) ── */
-const TK = [ {id:'soxl', name:'SOXL', file:'soxl_data.json', key:'SOXL_1d', rsiKey:'SOXL_1mo'},
-             {id:'tqqq', name:'TQQQ', file:'tqqq_data.json', key:'TQQQ_1d', rsiKey:'QQQ_1mo', rsiName:'나스닥100(QQQ)'},
+const TK = [ {id:'tqqq', name:'TQQQ', file:'tqqq_data.json', key:'TQQQ_1d', rsiKey:'QQQ_1mo', rsiName:'나스닥100(QQQ)'},
              {id:'mstr', name:'MSTR', file:'mstr_data.json', key:'MSTR_1d', rsiKey:'MSTR_1mo'} ];
 let DATA=null;
 async function loadData(){ const q='?'+Math.floor(Date.now()/600000);
@@ -644,14 +637,14 @@ function chart(t){
  ], L, cfg);
 }
 
-/* ── 월봉 RSI: 세 칸을 위아래로 (SOXL / 나스닥100 / MSTR) ── */
+/* ── 월봉 RSI: 두 칸을 위아래로 (나스닥100 / MSTR) ── */
 function rsiChart(){
   const rows=TK.map(t=>({t, m:mrsi(t), nm:t.rsiName||t.name})), n=rows.length, gap=0.05, h=(1-gap*(n-1))/n;
-  const col=['#5aa9ff','#5ad445','#f0b429'], ym=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}`;
+  const col=['#5ad445','#f0b429'], ym=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}`;
   $('#sum-rsi').innerHTML=rows.map((r,k)=>{ const v=r.m.y, ok=v.map((u,j)=>[u,j]).filter(a=>a[0]!=null), lo=ok.reduce((a,b)=>b[0]<a[0]?b:a);
     return `<span style="color:${col[k]};font-weight:700">${r.nm}</span> <b>${r.m.last.toFixed(1)}</b>${rstate(r.m.last)} <span class="note">역대 최저 ${lo[0].toFixed(1)} (${ym(r.m.x[lo[1]])})</span>`; }).join(' · ');
   const x0=new Date(Math.max(...rows.map(r=>+r.m.x[r.m.y.findIndex(v=>v!=null)]))), x1=new Date(Math.max(...rows.map(r=>+r.m.x.at(-1)))+45*864e5);
-  const L={ paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', font:{color:C.txt,size:11}, height:PH(620,560), margin:{l:8,r:44,t:10,b:28}, showlegend:false,
+  const L={ paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', font:{color:C.txt,size:11}, height:PH(440,400), margin:{l:8,r:44,t:10,b:28}, showlegend:false,
     hovermode:'x unified', dragmode: window.innerWidth < 600 ? false : 'pan', xaxis:{gridcolor:C.grid, range:[x0,x1]}, shapes:[], annotations:[] };
   const data=rows.map((r,k)=>{ const ax_='yaxis'+(k?k+1:''), yr='y'+(k?k+1:''), top=1-k*(h+gap);
     L[ax_]=ax({domain:[top-h,top], range:[0,100], tickvals:[30,50,70], fixedrange:true});
