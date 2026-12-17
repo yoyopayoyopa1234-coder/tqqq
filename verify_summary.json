@@ -1,14 +1,14 @@
 {
- "at": "2026-12-17T20:20+00:00",
- "at_kst": "12/18 05:20",
+ "at": "2026-12-17T20:35+00:00",
+ "at_kst": "12/18 05:35",
  "market": "unknown",
- "verdict": "신호 판단은 일치, 수치 1건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
- "level": "minor",
+ "verdict": "신호 판단 불일치 1건 — 아래 차이를 확인하고, TradingView 화면을 직접 보세요.",
+ "level": "bad",
  "checks": [
   {
    "name": "SPX 가격",
    "ok": false,
-   "detail": "+0.030%"
+   "detail": "-0.028%"
   },
   {
    "name": "SPX 200일선",
@@ -17,8 +17,8 @@
   },
   {
    "name": "SPX 밴드 위치",
-   "ok": true,
-   "detail": "TV below / 사이트 below"
+   "ok": false,
+   "detail": "TV band / 사이트 below"
   },
   {
    "name": "SPX 보유/대피 (AgiTQ)",
@@ -27,8 +27,8 @@
   },
   {
    "name": "TQQQ 가격",
-   "ok": true,
-   "detail": "+0.000%"
+   "ok": false,
+   "detail": "+0.274%"
   },
   {
    "name": "공포·탐욕 지수",
@@ -37,25 +37,27 @@
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 하단 밴드 아래 (상단 대비 -4.92%, 하단 대비 -0.04%). 밴드 경계에 가까워 종가에 따라 신호가 바뀔 수 있습니다.",
-  "차이: SPX 가격 — +0.030%"
+  "SPX: TradingView 기준 밴드 안 (상단 대비 -4.87%, 하단 대비 +0.01%). 밴드 경계에 가까워 종가에 따라 신호가 바뀔 수 있습니다.",
+  "차이: SPX 가격 — -0.028%",
+  "차이: SPX 밴드 위치 — TV band / 사이트 below",
+  "차이: TQQQ 가격 — +0.274%"
  ],
  "items": {
   "spx": {
-   "tv_px": 7189.5,
-   "tv_ma": 7377.02,
-   "my_px": 7191.68,
-   "my_ma": 7377.04,
+   "tv_px": 7192.97,
+   "tv_ma": 7377.03,
+   "my_px": 7190.98,
+   "my_ma": 7377.03,
    "my_zone": "below",
    "my_state": "OUT",
-   "tv_up": 7561.45,
-   "tv_lo": 7192.59,
-   "tv_zone": "below",
-   "tv_dist_up": -4.92,
-   "tv_dist_lo": -0.04,
-   "px_diff_pct": 0.03,
+   "tv_up": 7561.46,
+   "tv_lo": 7192.6,
+   "tv_zone": "band",
+   "tv_dist_up": -4.87,
+   "tv_dist_lo": 0.01,
+   "px_diff_pct": -0.028,
    "ma_diff_pct": 0.0,
-   "zone_match": true,
+   "zone_match": false,
    "ag_state": "OUT",
    "ag_days": null,
    "ag_dd": null,
@@ -65,19 +67,19 @@
    "my_ts": false
   }
  },
- "tqqq_tv": 51.27,
- "tqqq_my": 51.27,
+ "tqqq_tv": 51.1,
+ "tqqq_my": 51.24,
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.18. 05:18 기준",
+  "26.12.18. 05:33 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
   "TQQQ 최고점 대비 N/A",
   "아기티큐 200큐큐단 (QQQ)",
   "v3.0-γ (26.08.12)",
-  "26.12.18. 05:18 기준",
+  "26.12.18. 05:33 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
@@ -89,12 +91,6 @@
   "30일 평균 29"
  ],
  "history": [
-  {
-   "at": "12/17 18:01",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/17 18:16",
    "level": "ok",
@@ -375,6 +371,12 @@
    "at": "12/18 05:20",
    "level": "minor",
    "ok": 5,
+   "n": 6
+  },
+  {
+   "at": "12/18 05:35",
+   "level": "bad",
+   "ok": 3,
    "n": 6
   }
  ]
