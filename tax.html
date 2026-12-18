@@ -45,7 +45,7 @@
   .tbl { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-size:12.8px; }
   th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   th:first-child, td:first-child { text-align:left; white-space:normal; } th { color:var(--muted); font-weight:500; }
-  @media (max-width:640px){ #cTbl td:last-child, #cTbl th:last-child { display:none; } th:first-child, td:first-child { min-width:150px; } }
+  @media (max-width:640px){ th:first-child, td:first-child { min-width:150px; } }
   tr.best td { background:rgba(61,220,132,.08); } tr.best td:first-child { color:var(--g); font-weight:700; }
   .bar { height:8px; border-radius:4px; background:var(--c); box-shadow:0 0 8px var(--c); transition:width 1s cubic-bezier(.2,.9,.2,1); }
   .check { display:grid; gap:6px; } .check div { padding:8px 12px; border-left:3px solid var(--c,var(--accent)); background:rgba(255,255,255,.03); border-radius:0 8px 8px 0; font-size:13px; }
@@ -54,165 +54,124 @@
 </head><body>
 <div class="wrap">
   <header>
-    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="qqq.html">QQQ</a><a href="mstr.html">MSTR</a><a href="disp.html">이격도</a><a href="btc.html">BTC</a><a href="fg.html">공탐</a><a href="cfg.html">가상자산 공탐</a><a href="fedwatch.html">FedWatch</a><details class="more"><summary class="cur">기타 · 절세 ▾</summary><div><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a><a href="tax.html" class="cur">절세</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
-    <h1>절세 플랜</h1><span class="date">ISA + 연금저축으로 S&amp;P500 거치 → 저점에 30%를 MSTR·TQQQ로 · 세금까지 챙기는 순서</span>
+    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="qqq.html">QQQ</a><a href="mstr.html">MSTR</a><a href="disp.html">이격도</a><a href="tax.html" class="cur">절세</a><a href="btc.html">BTC</a><a href="fg.html">공탐</a><a href="cfg.html">가상자산 공탐</a><a href="fedwatch.html">FedWatch</a><details class="more"><summary>기타 ▾</summary><div><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
+    <h1>절세 — ISA</h1><span class="date">개인종합자산관리계좌 · 2026-12-18 기준 제도</span>
   </header>
 
   <div class="hero">
     <div class="muted" style="font-size:13px">핵심 한 줄</div>
-    <div class="a">돈을 <b style="color:var(--p)">계좌 밖으로 빼기 전에, 계좌 안에서 갈아탈 수 있는지</b>부터 본다.</div>
-    <div class="s">ISA 안에서 S&amp;P500 → 나스닥100 2배로 바꾸면 세금 혜택이 그대로 남습니다. MSTR·TQQQ(미국 상장)는 ISA·연금에서 못 사니, 꼭 그걸 사야 할 때만 <b>ISA 원금 이내</b>로 빼서 직투 계좌로 옮깁니다. 연금저축의 세액공제 받은 돈은 건드리지 않습니다.</div>
+    <div class="a">ISA는 <b style="color:var(--p)">계좌 안에서 번 돈을 합쳐서, 일부는 세금 0 · 나머지는 9.9%</b>만 내는 계좌.</div>
+    <div class="s">일반 계좌에서 국내 상장 해외 ETF(S&amp;P500·나스닥100 등)로 번 돈은 15.4%를 내지만, ISA 안에서는 이익과 손실을 합친 순이익 200만 원(서민형 400만 원)까지 비과세, 넘는 부분은 9.9% 분리과세입니다. 세금은 해지할 때 한 번만 내서 그동안 세금 낼 돈까지 굴러갑니다.</div>
   </div>
 
   <div class="panel">
-    <h2>계좌 3개의 역할 <span class="desc">무엇을 어디에 담나</span></h2>
+    <h2>기본 조건 <span class="desc">가입 · 한도 · 기간</span></h2>
+    <div class="body"><style>table.kv td{white-space:normal;text-align:left;vertical-align:top;line-height:1.6} table.kv td:first-child{min-width:78px!important;width:78px;color:var(--muted);white-space:nowrap}</style><div class="tbl"><table class="kv">
+      <tr><td>가입 대상</td><td>만 19세 이상 국내 거주자(근로소득이 있으면 만 15세부터) · 직전 3년 동안 금융소득종합과세 대상이 아니었을 것 · <b>전 금융회사 통틀어 1인 1계좌</b></td></tr>
+      <tr><td>납입 한도</td><td><b>연 2,000만 원 · 총 1억 원</b>. 못 채운 한도는 다음 해로 넘어감(올해 500만 원만 넣었으면 내년엔 3,500만 원까지)</td></tr>
+      <tr><td>의무 기간</td><td><b>3년</b>. 3년을 채워야 세제 혜택 확정. 만기는 가입할 때 길게 잡거나 계속 연장할 수 있음</td></tr>
+      <tr><td>비과세 한도</td><td>순이익 <b>200만 원</b>(일반형) · <b>400만 원</b>(서민형·농어민형)</td></tr>
+      <tr><td>한도 초과분</td><td><b>9.9% 분리과세</b>(지방세 포함) — 금융소득종합과세에 합산되지 않음</td></tr>
+      <tr><td>서민형 조건</td><td>직전 연도 총급여 5,000만 원 이하(근로자) 또는 종합소득 3,800만 원 이하(사업자). 가입할 때 소득확인증명서로 신청하며, 조건이 되면 일반형보다 무조건 유리</td></tr>
+    </table></div>
+    <div class="fine">2026년 8월 세제개편안에는 기존 ISA의 한도 이월 폐지·계약기간 5년 제한이 들어 있었지만 9월 정부 확정안에서 철회되어 위 조건이 그대로 유지됩니다.</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>종류 <span class="desc">직접 ETF를 사려면 중개형</span></h2>
     <div class="body"><div class="acc">
-      <div style="--c:#3ddc84"><h3>① 연금저축(펀드)</h3><div class="role">노후 금고 · 절대 안 깨는 돈</div><ul>
-        <li>연 <b>600만 원</b>까지 세액공제(IRP 합산 900만) — 총급여 5,500만 이하 <b>16.5%</b>, 초과 <b>13.2%</b> 돌려받음</li>
-        <li>국내 상장 S&amp;P500 ETF로 장기 보유 · 과세이연 → 55세 이후 연금으로 받으면 3.3~5.5%</li>
-        <li><b>레버리지·인버스 ETF 매수 불가</b> → 저점 매매용으로 못 씀</li>
-        <li>세액공제 <b>안 받은</b> 추가 납입분만 언제든 세금 없이 인출 가능 · 공제받은 원금과 수익을 55세 전에 빼면 <b class="bad">16.5% 기타소득세</b></li>
-      </ul></div>
-      <div style="--c:#c39bff"><h3>② 중개형 ISA</h3><div class="role">거치 + 저점 탄약 · 이 플랜의 주력</div><ul>
-        <li>연 2,000만 원·총 1억 원 납입 · 3년 이상 유지</li>
-        <li>순이익 200만 원(서민형 400만 원) 비과세, 초과분 <b>9.9% 분리과세</b> · 계좌 안 손익 통산</li>
-        <li><b>국내 상장 레버리지 ETF 매수 가능</b>(예: 미국나스닥100레버리지(합성) 2배) → 계좌 안에서 갈아타기</li>
-        <li>3년 전이라도 <b>넣은 원금 이내</b> 중도인출은 해지 아님 · 단 뺀 만큼 한도는 다시 안 생김</li>
-      </ul></div>
-      <div style="--c:#f0b429"><h3>③ 해외주식 직투 계좌</h3><div class="role">MSTR · TQQQ · 3배 · 개별주</div><ul>
-        <li>ISA·연금에서 못 사는 미국 상장 종목은 여기서만</li>
-        <li>매매차익 연 <b>250만 원 공제 후 22%</b> 양도소득세 · 같은 해 해외주식끼리 손익 통산</li>
-        <li>분류과세라 금융소득종합과세·건보료와 무관</li>
-        <li>레버리지 ETF는 증권사 사전교육 등 요건이 있을 수 있음 — 미리 확인</li>
-      </ul></div>
+      <div style="--c:#c39bff"><h3>중개형</h3><div class="role">증권사 · 내가 직접 매매</div><ul>
+        <li>국내 상장 주식·ETF·리츠·채권·펀드·ELS·RP를 직접 사고팖</li>
+        <li><b>국내 상장 해외 ETF</b>(S&amp;P500·나스닥100) 매수 가능</li>
+        <li><b>국내 상장 레버리지 ETF</b>(예: 나스닥100 2배)도 가능 — 증권사 사전교육 등 요건 확인</li>
+        <li>예금은 못 담음</li></ul></div>
+      <div style="--c:#9ad0f5"><h3>신탁형</h3><div class="role">은행·증권사 · 내가 고르고 회사가 집행</div><ul>
+        <li>예금·펀드·ETF 등을 지시해서 운용</li>
+        <li>예금을 담을 수 있는 게 장점, 주식 직접 매매는 불가</li>
+        <li>신탁 보수가 있음</li></ul></div>
+      <div style="--c:#3ddc84"><h3>일임형</h3><div class="role">회사가 알아서 운용</div><ul>
+        <li>모델 포트폴리오에 맡김</li>
+        <li>일임 수수료가 있고 종목을 직접 고를 수 없음</li>
+        <li>세 종류끼리, 또 금융회사끼리 <b>해지 없이 이전</b> 가능</li></ul></div>
     </div></div>
   </div>
 
   <div class="panel">
-    <h2>지금 S&amp;P500 위치 <span class="desc">저점 기준 = 위기대출 페이지와 같은 "가장 최근 최고가 −30%" · 15분마다 갱신</span></h2>
-    <div class="body">
-      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline"><span class="big" id="ddNow">—</span><span class="muted" id="ddTxt">불러오는 중…</span></div>
-      <div class="gauge" id="gauge"></div>
-      <div id="ddMsg"></div>
-      <div class="fine" id="ddStat"></div>
-    </div>
+    <h2>담을 수 있는 것 · 없는 것 <span class="desc">중개형 기준</span></h2>
+    <div class="body"><div class="check">
+      <div style="--c:#3ddc84"><b class="ok">가능</b> — 국내 상장 S&amp;P500·나스닥100 ETF, 국내 상장 나스닥100 2배 ETF, 국내 주식·리츠·채권·ELS, 공모펀드</div>
+      <div style="--c:#f23645"><b class="bad">불가</b> — 미국에 상장된 종목 전부(<b>TQQQ·SOXL·QLD·MSTR·SGOV</b> 등), 3배 레버리지(국내엔 상장 자체가 없음), 가상자산</div>
+      <div style="--c:#9ad0f5">그래서 TQQQ·MSTR을 사려면 돈을 ISA 밖(해외주식 계좌)으로 꺼내야 하고, 그 돈의 수익은 ISA 혜택을 받지 못합니다(해외주식 양도소득세: 연 250만 원 공제 후 22%).</div>
+    </div></div>
   </div>
 
   <div class="panel">
-    <h2>저점이 왔을 때 — 30% 옮기는 순서 <span class="desc">위에서부터 · 아래로 갈수록 세금이 비쌈</span></h2>
+    <h2>세금 계산 방식 <span class="desc">손익을 합쳐서, 해지할 때 한 번</span></h2>
     <div class="body"><div class="flow">
-      <div class="st" style="--c:#3ddc84"><div class="n">1</div><div><b class="t">ISA 안에서 갈아타기</b><span class="tag">세금 0 · 혜택 유지</span><div class="d">ISA의 S&amp;P500 ETF 30%를 팔고, 같은 ISA에서 <b>국내 상장 나스닥100 2배</b>를 삽니다. 돈이 계좌 밖으로 안 나가니 해지·한도 문제가 없고, 수익은 나중에 ISA 전체 순이익으로 200/400만 비과세 + 9.9%. 손실이 나도 S&amp;P 쪽 이익과 통산됩니다. <b>3배·MSTR은 이 방법으로 못 삽니다.</b></div></div></div>
-      <div class="st" style="--c:#c39bff"><div class="n">2</div><div><b class="t">MSTR·TQQQ가 꼭 필요하면 — ISA 원금 이내 중도인출 → 직투</b><span class="tag">인출 시 세금 0</span><div class="d">ISA S&amp;P500을 판 돈을 <b>넣은 원금 범위 안에서</b> 빼서 직투 계좌로 옮깁니다(국내 ETF 결제는 매도 후 2영업일). 인출 순간 세금은 없지만 ① 뺀 금액만큼 ISA 한도가 다시 안 생기고 ② 그 돈의 이후 수익은 ISA 밖이라 250만 공제 후 22%입니다. 원금보다 많이 빼면 3년 전엔 해지로 보고 감면세액을 추징합니다.</div></div></div>
-      <div class="st" style="--c:#9ad0f5"><div class="n">3</div><div><b class="t">연금저축의 "세액공제 안 받은" 추가 납입분</b><span class="tag">원금은 세금 0</span><div class="d">공제 한도(600만)를 넘겨 넣은 돈은 원금 범위에서 세금 없이 뺄 수 있습니다. 다만 그 돈의 수익 부분이나 공제받은 돈이 섞여 나가지 않게 증권사에 "과세 제외 금액" 기준으로 인출해야 합니다.</div></div></div>
-      <div class="st no" style="--c:#f23645"><div class="n">✕</div><div><b class="t">하지 말 것</b><div class="d">연금저축의 세액공제 받은 원금·수익을 55세 전에 빼는 것(16.5%), IRP 해지(법정 사유 외 인출 불가), 의무기간 3년 전 ISA 원금 초과 인출(해지 간주 → 추징), 생활비·전세금을 이 계좌들에 넣어 두는 것.</div></div></div>
-    </div>
-    <div class="fine">ISA·연금 원금 이내 인출 시 납입한도는 복원되지 않는 것이 일반적인 안내입니다. 실행 전에 거래 증권사 약관으로 꼭 확인하세요.</div></div>
+      <div class="st" style="--c:#c39bff"><div class="n">1</div><div><b class="t">손익 통산</b><div class="d">계좌 안 모든 상품의 이익과 손실을 합친 <b>순이익</b>에만 세금을 매깁니다. 일반 계좌는 A에서 500만 원 벌고 B에서 300만 원 잃어도 500만 원에 15.4%를 내지만, ISA는 200만 원만 과세 대상입니다. 국내 주식 매매차익은 원래 비과세라 이익은 계산에서 빠지고 <b>손실만</b> 다른 이익에서 빼 줍니다.</div></div></div>
+      <div class="st" style="--c:#3ddc84"><div class="n">2</div><div><b class="t">비과세 → 9.9%</b><div class="d">순이익 200만 원(서민형 400만 원)까지 세금 0, 넘는 금액에만 9.9%. 예) 일반형에서 순이익 1,000만 원 → (1,000 − 200) × 9.9% = <b>79만 원</b>. 일반 계좌였다면 154만 원.</div></div></div>
+      <div class="st" style="--c:#9ad0f5"><div class="n">3</div><div><b class="t">과세 이연</b><div class="d">분배금이 들어와도, ETF를 팔아 이익을 실현해도 그때는 세금을 떼지 않고 <b>해지·만기 때 한 번에</b> 정산합니다. 세금으로 나갔을 돈이 계속 굴러갑니다.</div></div></div>
+      <div class="st" style="--c:#f0b429"><div class="n">4</div><div><b class="t">분리과세</b><div class="d">ISA에서 나온 소득은 금융소득종합과세(연 2,000만 원 기준)에 합산되지 않습니다. 이익이 커져도 종합소득세율로 넘어가지 않습니다.</div></div></div>
+    </div></div>
   </div>
 
   <div class="panel">
-    <h2>세금 계산기 <span class="desc">같은 수익을 어느 계좌에서 냈느냐에 따라 · 숫자만 바꿔 보세요</span></h2>
+    <h2>세금 계산기 <span class="desc">ISA vs 일반 계좌 · 국내 상장 해외 ETF 기준</span></h2>
     <div class="body">
       <div class="calc">
         <label>투자 원금 (만원)<input id="cP" type="number" value="2000" min="0" step="100"></label>
         <label>수익률 (%)<input id="cR" type="number" value="40" step="5"></label>
-        <label>ISA 유형<select id="cT"><option value="200">일반형 (비과세 200만)</option><option value="400">서민형 (총급여 5,000만 이하 · 400만)</option></select></label>
-        <label>총급여<select id="cS"><option value="0.165">5,500만 이하 (공제 16.5%)</option><option value="0.132">5,500만 초과 (13.2%)</option></select></label>
+        <label>ISA 유형<select id="cT"><option value="200">일반형 (비과세 200만)</option><option value="400">서민형 (비과세 400만)</option></select></label>
       </div>
-      <div class="tbl"><table id="cTbl"></table></div>
-      <div class="fine">단순화한 계산입니다: 한 번에 팔아 실현했다고 가정 · 환율·수수료·배당 무시 · 연금은 55세 이후 연 1,500만 원 이하 수령(3.3~5.5%, 여기선 5.5%로 보수 계산)이고 세액공제 환급을 따로 표시 · 일반계좌 국내 상장 해외 ETF는 배당소득 15.4%(금융소득 2,000만 원 넘으면 종합과세·건보료 영향). 실제 세액은 개인 상황에 따라 다릅니다.</div>
+      <div class="tbl"><table id="iTbl"></table></div>
+      <div class="fine">한 번에 팔아 실현했다고 가정한 단순 계산 · 수수료·환율 무시 · 일반 계좌는 배당소득세 15.4%(금융소득이 연 2,000만 원을 넘으면 종합과세로 더 늘 수 있음).</div>
     </div>
   </div>
 
   <div class="panel">
-    <h2>30% 옮긴 돈 — ISA 안 2배 vs 직투 TQQQ·MSTR <span class="desc">세금만 비교 (수익률 자체는 상품마다 다름)</span></h2>
-    <div class="body">
-      <div class="calc">
-        <label>옮기는 금액 (만원)<input id="sA" type="number" value="600" step="50"></label>
-        <label>그 돈의 수익률 (%)<input id="sR" type="number" value="100" step="10"></label>
-        <label>ISA 안 다른 순이익 (만원)<input id="sO" type="number" value="300" step="50"></label>
-        <label>ISA 비과세 한도<select id="sT"><option value="200">200만 (일반형)</option><option value="400">400만 (서민형)</option></select></label>
-      </div>
-      <div class="tbl"><table id="sTbl"></table></div>
-      <div id="sNote" class="fine"></div>
-    </div>
+    <h2>돈을 뺄 때 <span class="desc">중도인출 · 해지 · 만기</span></h2>
+    <div class="body"><div class="flow">
+      <div class="st" style="--c:#3ddc84"><div class="n">✓</div><div><b class="t">넣은 원금 이내 중도인출</b><span class="tag">세금 0 · 해지 아님</span><div class="d">3년 전이라도 <b>납입 원금 범위 안</b>에서는 자유롭게 뺄 수 있습니다. 다만 뺀 만큼 납입 한도가 다시 생기지 않습니다(2,000만 원 넣고 500만 원 빼면 그해 한도는 그대로 소진). 국내 ETF를 판 돈은 2영업일 뒤에 출금됩니다.</div></div></div>
+      <div class="st no" style="--c:#f23645"><div class="n">✕</div><div><b class="t">3년 전에 원금보다 많이 빼거나 해지</b><div class="d">혜택이 취소되어 그동안의 이익에 <b>15.4%</b>를 냅니다(사망·해외이주·퇴직·3개월 이상 요양 등 법정 사유는 예외). 급하게 쓸 돈은 ISA에 넣지 않는 게 원칙입니다.</div></div></div>
+      <div class="st" style="--c:#c39bff"><div class="n">3</div><div><b class="t">3년이 지난 뒤</b><div class="d">언제 해지해도 비과세 + 9.9% 혜택을 받습니다. 순이익이 비과세 한도를 넘기 시작하면 <b>해지하고 다시 가입</b>해 한도를 새로 받는 방법을 많이 씁니다(해지한 해에 바로 재가입 가능, 연 납입 한도는 새 계좌 기준으로 다시 계산). 단 재가입 시점에 금융소득종합과세 대상이면 가입할 수 없습니다.</div></div></div>
+      <div class="st" style="--c:#9ad0f5"><div class="n">4</div><div><b class="t">만기 자금을 연금계좌로</b><div class="d">만기 해지 후 <b>60일 안에</b> 연금저축·IRP로 옮기면 옮긴 금액의 <b>10%(최대 300만 원)</b>를 세액공제 한도에 추가로 얹어 줍니다. 환급액으로는 약 40~50만 원(300만 × 13.2~16.5%).</div></div></div>
+    </div></div>
   </div>
 
   <div class="panel">
-    <h2>1~2년 안에 저점이 안 오면? <span class="desc">40년 자료로 본 현실</span></h2>
-    <div class="body">
-      <div id="noLow"></div>
-      <div class="check">
-        <div style="--c:#3ddc84">저점이 안 오면 <b>그냥 S&amp;P500 거치가 정답</b>입니다 — 기다리느라 현금으로 들고 있지 않습니다. 거치한 S&amp;P500이 곧 탄약입니다.</div>
-        <div style="--c:#9ad0f5">ISA는 3년 의무기간이 지나면 해지 → 60일 안에 연금저축으로 옮겨 <b>옮긴 금액의 10%(최대 300만 원)를 추가로 세액공제 대상</b>에 넣을 수 있습니다. 환급액은 300만 × 13.2~16.5% = <b>약 40~50만 원</b>입니다("300만 원을 돌려준다"는 글은 틀린 설명).</div>
-        <div style="--c:#f0b429">"저점에 30%"는 한 번 정한 기준(−30%)을 지킬 때만 의미가 있습니다. 2008년처럼 −30%에서 들어가도 −50%까지 더 빠질 수 있으니, 직투로 옮긴 돈은 <b>3년 이상 못 써도 되는 돈</b>이어야 합니다.</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>함정 체크리스트</h2>
+    <h2>쓰는 순서 <span class="desc">S&amp;P500 거치 기준</span></h2>
     <div class="body"><div class="check">
-      <div style="--c:#f23645"><b>ISA 2026년 개편(연 4,000만·비과세 500만 등)</b>은 발표·보도는 있었지만 2026년 9월 기준 시행 여부가 자료마다 다릅니다. 지금 계획은 현행 200만/400만·9.9%로 세우고, 바뀌면 그때 늘리면 됩니다.</div>
-      <div style="--c:#f0b429">국내 상장 해외 ETF를 <b>일반계좌</b>에서 사고팔면 매매차익이 배당소득(15.4%)이라 금융소득 2,000만 원·건보료 계산에 들어갑니다. ISA·연금 안에서는 들어가지 않습니다.</div>
-      <div style="--c:#f0b429">연금저축은 레버리지·인버스 ETF를 못 사고, IRP는 위험자산 70% 한도가 있습니다. TDF를 안전자산 30%에 채우는 방법은 정부가 손볼 수 있다는 보도가 있었습니다.</div>
-      <div style="--c:#9ad0f5">연금 수령 때 연 1,500만 원(사적연금 합계)을 넘으면 전액을 16.5% 분리과세 또는 종합과세 중 골라야 합니다. 세액공제 안 받은 원금은 연금소득세 대상이 아닙니다.</div>
-      <div style="--c:#9ad0f5">레버리지 2배(국내)와 TQQQ(3배)는 매일 수익률을 배수로 따라가서, 횡보·하락이 길면 지수보다 훨씬 많이 녹습니다. 이 사이트 ·<a href="banban.html">반반형</a> 페이지의 낙폭 숫자를 먼저 보세요.</div>
-    </div>
-    <div class="fine" style="margin-top:8px">세법은 자주 바뀌고 개인 소득·가입 형태에 따라 결과가 다릅니다. 이 페이지는 공개 자료를 정리한 참고용이며 세무·투자 자문이 아닙니다.</div></div>
+      <div style="--c:#c39bff"><b>① 계좌부터 연다.</b> 의무 기간 3년은 돈을 넣은 날이 아니라 <b>가입일</b>부터 셉니다. 소액만 넣어 두고 한도를 이월시켜도 됩니다.</div>
+      <div style="--c:#3ddc84"><b>② 서민형이 되는지 확인.</b> 총급여 5,000만 원 이하면 비과세 한도가 두 배입니다.</div>
+      <div style="--c:#9ad0f5"><b>③ 세금이 붙는 상품을 ISA에 먼저.</b> 국내 상장 해외 ETF는 일반 계좌에서 15.4%가 붙으니 ISA에 넣는 효과가 가장 큽니다. 국내 주식 매매차익은 어차피 비과세라 ISA에 넣을 이유가 적습니다.</div>
+      <div style="--c:#f0b429"><b>④ 저점에 갈아탈 때는 계좌 안에서.</b> ISA 안에서 S&amp;P500 ETF를 팔고 국내 상장 나스닥100 2배를 사면 돈이 밖으로 나가지 않아 혜택이 그대로입니다. TQQQ·MSTR이 꼭 필요할 때만 원금 이내로 꺼냅니다.</div>
+      <div style="--c:#f23645"><b>⑤ 3년이 지나면</b> 순이익이 한도를 크게 넘기 전에 해지 → 재가입(또는 연금계좌 이전)을 검토합니다.</div>
+    </div></div>
   </div>
 
   <div class="panel">
-    <h2>참고</h2>
-    <div class="body"><ul class="src">
-      <li><a href="https://asiatop.co.kr/savings/isa-disadvantages-principal-withdrawal/" target="_blank" rel="noopener">ISA 3년 전 원금 초과 인출 = 해지 간주 (조세특례제한법 제91조의18 제8항 해설)</a></li>
-      <li><a href="https://bullstory.io/blog/isa-계좌-미국주식-투자-완전정리-직접-매수-불가-etf로-세금-아끼는-법-2026" target="_blank" rel="noopener">ISA에서 미국 상장 종목 직접 매수 불가 · 2026 개편은 시행 전 (2026-09 업데이트)</a></li>
-      <li><a href="https://maily.so/pensionletter/posts/27d012e5" target="_blank" rel="noopener">연금저축·IRP에서 투자 불가한 ETF (레버리지·인버스·선물)</a></li>
-      <li><a href="https://newthinb.com/%EA%B5%AD%EB%82%B4-%EC%83%81%EC%9E%A5-%EB%82%98%EC%8A%A4%EB%8B%A5-2%EB%B0%B0-%EB%A0%88%EB%B2%84%EB%A6%AC%EC%A7%80-etf-%EB%B9%84%EA%B5%90-isa%EA%B3%84%EC%A2%8C%EB%A1%9C-%ED%95%B4%EB%B3%BC%EA%B9%8C/" target="_blank" rel="noopener">국내 상장 나스닥100 2배 레버리지 ETF (TIGER·KODEX 미국나스닥100레버리지(합성))</a></li>
-      <li>에펨코리아 '직장인 투자법' 4-1·4-2·8·14·23편, 블라인드 절세계좌·건보료 글 (사용자 제공 자료)</li>
-    </ul></div>
+    <h2>2027년에 새로 생기는 것 — 생산적금융 ISA <span class="desc">2026-12-02 국회 통과</span></h2>
+    <div class="body"><div class="check">
+      <div style="--c:#3ddc84">기존 ISA와 <b>따로, 추가로</b> 만들 수 있는 국내 투자 전용 계좌. 연 2,000만 원 · 총 2억 원(미사용 한도 이월 가능), 의무 기간 3년</div>
+      <div style="--c:#9ad0f5">계좌에서 나온 <b>이자·배당소득 전액 비과세</b>(한도 없음). 청년은 요건을 채우면 납입액의 10% 소득공제</div>
+      <div style="--c:#f23645">투자 대상은 국내 주식·국내 주식형 펀드·국민성장펀드·BDC로 한정 — <b>국내 상장 S&amp;P500·나스닥100 ETF는 못 삽니다.</b> 미국 지수 거치에는 기존 ISA를 그대로 써야 합니다</div>
+    </div>
+    <div class="fine">2027년 1월 1일 이후 가입분부터 적용 · 실제 판매 시작일과 세부 조건(청년 범위 등)은 시행령·금융회사 공지로 확인이 필요합니다.</div></div>
   </div>
+
+  <div class="fine">세법은 해마다 바뀝니다. 가입·해지 전에 거래 금융회사와 국세청 안내로 최신 내용을 확인하세요 · 세무 상담·투자 자문이 아닙니다.</div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 const won=v=>(Math.round(v)).toLocaleString()+'만';
-// ── S&P500 위치 ──
-(async()=>{ try{
-  const J=await (await fetch('tq40.json?'+Math.floor(Date.now()/600000))).json(); let TQ=null; try{ TQ=await (await fetch('tq.json?'+Math.floor(Date.now()/600000))).json(); }catch(e){}
-  const d=J.d, sp=J.spx.slice(); if(TQ&&TQ.spx&&TQ.spx.idx) sp[sp.length-1]=TQ.spx.idx;
-  let ath=0, athD=''; for(let i=0;i<sp.length;i++){ if(sp[i]>=ath){ ath=sp[i]; athD=d[i]; } }
-  const now=sp[sp.length-1], dd=now/ath-1, line30=ath*0.7, line20=ath*0.8;
-  $('#ddNow').innerHTML=`<span style="color:${dd<=-0.3?'var(--r)':dd<=-0.2?'var(--y)':'var(--g)'}">${(dd*100).toFixed(1)}%</span>`;
-  $('#ddTxt').innerHTML=`S&amp;P500 ${now.toLocaleString(undefined,{maximumFractionDigits:0})} · 최근 최고가 ${ath.toLocaleString(undefined,{maximumFractionDigits:0})} (${athD}) · <b>−30% 선 ${line30.toLocaleString(undefined,{maximumFractionDigits:0})}</b>`;
-  const P=v=>Math.max(0,Math.min(100,(v+0.6)/0.6*100));
-  $('#gauge').innerHTML=`<span class="pin" id="gp" style="left:100%"><b>지금 ${(dd*100).toFixed(1)}%</b></span>`+[[-0.6,'−60%'],[-0.45,'−45%'],[-0.3,'−30% 저점선'],[-0.2,'−20%'],[-0.1,'−10%'],[0,'최고가']].map(([v,t])=>`<span class="tk" style="left:${P(v)}%">${t}</span>`).join('');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('#gp').style.left=P(dd)+'%'; }));
-  $('#ddMsg').innerHTML= dd<=-0.3?`<div class="check"><div style="--c:#f23645"><b>저점선(−30%) 아래</b> — 위 순서대로 30% 옮기는 구간입니다. 1번(ISA 안 2배)부터.</div></div>`
-    : `<div class="check"><div style="--c:#3ddc84"><b>아직 저점 아님</b> — 저점선까지 <b>${((1-line30/now)*100).toFixed(1)}%</b> 더 빠져야 합니다. 지금은 S&amp;P500 거치 그대로.</div></div>`;
-  // 40년 통계: 고점 근처(−5% 이내)에서 출발해 1·2년 안에 −20%/−30%에 닿을 확률
-  const a0=d.findIndex(x=>x>='1987-01-01'); let m=0; const DD=sp.map(v=>{ m=Math.max(m,v); return v/m-1; });
-  const prob=(th,H)=>{ let n=0,h=0; for(let i=a0;i<sp.length-H;i+=5){ if(DD[i]<=-0.05) continue; n++; let hit=false; for(let k=i;k<=i+H;k++) if(DD[k]<=th){ hit=true; break; } if(hit) h++; } return h/n*100; };
-  const p30_1=prob(-0.3,252), p30_2=prob(-0.3,504), p20_2=prob(-0.2,504);
-  $('#ddStat').textContent=`1987년 이후 S&P500이 고점 근처(−5% 이내)일 때 시작해서 1년 안에 −30%에 닿은 경우 ${p30_1.toFixed(0)}%, 2년 안 ${p30_2.toFixed(0)}% (−20%는 2년 안 ${p20_2.toFixed(0)}%). −30%에 처음 닿은 날: 1987-10 · 2001-09 · 2008-10 · 2020-03 — 네 번 모두 3년 뒤 플러스였지만 2008년은 거기서 −36%까지 더 빠졌습니다.`;
-  $('#noLow').innerHTML=`<div style="font-size:14px">고점 근처에서 시작하면 <b>2년 안에 −30% 저점이 올 확률은 약 ${p30_2.toFixed(0)}%</b>입니다. 열에 여덟은 저점 없이 지나갑니다.</div>`;
-}catch(e){ $('#ddTxt').textContent='자료 준비 중'; } })();
-// ── 세금 계산기 1 ──
-function calc1(){ const P=+$('#cP').value||0, R=(+$('#cR').value||0)/100, ex=+$('#cT').value, cr=+$('#cS').value, g=P*R;
-  const rows=[
-    ['일반계좌 · 국내 상장 S&amp;P500 ETF', g>0?g*0.154:0, '수익 전체 15.4% (배당소득 · 금융소득 2천만 합산)'],
-    ['직투 · VOO 같은 미국 상장 ETF', Math.max(0,g-250)*0.22, '250만 공제 후 22% (분류과세)'],
-    ['ISA', Math.max(0,g-ex)*0.099, `${ex}만 비과세 후 9.9% 분리과세`],
-    ['연금저축 (55세 이후 연금 수령)', g>0?g*0.055:0, `수익에 5.5% (공제받은 원금 몫도 수령 시 과세) · 대신 납입 시 연 최대 ${won(600*cr)} 환급`]];
-  const max=Math.max(...rows.map(r=>r[1]),1), best=Math.min(...rows.map(r=>r[1]));
-  $('#cTbl').innerHTML=`<tr><th>어디서 냈나</th><th>수익 ${won(g)}에 대한 세금</th><th>세후 수익</th><th style="width:28%"></th></tr>`+rows.map(r=>`<tr class="${r[1]===best?'best':''}"><td>${r[0]}<div class="fine">${r[2]}</div></td><td>${won(r[1])}</td><td>${won(g-r[1])}</td><td><div class="bar" style="--c:${r[1]===best?'#3ddc84':'#f0b429'};width:${(r[1]/max*100).toFixed(1)}%"></div></td></tr>`).join(''); }
-['#cP','#cR','#cT','#cS'].forEach(s=>$(s).addEventListener('input',calc1)); calc1();
-// ── 세금 계산기 2: 옮긴 돈 ──
-function calc2(){ const A=+$('#sA').value||0, R=(+$('#sR').value||0)/100, O=+$('#sO').value||0, ex=+$('#sT').value, g=A*R;
-  const isaBefore=Math.max(0,O-ex)*0.099, isaAfter=Math.max(0,O+g-ex)*0.099, isaTax=isaAfter-isaBefore, dTax=Math.max(0,g-250)*0.22;
-  const best=Math.min(isaTax,dTax);
-  $('#sTbl').innerHTML=`<tr><th>옮긴 ${won(A)}이 ${(R*100).toFixed(0)}% 벌면 (${won(g)})</th><th>이 수익 때문에 늘어나는 세금</th><th>세후</th></tr>
-    <tr class="${isaTax===best?'best':''}"><td>① ISA 안에서 국내 나스닥100 2배로 갈아탐<div class="fine">ISA 다른 순이익 ${won(O)}과 합쳐 ${ex}만 비과세 · 초과 9.9%</div></td><td>${won(isaTax)}</td><td>${won(g-isaTax)}</td></tr>
-    <tr class="${dTax===best?'best':''}"><td>② ISA에서 빼서 직투 TQQQ·MSTR<div class="fine">그해 다른 해외주식 이익이 없다고 보고 250만 공제 후 22%</div></td><td>${won(dTax)}</td><td>${won(g-dTax)}</td></tr>`;
-  $('#sNote').innerHTML=`세금만 보면 ${isaTax<=dTax?'<b>ISA 안 갈아타기가 '+won(dTax-isaTax)+' 덜 냅니다.</b>':'<b>직투가 '+won(isaTax-dTax)+' 덜 냅니다</b>(수익이 작아 250만 공제 안에 들어가는 경우).'} 손실이 나면 ①은 ISA 안 S&amp;P 이익과 상계돼 세금이 줄지만, ②는 그해 해외주식 이익과만 상계됩니다. 상품이 다르다는 점(2배 vs 3배·MSTR)이 세금 차이보다 결과를 더 크게 바꿉니다.`; }
-['#sA','#sR','#sO','#sT'].forEach(s=>$(s).addEventListener('input',calc2)); calc2();
+function calc(){
+  const P=+$('#cP').value||0, R=(+$('#cR').value||0)/100, F=+$('#cT').value, g=P*R;
+  const isa=Math.max(0,g-F)*0.099, gen=Math.max(0,g)*0.154;
+  $('#iTbl').innerHTML=`<tr><td></td><td>이익</td><td>세금</td><td>세후 이익</td></tr>
+    <tr><td><b style="color:var(--p)">ISA</b></td><td>${won(g)}</td><td>${won(isa)}</td><td><b>${won(g-isa)}</b></td></tr>
+    <tr><td>일반 계좌</td><td>${won(g)}</td><td>${won(gen)}</td><td>${won(g-gen)}</td></tr>
+    <tr><td><b class="ok">ISA로 아낀 세금</b></td><td></td><td></td><td><b class="ok">${won(gen-isa)}</b></td></tr>`;
+}
+['cP','cR','cT'].forEach(i=>$('#'+i).addEventListener('input',calc)); calc();
 </script>
 </body></html>

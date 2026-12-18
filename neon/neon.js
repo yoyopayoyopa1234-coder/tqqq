@@ -18,7 +18,7 @@
   // [주소, 이름, 묶음, 색상(도)] — 이름·순서는 원래 화면의 메뉴를 읽어 그때그때 맞춘다. 색상은 오름(초록)·내림(빨강)과 헷갈리지 않는 범위에서 고름
   var DEF = [['spband', 'S&P 반반형 진입탈출선', 'sig', 228], ['soxl', 'SOXL', 'stk', 205], ['analysis', 'TQQQ', 'stk', 292], ['qqq', 'QQQ', 'stk', 258], ['mstr', 'MSTR', 'stk', 52],
     ['disp', '이격도', 'stk', 328], ['btc', 'BTC', 'stk', 84], ['fg', '공탐', 'mood', 350], ['cfg', '가상자산 공탐', 'mood', 62], ['fedwatch', 'FedWatch', 'mood', 212],
-    ['banban', '반반형', 'sig', 98], ['simple', '간단지표', 'sig', 72], ['board', 'TQQQ 신호판', 'sig', 305], ['limits', '매매법 한계', 'more', 340], ['quotes', '명언', 'more', 275], ['tax', '절세', 'more', 195]];
+    ['banban', '반반형', 'more', 98], ['simple', '간단지표', 'more', 72], ['board', 'TQQQ 신호판', 'more', 305], ['limits', '매매법 한계', 'more', 340], ['quotes', '명언', 'more', 275], ['tax', '절세', 'stk', 195]];
   var META = {}; DEF.forEach(function (p) { META[p[0]] = { g: p[2], h: p[3] }; });
   var HOME = 'analysis', PAGES = [];
   function setPages(list) {                            // list = [[주소, 이름], …]
