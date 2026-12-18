@@ -479,7 +479,7 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
   </header>
 
   <div class="panel">
-    <h2>일봉<span class="desc">200일선 · 이격도 (100=0 · 120=+20 · 85=−15)</span></h2>
+    <h2>일봉<span class="desc">1997년~ · 로그 눈금 · 200일선 · 이격도 (100=0 · 120=+20 · 85=−15)</span></h2>
     <div class="sum" id="sum-d">불러오는 중…</div>
     <div class="plotbox"><div class="plot" id="plot-d"></div></div>
   </div>
@@ -559,8 +559,8 @@ function chartD(){
   const s200=sma(c,200), ma200=s200, disp=c.map((v,k)=>s200[k]==null?null:v/s200[k]*100);
   const st = disp[i]>=120?' <span class="hot">과열</span>':disp[i]<=85?' <span class="on">과매도</span>':'';
   $('#sum-d').innerHTML = `<b>${fmt(c[i])}</b> ${pct(c[i],c[i-1])} · 200일선 ${fmt(ma200[i])} (${c[i]>ma200[i]?'위':'아래'}, ${pct(c[i],ma200[i])})${st}`;
-  const L = base(PH(720,600)); L.yaxis=ax({domain:[0.36,1]}); L.yaxis2=ax({domain:[0,0.30]});
-  const back=Math.max(0,x.findIndex(t=>t.getFullYear()>=2015)); L.xaxis.range=[x[back], new Date(x[i].getTime()+10*86400000)];
+  const L = base(PH(720,600)); L.yaxis=ax({domain:[0.36,1], type:'log'}); L.yaxis2=ax({domain:[0,0.30]});   // 1997년부터라 세로는 로그 눈금
+  const back=Math.max(0,x.findIndex(t=>t.getFullYear()>=1997)); L.xaxis.range=[x[back], new Date(x[i].getTime()+10*86400000)];
   L.shapes=[hline(20,'y2','#f23645','dash'), {type:'line',xref:'paper',x0:0,x1:1,yref:'y2',y0:0,y1:0,line:{color:'#5d6675',width:1}}, hline(-15,'y2','#2962ff','dash')];
   L.annotations=[[20,'#f23645','+20'],[0,'#8a93a3','0'],[-15,'#2962ff','−15']].map(([y,col,lb])=>({xref:'paper',x:0,yref:'y2',y,text:lb||String(y),showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:10,color:col}}));
   { const D=t=>`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`, lg=L.yaxis.type==='log';
@@ -600,7 +600,7 @@ function chartC(){
   const r = ohlc('NDX_1mo'), x=r.map(d=>d.t), c=r.map(d=>d.c), b=bb(c), rs=qqqRsi(r), v=vixfix(r), i=r.length-1;
   const pb=(c[i]-b.lo[i])/(b.up[i]-b.lo[i]);
   $('#sum-c').innerHTML = `<b>${fmt(c[i])}</b> ${pct(c[i],c[i-1])} (이번 달) · BB ${fmt(b.up[i])} / ${fmt(b.mid[i])} / ${fmt(b.lo[i])} (%b ${pb.toFixed(2)}) · RSI <b>${rs[i]==null?'—':rs[i].toFixed(2)}</b>${rs[i]>=70?' 과매수':rs[i]<=30?' 과매도':''} · Vix Fix ${v.w[i].toFixed(2)} / ${v.rh[i].toFixed(2)} ${v.sig[i]?'<span class="on">신호 ON</span>':'꺼짐'}`;
-  const s = Math.max(0, x.findIndex(t=>t.getFullYear()>=2015));
+  const s = Math.max(0, x.findIndex(t=>t.getFullYear()>=1997));
   const visH = [...r.slice(s).map(d=>d.h), ...b.up.slice(s).filter(v=>v!=null)], visL=[...r.slice(s).map(d=>d.l), ...b.lo.slice(s).filter(v=>v!=null)];
   const L = base(PH(920,780)); L.yaxis=ax({domain:[0.48,1], range:[Math.min(0,...visL)*1.05, Math.max(...visH)*1.05]});
   L.yaxis2=ax({domain:[0.25,0.44], range:[0,100]}); L.yaxis3=ax({domain:[0,0.21]});
