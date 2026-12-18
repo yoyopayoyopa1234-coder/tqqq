@@ -517,6 +517,7 @@
   }
 
   function heroInit(st, d) {
+    return;   // 화면 맨 위 계기판 카드(게이지·큰 숫자)는 쓰지 않음 — 원래 화면 내용만 보여 준다
     var kind = d.getElementById('sum-d') && d.getElementById('sum-c') ? 'ticker' : d.getElementById('sum-all') ? 'disp' : d.querySelector('#fg') && d.getElementById('fgh-note') ? 'fg' : '';
     var wrap = d.querySelector('.wrap'); if (!kind || !wrap) return;
     var el = d.createElement('section'); el.className = 'pu-hero hx-wait'; el.dataset.kind = kind; el.setAttribute('aria-label', '계기판');
