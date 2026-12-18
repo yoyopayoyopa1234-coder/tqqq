@@ -491,11 +491,6 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
     <div class="note" style="padding:0 14px 12px;line-height:1.6">본인이 정한 금액 계획을 적어둔 칸 · 금액을 바꾸려면 아래 FUND 숫자(만원 단위)만 고치면 됨 · 투자 자문 아님</div>
   </div>
   <div class="panel">
-    <h2>한눈에<span class="desc">종가 ÷ 200일 이동평균 − 1 · 과거 바닥은 앞뒤 1년 안에서 가장 낮았던 날</span></h2>
-    <div class="tblbox"><div class="sum" id="sum-all" style="border-bottom:0;padding:4px 2px">불러오는 중…</div></div>
-  </div>
-
-  <div class="panel">
     <h2>SOXL<span class="desc">주가(로그) · 200일선 · 이격도</span></h2>
     <div class="sum" id="sum-soxl">불러오는 중…</div>
     <div class="plotbox"><div class="plot" id="plot-soxl"></div></div>
@@ -678,7 +673,7 @@ async function init(){
   if(ups.length){ const u=new Date(Math.min(...ups)), hrs=(Date.now()-u)/36e5;
     $('#today').innerHTML = today() + ' · 데이터 ' + u.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 기준'
       + (hrs>26 ? ' <span class="err">(갱신이 멈춤 — 확인 필요)</span>' : ''); }
-  TK.forEach(t=>safe(()=>chart(t),'#sum-'+t.id)); safe(table,'#sum-all'); safe(rsiChart,'#sum-rsi');
+  TK.forEach(t=>safe(()=>chart(t),'#sum-'+t.id)); safe(rsiChart,'#sum-rsi');
 }
 $('#refresh').addEventListener('click',()=>{ DATA=null; init(); });
 
