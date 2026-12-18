@@ -60,9 +60,9 @@
 <script>
 /* 첫 화면을 조금이라도 빨리: pulse.js 가 오기 전에 본문(원래 화면)부터 불러오기 시작한다 */
 (function(){var m=/^#\/?([a-z0-9_-]{1,40})(?:\.html)?$/i.exec(location.hash),s=(m?m[1]:'analysis').toLowerCase();if(s==='index')s='analysis';
-var f=document.createElement('iframe');f.className='pg wait';f.setAttribute('scrolling','no');f.title='본문';f.src='../'+s+'.html';
+var f=document.createElement('iframe');f.className='pg wait';f.setAttribute('scrolling','no');f.title='본문';f.src='../'+s+'.html?'+Math.floor(Date.now()/60000);
 document.getElementById('stage').appendChild(f);window.__pu={f:f,slug:s};})();
 </script>
-<script src="pulse.js?v=4" defer></script>
+<script src="pulse.js?v=5" defer></script>
 </body>
 </html>

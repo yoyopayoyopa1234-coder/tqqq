@@ -93,7 +93,8 @@
     setTimeout(function () { if (st === CUR && !st.shown && st.doc) { st.ready = true; maybeShow(st); } }, 4500);   // 너무 오래 걸리면 있는 대로 보여 줌
   }
   function makeFrame(s) {
-    var f = D.createElement('iframe'); f.className = 'pg wait'; f.setAttribute('scrolling', 'no'); f.title = '본문'; f.src = '../' + s + '.html';
+    var f = D.createElement('iframe'); f.className = 'pg wait'; f.setAttribute('scrolling', 'no'); f.title = '본문'; f.src = '../' + s + '.html?' + Math.floor(Date.now() / 60000);   // 1분마다 새 주소 — 고친 화면이 브라우저에 저장된 옛 판으로 안 보이게
+
     stage.appendChild(f); return f;
   }
   function watch(st) {                                  // 본문 문서가 생기자마자(그려지기 전에) 겉모습을 입힌다
