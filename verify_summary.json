@@ -1,14 +1,14 @@
 {
- "at": "2026-12-18T21:07+00:00",
- "at_kst": "12/19 06:07",
- "market": "unknown",
- "verdict": "신호 판단은 일치, 수치 1건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
- "level": "minor",
+ "at": "2026-12-18T21:21+00:00",
+ "at_kst": "12/19 06:21",
+ "market": "closed",
+ "verdict": "전부 일치 (6/6) — 신호판 수치와 판단을 그대로 믿어도 됩니다.",
+ "level": "ok",
  "checks": [
   {
    "name": "SPX 가격",
-   "ok": false,
-   "detail": "+0.036%"
+   "ok": true,
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 200일선",
@@ -28,7 +28,7 @@
   {
    "name": "TQQQ 가격",
    "ok": true,
-   "detail": "-0.019%"
+   "detail": "+0.000%"
   },
   {
    "name": "공포·탐욕 지수",
@@ -37,23 +37,22 @@
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 밴드 안 (상단 대비 -3.51%, 하단 대비 +1.44%).",
-  "차이: SPX 가격 — +0.036%"
+  "SPX: TradingView 기준 밴드 안 (상단 대비 -3.47%, 하단 대비 +1.48%)."
  ],
  "items": {
   "spx": {
-   "tv_px": 7298.68,
-   "tv_ma": 7379.4,
+   "tv_px": 7301.33,
+   "tv_ma": 7379.41,
    "my_px": 7301.33,
    "my_ma": 7379.41,
    "my_zone": "band",
    "my_state": "OUT",
-   "tv_up": 7563.88,
-   "tv_lo": 7194.91,
+   "tv_up": 7563.9,
+   "tv_lo": 7194.92,
    "tv_zone": "band",
-   "tv_dist_up": -3.51,
-   "tv_dist_lo": 1.44,
-   "px_diff_pct": 0.036,
+   "tv_dist_up": -3.47,
+   "tv_dist_lo": 1.48,
+   "px_diff_pct": 0.0,
    "ma_diff_pct": 0.0,
    "zone_match": true,
    "ag_state": "OUT",
@@ -65,12 +64,12 @@
    "my_ts": false
   }
  },
- "tqqq_tv": 53.89,
+ "tqqq_tv": 53.88,
  "tqqq_my": 53.88,
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.19. 06:04 기준",
+  "26.12.19. 06:19 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
@@ -89,12 +88,6 @@
   "30일 평균 30"
  ],
  "history": [
-  {
-   "at": "12/18 18:47",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/18 19:01",
    "level": "ok",
@@ -375,6 +368,12 @@
    "at": "12/19 06:07",
    "level": "minor",
    "ok": 5,
+   "n": 6
+  },
+  {
+   "at": "12/19 06:21",
+   "level": "ok",
+   "ok": 6,
    "n": 6
   }
  ]
