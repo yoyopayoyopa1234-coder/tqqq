@@ -1,37 +1,32 @@
 """KB부동산 데이터허브 'KB아파트담보대출PIR'(서울·경기·인천, 분기) → kb_pir.json  (realty.html 용)
-페이지(https://data.kbland.kr/kbstats/pir)를 브라우저로 열어, 그 페이지가 받아 오는 JSON 응답을 그대로 받아 적는다.
-분기 자료라 하루에 한 번만 새로 받는다."""
-import json, os, sys, time
+원본 화면: https://data.kbland.kr/kbstats/pir  ·  그 화면이 쓰는 통계 API를 그대로 받아 적는다.
+분기 자료지만 새 분기가 뜨면 바로 잡히도록 하루에 한 번 받는다. 받지 못하면 기존 파일을 그대로 둔다."""
+import json, sys, time, urllib.request
 from datetime import datetime, timezone
 
 FN = "kb_pir.json"
-URL = "https://data.kbland.kr/kbstats/pir"
+API = "https://data-api.kbland.kr/bfmstat/weekMnthlyHuseTrnd/husScurlnPir"
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+      "Accept": "application/json, text/plain, */*", "Referer": "https://data.kbland.kr/", "Origin": "https://data.kbland.kr"}
 
 def main():
     try: old = json.load(open(FN))
     except Exception: old = {}
     if old.get("raw") and time.time() - old.get("ts", 0) < 20 * 3600 and "--force" not in sys.argv:
         print("kb_pir: 최근에 받음 — 건너뜀"); return
-    from playwright.sync_api import sync_playwright
-    got = []
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        pg = b.new_page(locale="ko-KR", viewport={"width": 1280, "height": 900})
-        def on_resp(r):
-            try:
-                if "kbland" not in r.url or r.request.resource_type not in ("xhr", "fetch"): return
-                if "json" not in (r.headers.get("content-type") or ""): return
-                body = r.text()
-                if len(body) < 400000: got.append({"url": r.url, "method": r.request.method, "post": r.request.post_data, "body": json.loads(body)})
-            except Exception as e:
-                print("응답 읽기 실패", r.url[:120], e)
-        pg.on("response", on_resp)
-        pg.goto(URL, wait_until="domcontentloaded", timeout=60000)
-        pg.wait_for_timeout(15000)
-        b.close()
-    for g in got: print(g["method"], g["url"][:200], len(json.dumps(g["body"])))
-    if not got: raise SystemExit("kb_pir: 받은 응답이 없음 — 저장하지 않음")
-    json.dump({"ts": int(time.time()), "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "raw": got}, open(FN, "w"), ensure_ascii=False, separators=(",", ":"))
+    last = None
+    for i in range(3):
+        try:
+            body = json.loads(urllib.request.urlopen(urllib.request.Request(API, headers=UA), timeout=30).read().decode("utf-8"))
+            d = body["dataBody"]["data"]
+            assert d["날짜리스트"] and d["데이터리스트"]
+            print("kb_pir:", len(d["날짜리스트"]), "분기 ·", d["날짜리스트"][0], "~", d["날짜리스트"][-1])
+            print(json.dumps(d, ensure_ascii=False)[:600])
+            json.dump({"ts": int(time.time()), "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "raw": d}, open(FN, "w"), ensure_ascii=False, separators=(",", ":"))
+            return
+        except Exception as e:
+            last = e; print("kb_pir: 실패", i + 1, repr(e)[:200]); time.sleep(5)
+    raise SystemExit(f"kb_pir: 받지 못함 — 기존 파일 유지 ({last!r})")
 
 if __name__ == "__main__":
     main()
