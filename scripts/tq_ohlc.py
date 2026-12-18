@@ -19,6 +19,11 @@ def main():
         out["ohlc"]["QQQ_1mo"] = yahoo("QQQ", "1mo"); print("QQQ_1mo", len(out["ohlc"]["QQQ_1mo"]))   # RSI는 QQQ 기준
     except Exception as e:
         print("FAIL QQQ_1mo", e)
+    for key, iv in (("NDX_1d", "1d"), ("NDX_1mo", "1mo")):   # NDX 분석 페이지(ndx.html): 나스닥100 지수
+        try:
+            out["ohlc"][key] = yahoo("%5ENDX", iv); print(key, len(out["ohlc"][key]))
+        except Exception as e:
+            print("FAIL", key, e)
     if not all(k in out["ohlc"] for k in ("TQQQ_1d", "TQQQ_1wk", "TQQQ_1mo")):
         raise SystemExit("일부 시세를 받지 못함 — 기존 tqqq_data.json 유지")
     json.dump(out, open("tqqq_data.json", "w"), separators=(",", ":"))
