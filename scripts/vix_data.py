@@ -1,6 +1,7 @@
 """VIX · VIX3M(3개월 변동성 지수) → vix_data.json  (vix.html 용)
 - 일봉: 받을 수 있는 전 기간의 시가·고가·저가·종가 (VIX 1990년~, VIX3M 2006년~)
-- 1시간봉: 최근 730일(Yahoo 한도). 페이지에서 4시간봉으로 묶어 VIX ÷ VIX3M 을 본다.
+- 1시간봉: 최근 730일(Yahoo 한도) — VIX3M 은 1시간봉이 거의 안 와서 참고용
+- 스냅샷: 실행할 때마다 두 지수 현재가를 쌓아 둔다(4시간봉 비율용)
 매 실행마다 새로 받는다(작은 파일)."""
 import json, os, sys, time
 from datetime import datetime, timezone
@@ -38,6 +39,13 @@ def main():
     ts = sorted(set(hour["vix"]) & set(hour["v3m"]))
     out["hour"] = [[t, r2(hour["vix"][t][1]), r2(hour["vix"][t][3]), r2(hour["v3m"][t][1]), r2(hour["v3m"][t][3])] for t in ts]
     out["live"] = live
+    # 스냅샷: 실행할 때마다(약 15분) 두 지수의 현재가를 한 줄씩 쌓는다 → 페이지가 4시간봉으로 묶어 본다. 최근 120일만 보관
+    try: snap = json.load(open(FN)).get("snap", [])
+    except Exception: snap = []
+    v, m = live["vix"], live["v3m"]
+    if v["p"] and m["p"] and v["t"] and m["t"] and abs(v["t"] - m["t"]) <= 1800 and (not snap or snap[-1][0] != v["t"]):
+        snap.append([v["t"], r2(v["p"]), r2(m["p"])])
+    out["snap"] = [x for x in snap if x[0] >= now - 120 * 86400]
     if len(out["day"]) < 5000: raise SystemExit("VIX 일봉이 너무 적음 — 저장하지 않음")
     json.dump(out, open(FN, "w"), separators=(",", ":"))
 
