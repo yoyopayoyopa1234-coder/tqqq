@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>부동산 · PIR</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --fg:#e6e9ee; --muted:#8a93a3; --accent:#f0b429; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif; }
+  .wrap { padding:12px 12px 40px; max-width:1100px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px; }
+  h1 { font-size:18px; margin:0; }
+  .date { color:var(--muted); font-size:12px; }
+  .btn { font:inherit; font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; text-decoration:none; }
+  .right { margin-left:auto; display:flex; gap:6px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; overflow:hidden; }
+  .panel h2 { margin:0; padding:9px 12px; font-size:14px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; border-bottom:1px solid var(--line); }
+  .panel h2 .desc { color:var(--muted); font-weight:400; font-size:12px; }
+  .body { padding:10px 12px; font-size:13px; line-height:1.65; }
+  .plot { width:100%; }
+  .status { font-size:12px; color:var(--muted); padding:6px 2px; line-height:1.6; }
+  .status a { color:#9ad0f5; }
+  .err { color:#f23645; }
+  .note { color:var(--muted); font-size:11.5px; }
+  .nav { display:flex; flex-wrap:wrap; gap:4px; } .nav a { font-size:12px; padding:5px 10px; border-radius:6px; color:var(--muted); text-decoration:none; border:1px solid transparent; } .nav a.cur { color:var(--fg); border-color:var(--line); background:var(--panel); }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:10px 12px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:9px 10px; min-width:0; }
+  .card .rg { font-size:12px; font-weight:700; } .card .pir { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.25; } .card .pir small { font-size:12px; font-weight:400; color:var(--muted); }
+  .card .sub { font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; line-height:1.55; }
+  .seg { display:flex; gap:4px; flex-wrap:wrap; padding:8px 12px 0; }
+  .seg button { font-size:12px; padding:4px 12px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; font-family:inherit; }
+  .seg button.on { color:#0f1216; background:#9ad0f5; border-color:#9ad0f5; font-weight:700; }
+  .calc { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .calc input { font:inherit; font-size:15px; width:130px; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:#0f1216; color:var(--fg); text-align:right; }
+  .tw { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  th,td { padding:6px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; } th { color:var(--muted); font-weight:500; } th:first-child,td:first-child { text-align:left; }
+  #plot-p { height:420px; } #plot-h { height:400px; }
+  @media (max-width:599px){ #plot-p { height:340px; } #plot-h { height:330px; } .card .pir { font-size:20px; } .cards { gap:6px; padding:8px; } .card { padding:8px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="qqq.html">QQQ</a><a href="ndx.html">NDX</a><a href="mstr.html">MSTR</a><a href="disp.html">이격도</a><a href="tax.html">절세</a><a href="realty.html" class="cur">부동산</a><a href="btc.html">BTC</a><a href="fg.html">공탐</a><a href="fedwatch.html">FedWatch</a><details class="more"><summary>기타 ▾</summary><div><a href="cfg.html">가상자산 공탐</a><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
+    <span style="flex-basis:100%;height:0"></span>
+    <h1>부동산 · 소득 대비 집값(PIR)</h1>
+    <span class="date" id="today"></span>
+    <span class="right"><button class="btn" id="refresh" type="button">새로고침</button></span>
+  </header>
+
+  <div class="panel">
+    <h2>지금<span class="desc" id="qlab"></span></h2>
+    <div class="cards" id="cards"><div class="note">불러오는 중…</div></div>
+    <div class="body note" style="padding-top:0">PIR = 집값 ÷ 연소득. 10이면 연소득 10년 치가 집값이라는 뜻입니다. 빨강은 전 분기보다 오름, 파랑은 내림.</div>
+  </div>
+
+  <div class="panel">
+    <h2>PIR 흐름<span class="desc">서울 · 경기 · 인천 · 분기 · 2008년~</span></h2>
+    <div class="seg" id="seg-p"><button data-y="0" class="on">전체</button><button data-y="10">10년</button><button data-y="5">5년</button></div>
+    <div class="plot" id="plot-p"></div>
+  </div>
+
+  <div class="panel">
+    <h2>집값과 소득<span class="desc">대출자 중위값 · 만원</span></h2>
+    <div class="seg" id="seg-h"><button data-r="서울" class="on">서울</button><button data-r="경기">경기</button><button data-r="인천">인천</button></div>
+    <div class="plot" id="plot-h"></div>
+  </div>
+
+  <div class="panel">
+    <h2>내 연소득이면 얼마짜리 집?<span class="desc">최신 분기 PIR 기준</span></h2>
+    <div class="body">
+      <div class="calc">연소득 <input id="inc" type="text" inputmode="numeric" autocomplete="off"> 만원</div>
+      <div class="cards" id="calc-out" style="padding:10px 0 0"></div>
+      <div class="note" style="margin-top:8px">연소득 × 그 지역 PIR. 비슷한 소득으로 대출받은 사람들이 실제로 산 집값의 중간쯤이라는 뜻이며, 내가 받을 수 있는 대출 한도와는 다릅니다.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>분기별 표<span class="desc">만원 · 배</span></h2>
+    <div class="seg" id="seg-t"><button data-r="서울" class="on">서울</button><button data-r="경기">경기</button><button data-r="인천">인천</button></div>
+    <div class="tw" style="margin-top:8px"><table id="tbl"></table></div>
+    <div class="body" style="padding-top:8px"><button class="btn" id="more" type="button">더보기</button></div>
+  </div>
+
+  <div class="status">자료: <a href="https://data.kbland.kr/kbstats/pir" target="_blank" rel="noopener">KB부동산 데이터허브 · KB아파트담보대출PIR</a> · 서울·경기·인천만 분기마다 나옵니다 · 가구소득 = 그 분기 KB국민은행 아파트담보대출을 받은 사람의 연소득 중위값, 주택가격 = 그 대출의 담보평가 가격 중위값 · 대출을 받은 사람만 집계하므로 KB가 따로 발표하는 일반 PIR과는 숫자가 다릅니다 · 매일 한 번 새 분기가 나왔는지 확인합니다. <span id="upd"></span></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COL = { '서울':'#f0b429', '경기':'#ff7eb6', '인천':'#4cb3ff' }, RG = ['서울','경기','인천'];
+const won = v => Math.round(v).toLocaleString('ko-KR');
+const eok = man => { const e = man/10000; return e >= 10 ? e.toFixed(1)+'억' : e.toFixed(2).replace(/0$/,'')+'억'; };
+const qlab = s => `'${s.slice(2,4)}.${Math.ceil(+s.slice(4,6)/3)}Q`;
+const qdate = s => new Date(+s.slice(0,4), +s.slice(4,6)-1, 15);
+let D = null, YR = 0, RH = '서울', RT = '서울', NROW = 12;
+
+async function loadData(){
+  const j = await fetch('kb_pir.json?'+Math.floor(Date.now()/600000)).then(r => r.ok ? r.json() : null).catch(() => null);
+  if(!j || !j.raw) return;
+  const raw = j.raw, q = raw['날짜리스트'], by = {};
+  for(const g of raw['데이터리스트']) by[g['지역명']] = g.dataList.map(o => ({ pir:+o['KB아파트PIR'], price:+o['주택가격'], inc:+o['가구소득'] }));
+  D = { q, by, updated:j.updated, src:raw['업데이트일자'] };
+}
+const C = { grid:'#262c35', txt:'#c9cfd8' };
+const cfg = { responsive:true, displaylogo:false, displayModeBar:false };
+const base = () => ({ paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', font:{color:C.txt,size:11}, margin:{l:8,r:44,t:10,b:28}, hovermode:'x unified', dragmode:false,
+  legend:{orientation:'h', x:0, y:1.02, yanchor:'bottom', font:{size:11}}, xaxis:{gridcolor:C.grid, fixedrange:true} });
+const xr = x => { const b = x[x.length-1], a = YR ? new Date(b.getFullYear()-YR, b.getMonth(), 1) : new Date(x[0].getTime()-60*864e5); return [a, new Date(b.getTime()+120*864e5)]; };
+
+function cards(){
+  const n = D.q.length-1;
+  $('#qlab').textContent = `${D.q[n].slice(0,4)}년 ${Math.ceil(+D.q[n].slice(4,6)/3)}분기`;
+  $('#cards').innerHTML = RG.map(r => { const a = D.by[r], c = a[n], p = a[n-1], y = a[n-4], d = c.pir-p.pir;
+    let mx = 0; a.forEach((o,k) => { if(o.pir > a[mx].pir) mx = k; });
+    return `<div class="card" style="border-top:3px solid ${COL[r]}"><div class="rg" style="color:${COL[r]}">${r}</div>
+      <div class="pir">${c.pir.toFixed(1)}<small> 배</small></div>
+      <div class="sub">전 분기 <b style="color:${d>=0?'#ff6b6b':'#6aa8ff'}">${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}</b></div>
+      <div class="sub">1년 전 ${y.pir.toFixed(1)}</div>
+      <div class="sub">최고 ${a[mx].pir.toFixed(1)} (${qlab(D.q[mx])})</div>
+      <div class="sub">집값 ${eok(c.price)}</div><div class="sub">소득 ${won(c.inc)}만</div></div>`; }).join('');
+}
+function chartP(){
+  const x = D.q.map(qdate), L = base(); L.height = window.innerWidth < 600 ? 340 : 420;
+  L.yaxis = { gridcolor:C.grid, zeroline:false, side:'right', ticksuffix:'배', tickfont:{size:10}, fixedrange:true }; L.xaxis.range = xr(x);
+  const a = x.findIndex(t => t >= L.xaxis.range[0]), vis = RG.flatMap(r => D.by[r].slice(Math.max(0,a)).map(o => o.pir)); L.yaxis.range = [Math.floor(Math.min(...vis)-0.5), Math.ceil(Math.max(...vis)+0.5)];
+  Plotly.react('plot-p', RG.map(r => ({ x, y:D.by[r].map(o => +o.pir.toFixed(2)), name:r, mode:'lines', line:{color:COL[r], width:r==='서울'?2.6:1.8}, text:D.q.map(qlab), hovertemplate:'%{y:.1f}배' })), L, cfg);
+}
+function chartH(){
+  const x = D.q.map(qdate), a = D.by[RH], L = base(); L.height = window.innerWidth < 600 ? 330 : 400;
+  L.yaxis = { gridcolor:C.grid, zeroline:false, side:'right', tickfont:{size:10}, fixedrange:true, rangemode:'tozero', tickformat:',' };
+  L.yaxis2 = { overlaying:'y', side:'left', showgrid:false, zeroline:false, tickfont:{size:10, color:'#8a93a3'}, fixedrange:true, rangemode:'tozero', tickformat:',' };
+  L.margin.l = 44; L.margin.r = 52; L.xaxis.range = xr(x);
+  Plotly.react('plot-h', [
+    { x, y:a.map(o => o.price), name:'집값(오른쪽)', mode:'lines', line:{color:COL[RH], width:2.4}, fill:'tozeroy', fillcolor:COL[RH]+'22', hovertemplate:'%{y:,.0f}만' },
+    { x, y:a.map(o => o.inc), name:'소득(왼쪽)', mode:'lines', yaxis:'y2', line:{color:'#c9cfd8', width:1.8, dash:'dot'}, hovertemplate:'%{y:,.0f}만' } ], L, cfg);
+}
+function calc(){
+  const n = D.q.length-1, v = +String($('#inc').value).replace(/[^0-9]/g,'') || 0;
+  $('#calc-out').innerHTML = RG.map(r => { const p = D.by[r][n].pir;
+    return `<div class="card" style="border-top:3px solid ${COL[r]}"><div class="rg" style="color:${COL[r]}">${r}</div><div class="pir">${v ? eok(v*p) : '—'}</div><div class="sub">연소득 × ${p.toFixed(1)}배</div></div>`; }).join('');
+}
+function table(){
+  const a = D.by[RT], n = D.q.length, rows = [];
+  for(let k = n-1; k >= Math.max(0, n-NROW); k--) rows.push(`<tr><td>${qlab(D.q[k])}</td><td>${won(a[k].inc)}</td><td>${won(a[k].price)}</td><td><b>${a[k].pir.toFixed(1)}</b></td></tr>`);
+  $('#tbl').innerHTML = `<tr><th>분기</th><th>가구소득</th><th>주택가격</th><th>PIR</th></tr>` + rows.join('');
+  $('#more').style.display = NROW >= n ? 'none' : '';
+}
+function seg(id, fn){ $(id).addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b); }); }
+function draw(){
+  $('#today').textContent = new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+  if(!D){ $('#cards').innerHTML = '<div class="err">데이터를 불러오지 못했습니다. 새로고침을 눌러주세요.</div>'; return; }
+  const u = new Date(D.updated), s = D.src || '';
+  $('#upd').textContent = `마지막 확인 ${u.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}` + (s.length === 8 ? ` · KB 자료 갱신일 ${s.slice(0,4)}.${s.slice(4,6)}.${s.slice(6,8)}` : '');
+  if((Date.now()-u)/36e5 > 72) $('#upd').innerHTML += ' <span class="err">(확인이 멈춤)</span>';
+  cards(); table();
+  if(!$('#inc').value) $('#inc').value = won(D.by['서울'][D.q.length-1].inc);
+  calc();
+  if(window.Plotly){ chartP(); chartH(); }
+}
+seg('#seg-p', b => { YR = +b.dataset.y; if(D && window.Plotly){ chartP(); chartH(); } });
+seg('#seg-h', b => { RH = b.dataset.r; if(D && window.Plotly) chartH(); });
+seg('#seg-t', b => { RT = b.dataset.r; if(D) table(); });
+$('#more').addEventListener('click', () => { NROW += 20; table(); });
+$('#inc').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9]/g,''); e.target.value = v ? (+v).toLocaleString('ko-KR') : ''; if(D) calc(); });
+$('#refresh').addEventListener('click', async () => { D = null; await loadData(); draw(); });
+
+const PLOTLY_SRC = [
+  'https://cdn.jsdelivr.net/npm/plotly.js-finance-dist-min@2.35.2/plotly-finance.min.js',
+  'https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js',
+  'https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js',
+  'https://cdn.plot.ly/plotly-2.35.2.min.js',
+];
+const loadScript = src => new Promise((ok,no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+(async () => {
+  await loadData(); draw();
+  for(const src of PLOTLY_SRC){ try{ await loadScript(src); if(window.Plotly) break; }catch(e){} }
+  if(!window.Plotly){ $('#plot-p').innerHTML = '<div class="body err">차트 라이브러리를 불러오지 못했습니다. 새로고침하세요.</div>'; return; }
+  if(D){ chartP(); chartH(); }
+})();
+</script>
+</body>
+</html>
