@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from yahoo_data import get
 
 FN = "vix_data.json"
+MIN_FN = "vix_min.json"
 SYMS = {"vix": "%5EVIX", "v3m": "%5EVIX3M"}
 
 def chart(sym, span, iv):
@@ -47,6 +48,28 @@ def main():
         snap.append([v["t"], r2(v["p"]), r2(m["p"])])
     out["snap"] = [x for x in snap if x[0] >= now - 120 * 86400]
     if len(out["day"]) < 5000: raise SystemExit("VIX 일봉이 너무 적음 — 저장하지 않음")
+    # 분봉: 5분봉(최근 60일)·1분봉(최근 7일)을 받아 두 지수가 같은 시각에 다 있는 봉만 vix_min.json 에 누적
+    #   m5 = [유닉스초, VIX 고·저·종, VIX3M 고·저·종] (최근 400일 보관) · m1 = 같은 꼴(최근 10일 보관)
+    probe = {}
+    try: old = json.load(open(MIN_FN))
+    except Exception: old = {}
+    mn = {"ts": now}
+    for key, iv, rng, keep in (("m5", "5m", "60d", 400), ("m1", "1m", "7d", 10)):
+        got = {}
+        for k, s in SYMS.items():
+            try: rows, _ = chart(s, f"range={rng}", iv)
+            except Exception as e: print(k, iv, "실패", e); rows = []
+            got[k] = {t: (h, l, c) for t, o, h, l, c in rows if h is not None and l is not None}
+            probe[f"{k}_{iv}"] = [len(got[k]), min(got[k]) if got[k] else None, max(got[k]) if got[k] else None]
+        merged = {r[0]: r for r in old.get(key, [])}
+        for t in set(got["vix"]) & set(got["v3m"]):
+            merged[t] = [t, *map(r2, got["vix"][t]), *map(r2, got["v3m"][t])]
+        mn[key] = [merged[t] for t in sorted(merged) if t >= now - keep * 86400]
+        probe[key] = len(mn[key])
+    for k in SYMS:
+        probe[f"{k}_60m"] = len(hour[k])
+    mn["probe"] = probe; print(probe)
+    json.dump(mn, open(MIN_FN, "w"), separators=(",", ":"))
     json.dump(out, open(FN, "w"), separators=(",", ":"))
 
 if __name__ == "__main__":
