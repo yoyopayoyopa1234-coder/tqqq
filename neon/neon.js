@@ -441,6 +441,7 @@
 
   /* ── 이격도 화면: '한눈에' 표를 같은 눈금 위의 세 줄로 ── */
   function parseDisp(d) {
+    return false;   // 이격도 화면의 세 줄 카드(SOXL·TQQQ·MSTR 눈금)는 쓰지 않음 — 원래 '한눈에' 표만 보여 준다
     var box = d.getElementById('sum-all'), tb = box ? box.querySelector('table') : null;
     if (!tb) { var t0 = TX(box); return !t0 || t0.indexOf('불러오는 중') >= 0 ? null : false; }
     var rows = tb.rows; if (rows.length < 2) return false;
