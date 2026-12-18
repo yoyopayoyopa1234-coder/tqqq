@@ -19,9 +19,9 @@ def main():
         out["ohlc"]["QQQ_1mo"] = yahoo("QQQ", "1mo"); print("QQQ_1mo", len(out["ohlc"]["QQQ_1mo"]))   # RSI는 QQQ 기준
     except Exception as e:
         print("FAIL QQQ_1mo", e)
-    for key, iv in (("NDX_1d", "1d"), ("NDX_1mo", "1mo")):   # NDX 분석 페이지(ndx.html): 나스닥100 지수
+    for key, iv in (("NDX_1d", "1d"), ("NDX_1mo", "1mo")):   # NDX 분석 페이지(ndx.html): 나스닥100 지수 — 일봉 1996-01~(1997년부터 200일선), 월봉 1994-01~
         try:
-            out["ohlc"][key] = yahoo("%5ENDX", iv); print(key, len(out["ohlc"][key]))
+            out["ohlc"][key] = yahoo("%5ENDX", iv, "p820454400" if iv == "1d" else "p757382400"); print(key, len(out["ohlc"][key]))
         except Exception as e:
             print("FAIL", key, e)
     if not all(k in out["ohlc"] for k in ("TQQQ_1d", "TQQQ_1wk", "TQQQ_1mo")):
