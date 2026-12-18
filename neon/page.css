@@ -397,3 +397,6 @@ html.pu { --bg:#06030f; --panel:#150b2c; --line:rgba(170,130,255,.3); --fg:#f6f2
   .pu .nx-chip { animation:none !important; }
   .pu .pu-od { color:inherit; } .pu .pu-od::after { display:none; }
 }
+
+/* 그래프 끝의 뛰는 점은 쓰지 않음(봉을 가리고 방해됨) */
+.pu .pu-dots { display:none !important; }

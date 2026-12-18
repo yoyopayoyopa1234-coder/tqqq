@@ -117,3 +117,6 @@ html.pu { --bg:#0b0d1a; --panel:#141830; --line:#262c4d; --fg:#eef0ff; --muted:#
   .pu div.sum.pu-wait { color:inherit; background:none; }
   .pu .pu-od { color:inherit; } .pu .pu-od::after { display:none; }
 }
+
+/* 그래프 끝의 뛰는 점은 쓰지 않음(봉을 가리고 방해됨) */
+.pu .pu-dots { display:none !important; }

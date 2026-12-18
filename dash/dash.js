@@ -45,7 +45,7 @@
 
   /* ───────── 3. 본문에 입힐 겉모습(page.css)을 미리 받아 둔다 ───────── */
   var CSS = '';
-  var cssP = fetch('page.css?v=1').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+  var cssP = fetch('page.css?v=2').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
     .then(function (t) { CSS = t.replace(/url\(fonts\//g, 'url(' + new URL('fonts/', location.href).href); });
 
   /* ───────── 4. 길 찾기: 주소 끝의 #이름 이 곧 화면 ───────── */

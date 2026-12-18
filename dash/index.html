@@ -9,7 +9,7 @@
 <!-- 계기판(dash) 화면: 원래 화면(../*.html)을 그대로 불러와, 거기 찍힌 핵심 숫자를 맨 위에 게이지와 카드로 다시 짜서 보여 준다. 계산·자료는 원래 화면 것을 그대로 쓴다. -->
 <link rel="preload" href="fonts/gabarito.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/unbounded.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="page.css?v=1" as="fetch" crossorigin>
+<link rel="preload" href="page.css?v=2" as="fetch" crossorigin>
 <link rel="stylesheet" href="dash.css?v=1">
 </head>
 <body>
@@ -64,6 +64,6 @@
 var f=document.createElement('iframe');f.className='pg wait';f.setAttribute('scrolling','no');f.title='본문';f.src='../'+s+'.html';
 document.getElementById('stage').appendChild(f);window.__pu={f:f,slug:s};})();
 </script>
-<script src="dash.js?v=3" defer></script>
+<script src="dash.js?v=4" defer></script>
 </body>
 </html>
