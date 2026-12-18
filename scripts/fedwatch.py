@@ -506,6 +506,14 @@ def gtx(texts):
     return out
 
 
+def gtx2(text):
+    """예비 1: Google 번역의 다른 웹 엔드포인트(한 줄씩). gtx 가 막혔을 때 쓴다."""
+    data = json.loads(tfetch("https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=ko&q=" + quote(plain_en(text))))
+    while isinstance(data, list) and data: data = data[0]      # ["번역"] 또는 [["번역","en"]] 꼴
+    if not isinstance(data, str) or not data.strip(): raise ValueError("빈 응답")
+    return data.strip()
+
+
 def mymemory(text):
     """예비: MyMemory 무료 번역(영어→한국어, 한 번에 500바이트까지)."""
     j = json.loads(tfetch("https://api.mymemory.translated.net/get?langpair=en|ko&q=" + quote(plain_en(text)[:450])))
@@ -517,8 +525,8 @@ def translate_all(strings, cache, budget=90, secs=45):
     """strings 가운데 cache 에 없는 것을 번역해 cache[원문] = 한국어 로 넣는다. 한 번 실행에 budget 개·secs 초까지만(나머지는 다음 실행에)."""
     todo = [s for s in dict.fromkeys(strings) if s and s not in cache][:budget]
     if not todo: return
-    t0 = time.monotonic(); ok = fail = 0; err = ""; g_bad = m_bad = 0; i = 0
-    while i < len(todo) and time.monotonic() - t0 < secs and (g_bad < 2 or m_bad < 2):
+    t0 = time.monotonic(); ok = fail = 0; err = err2 = ""; g_bad = m_bad = g2_bad = 0; i = 0
+    while i < len(todo) and time.monotonic() - t0 < secs and (g_bad < 2 or m_bad < 2 or g2_bad < 3):
         batch, n = [], 0
         while i < len(todo) and len(batch) < 12 and (not batch or n + len(todo[i]) <= 1300): batch.append(todo[i]); n += len(todo[i]) + 1; i += 1
         res = None
@@ -532,6 +540,9 @@ def translate_all(strings, cache, budget=90, secs=45):
                 if g_bad < 2 and len(batch) > 1:
                     try: k = gtx([s])[0]; g_bad = 0
                     except Exception as e: err = f"google {type(e).__name__} {str(e)[:60]}"; g_bad += 1
+                if k is None and g2_bad < 3:
+                    try: k = gtx2(s); g2_bad = 0
+                    except Exception as e: err2 = f"google2 {type(e).__name__} {str(e)[:60]}"; g2_bad += 1
                 if k is None and m_bad < 2 and re.search(r"[A-Za-z]{3}", s):
                     try: k = mymemory(s); m_bad = 0
                     except Exception as e: err = f"mymemory {type(e).__name__} {str(e)[:60]}"; m_bad += 1
@@ -543,7 +554,7 @@ def translate_all(strings, cache, budget=90, secs=45):
             elif k: cache[s] = ""; fail += 1             # 번역은 됐는데 한글이 없음(고유명사뿐인 줄 등) → 다음부터 다시 묻지 않는다
             else: fail += 1
         time.sleep(0.3)
-    note("번역", f"새로 {ok}개 · 실패 {fail}개 · 남음 {len(todo) - ok - fail}개", err)
+    note("번역", f"새로 {ok}개 · 실패 {fail}개 · 남음 {len(todo) - ok - fail}개", err, err2)
 
 
 def add_korean(news_out, figs_out, why, old):
