@@ -586,7 +586,7 @@ const ago = t => { const m = Math.max(0, (Date.now()-new Date(t))/6e4); return m
 async function loadNews(){ NEWS = await fetch('realty_news.json?'+Math.floor(Date.now()/300000)).then(r => r.ok ? r.json() : null).catch(() => null); drawNews(); }
 function drawNews(){
   if(!NEWS || !NEWS.news || !NEWS.news.length){ $('#news').innerHTML = '<div class="note" style="padding:10px 12px">뉴스를 불러오지 못했습니다.</div>'; return; }
-  $('#news').innerHTML = NEWS.news.slice(0, NN).map(n => `<a class="row" href="${esc(n.link)}" target="_blank" rel="noopener"><span class="tm">${ago(n.ts)}</span><span>${esc(n.title)}${(Date.now()-new Date(n.ts)) < 6*36e5 ? '<span class="new">NEW</span>' : ''}<br><span class="src">${esc(n.src)}</span></span></a>`).join('');
+  $('#news').innerHTML = NEWS.news.slice(0, NN).map(n => `<a class="row" href="${esc(n.link)}" target="_blank" rel="noopener"><span class="tm">${ago(n.ts)}</span><span>${esc(n.title)}${(Date.now()-new Date(n.ts)) < 6*36e5 ? '<span class="new">NEW</span>' : ''}<br><span class="src">${esc(String(n.src).replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</span></span></a>`).join('');
   $('#nw-more').style.display = NN >= NEWS.news.length ? 'none' : '';
   $('#nw-upd').textContent = '토지거래허가구역 · 규제지역 지정 · 최신순 · ' + ago(NEWS.updated) + ' 갱신';
 }
