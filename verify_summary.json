@@ -1,14 +1,24 @@
 {
- "at": "2026-12-19T13:59+00:00",
- "at_kst": "12/19 22:59",
+ "at": "2026-12-19T14:13+00:00",
+ "at_kst": "12/19 23:13",
  "market": "closed",
- "verdict": "전부 일치 (4/4) — 신호판 수치와 판단을 그대로 믿어도 됩니다.",
+ "verdict": "전부 일치 (6/6) — 신호판 수치와 판단을 그대로 믿어도 됩니다.",
  "level": "ok",
  "checks": [
   {
    "name": "SPX 가격",
    "ok": true,
    "detail": "+0.000%"
+  },
+  {
+   "name": "SPX 200일선",
+   "ok": true,
+   "detail": "+0.000%"
+  },
+  {
+   "name": "SPX 밴드 위치",
+   "ok": true,
+   "detail": "TV band / 사이트 band"
   },
   {
    "name": "SPX 보유/대피 (AgiTQ)",
@@ -26,16 +36,25 @@
    "detail": "AgiTQ 40 / 사이트 40"
   }
  ],
- "notes": [],
+ "notes": [
+  "SPX: TradingView 기준 밴드 안 (상단 대비 -3.47%, 하단 대비 +1.48%)."
+ ],
  "items": {
   "spx": {
    "tv_px": 7301.33,
-   "tv_ma": null,
+   "tv_ma": 7379.41,
    "my_px": 7301.33,
    "my_ma": 7379.41,
    "my_zone": "band",
    "my_state": "OUT",
+   "tv_up": 7563.9,
+   "tv_lo": 7194.92,
+   "tv_zone": "band",
+   "tv_dist_up": -3.47,
+   "tv_dist_lo": 1.48,
    "px_diff_pct": 0.0,
+   "ma_diff_pct": 0.0,
+   "zone_match": true,
    "ag_state": "OUT",
    "ag_days": null,
    "ag_dd": null,
@@ -69,12 +88,6 @@
   "30일 평균 30"
  ],
  "history": [
-  {
-   "at": "12/19 11:27",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/19 11:36",
    "level": "ok",
@@ -356,6 +369,12 @@
    "level": "ok",
    "ok": 4,
    "n": 4
+  },
+  {
+   "at": "12/19 23:13",
+   "level": "ok",
+   "ok": 6,
+   "n": 6
   }
  ]
 }
