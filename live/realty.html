@@ -42,6 +42,8 @@
   .tw { overflow-x:auto; }
   table { border-collapse:collapse; width:100%; font-size:12.5px; font-variant-numeric:tabular-nums; }
   th,td { padding:6px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; } th { color:var(--muted); font-weight:500; } th:first-child,td:first-child { text-align:left; }
+  .news a.row { display:grid; grid-template-columns:62px 1fr; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line); font-size:13px; line-height:1.5; color:var(--fg); text-decoration:none; }
+  .news .tm { color:var(--muted); font-size:11.5px; font-variant-numeric:tabular-nums; padding-top:1px; } .news .src { color:var(--muted); font-size:11.5px; } .news .new { color:#ff6b6b; font-size:11px; font-weight:700; margin-left:4px; }
   #plot-p { height:420px; } #plot-h { height:400px; }
   @media (max-width:599px){ #plot-p { height:340px; } #plot-h { height:330px; } .card .pir { font-size:20px; } .cards { gap:6px; padding:8px; } .card { padding:8px; } }
 </style>
@@ -482,6 +484,12 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
   </div>
 
   <div class="panel">
+    <h2>갭투자 · 규제지역 뉴스<span class="desc" id="nw-upd">토지거래허가구역 · 규제지역 지정 · 최신순</span></h2>
+    <div class="news" id="news"><div class="note" style="padding:10px 12px">불러오는 중…</div></div>
+    <div class="body" style="padding-top:8px"><button class="btn" id="nw-more" type="button" style="display:none">더보기</button></div>
+  </div>
+
+  <div class="panel">
     <h2>PIR 흐름<span class="desc">서울 · 경기 · 인천 · 분기 · 2008년~</span></h2>
     <div class="seg" id="seg-p"><button data-y="0" class="on">전체</button><button data-y="10">10년</button><button data-y="5">5년</button></div>
     <div class="plot" id="plot-p"></div>
@@ -509,7 +517,7 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
     <div class="body" style="padding-top:8px"><button class="btn" id="more" type="button">더보기</button></div>
   </div>
 
-  <div class="status">자료: <a href="https://data.kbland.kr/kbstats/pir" target="_blank" rel="noopener">KB부동산 데이터허브 · KB아파트담보대출PIR</a> · 서울·경기·인천만 분기마다 나옵니다 · 가구소득 = 그 분기 KB국민은행 아파트담보대출을 받은 사람의 연소득 중위값, 주택가격 = 그 대출의 담보평가 가격 중위값 · 대출을 받은 사람만 집계하므로 KB가 따로 발표하는 일반 PIR과는 숫자가 다릅니다 · 매일 한 번 새 분기가 나왔는지 확인합니다. <span id="upd"></span></div>
+  <div class="status">자료: <a href="https://data.kbland.kr/kbstats/pir" target="_blank" rel="noopener">KB부동산 데이터허브 · KB아파트담보대출PIR</a> · 서울·경기·인천만 분기마다 나옵니다 · 가구소득 = 그 분기 KB국민은행 아파트담보대출을 받은 사람의 연소득 중위값, 주택가격 = 그 대출의 담보평가 가격 중위값 · 대출을 받은 사람만 집계하므로 KB가 따로 발표하는 일반 PIR과는 숫자가 다릅니다 · 매일 한 번 새 분기가 나왔는지 확인합니다 · 뉴스는 Google 뉴스 검색에서 제목에 갭투자·토지거래허가·규제지역 등이 들어간 최근 2주 기사를 15분마다 모읍니다(누르면 원문). <span id="upd"></span></div>
 </div>
 
 <script>
@@ -572,6 +580,18 @@ function table(){
   $('#tbl').innerHTML = `<tr><th>분기</th><th>가구소득</th><th>주택가격</th><th>PIR</th></tr>` + rows.join('');
   $('#more').style.display = NROW >= n ? 'none' : '';
 }
+let NEWS = null, NN = 10;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago = t => { const m = Math.max(0, (Date.now()-new Date(t))/6e4); return m < 60 ? Math.round(m)+'분 전' : m < 1440 ? Math.round(m/60)+'시간 전' : Math.round(m/1440)+'일 전'; };
+async function loadNews(){ NEWS = await fetch('realty_news.json?'+Math.floor(Date.now()/300000)).then(r => r.ok ? r.json() : null).catch(() => null); drawNews(); }
+function drawNews(){
+  if(!NEWS || !NEWS.news || !NEWS.news.length){ $('#news').innerHTML = '<div class="note" style="padding:10px 12px">뉴스를 불러오지 못했습니다.</div>'; return; }
+  $('#news').innerHTML = NEWS.news.slice(0, NN).map(n => `<a class="row" href="${esc(n.link)}" target="_blank" rel="noopener"><span class="tm">${ago(n.ts)}</span><span>${esc(n.title)}${(Date.now()-new Date(n.ts)) < 6*36e5 ? '<span class="new">NEW</span>' : ''}<br><span class="src">${esc(n.src)}</span></span></a>`).join('');
+  $('#nw-more').style.display = NN >= NEWS.news.length ? 'none' : '';
+  $('#nw-upd').textContent = '토지거래허가구역 · 규제지역 지정 · 최신순 · ' + ago(NEWS.updated) + ' 갱신';
+}
+$('#nw-more').addEventListener('click', () => { NN += 15; drawNews(); });
+loadNews(); setInterval(loadNews, 5*60*1000);
 function seg(id, fn){ $(id).addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b); }); }
 function draw(){
   $('#today').textContent = new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
@@ -589,7 +609,7 @@ seg('#seg-h', b => { RH = b.dataset.r; if(D && window.Plotly) chartH(); });
 seg('#seg-t', b => { RT = b.dataset.r; if(D) table(); });
 $('#more').addEventListener('click', () => { NROW += 20; table(); });
 $('#inc').addEventListener('input', e => { const v = e.target.value.replace(/[^0-9]/g,''); e.target.value = v ? (+v).toLocaleString('ko-KR') : ''; if(D) calc(); });
-$('#refresh').addEventListener('click', async () => { D = null; await loadData(); draw(); });
+$('#refresh').addEventListener('click', async () => { D = null; loadNews(); await loadData(); draw(); });
 
 const PLOTLY_SRC = [
   'https://cdn.jsdelivr.net/npm/plotly.js-finance-dist-min@2.35.2/plotly-finance.min.js',
