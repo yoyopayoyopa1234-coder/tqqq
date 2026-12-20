@@ -31,7 +31,7 @@ def main():
                 if src and title.endswith(" - " + src): title = title[:-len(src) - 3].strip()
                 if title: rows.append({"title": title, "src": src, "link": it.findtext("link") or "", "ts": ts.isoformat(timespec="minutes")})
             assert rows
-            rows.sort(key=lambda x: x["ts"], reverse=True)
+            if k != "top": rows.sort(key=lambda x: x["ts"], reverse=True)   # 주요 뉴스는 Google이 매긴 중요도 순서 그대로
             out[k] = rows[:40]; got += 1; print(k, len(rows), rows[0]["title"][:50])
         except Exception as e:
             print("실패", k, repr(e)[:120]); out[k] = old.get(k, [])
