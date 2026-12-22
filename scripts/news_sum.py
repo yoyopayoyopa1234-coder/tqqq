@@ -1,6 +1,6 @@
-"""뉴스 10줄 요약 → news_sum.json  (fedwatch.html 용 · 15분마다, fedwatch.py 와 kr_news.py 뒤에 실행)
+"""뉴스 요약(FedWatch 5줄 · 경제·유튜브 10줄) → news_sum.json  (fedwatch.html 용 · 15분마다, fedwatch.py 와 kr_news.py 뒤에 실행)
 
-FedWatch·경제·유튜브 뉴스를 나열하지 않고 각각 10줄로 줄인다.
+FedWatch·경제·유튜브 뉴스를 나열하지 않고 FedWatch 5줄, 경제·유튜브 10줄로 줄인다.
   · 같은 사건을 다룬 제목끼리 묶고(겹치는 낱말의 희귀도 기준) 많이 다뤄진 묶음부터 한 줄씩 쓴다.
   · 문장은 기사 제목에서 군더더기([속보]·날짜·방송사 이름·해시태그)만 떼어 쓴다. 없는 말이나 숫자를 지어내지 않는다.
   · FedWatch 앞쪽 줄은 fedwatch.json 의 계산값으로 쓴다.
@@ -176,15 +176,19 @@ def fed(fw, now):
         G = [x for x in left if re.search(rx, clean(x["title"]).lower())]
         if not G: return None
         left = [x for x in left if x not in G]
-        G.sort(key=lambda x: (x["tr"], bool(re.search(r"\?|:0$", x["title"])), not 16 <= len(clean(x["title"])) <= 62, age_h(x, now)))
+        G.sort(key=lambda x: (x["tr"], not re.search(r"\d", x["title"]), bool(re.search(r"\?|:0$", x["title"])), not 16 <= len(clean(x["title"])) <= 62, age_h(x, now)))
         return line(k, G)
     # 좁은 갈래부터 집어야 '금리' 기사가 금·코인 기사를 삼키지 않는다. 보여 주는 순서는 FTH 순
     got = {k: pick(k, rx) for k, rx in sorted(FTH, key=lambda p: ["예측시장", "비트코인", "금", "증시", "물가 지표", "국채·달러", "연준 발언·전망"].index(p[0]))}
-    out += [got[k] for k, _ in FTH if got[k]]
-    for g in sorted(cluster(left), key=len, reverse=True):
-        if len(out) >= N: break
-        if not g[0]["tr"]: out.append(line("관련 소식", g))
-    return out[:N]
+    # 5줄: 다음 회의 · 이후 경로 · 국채·달러 · 물가·연준 · 시장 반응
+    calc = {x["k"]: x for x in out}; res = [calc[k] for k in ("다음 회의", "그다음 회의") if k in calc]
+    def join(k, ks):
+        L = [got[x] for x in ks if got.get(x)]
+        if L: res.append(dict(L[0], k=k, t=" · ".join(x["t"].split(" · ")[0] for x in L), n=sum(x["n"] for x in L), ts=max(x["ts"] for x in L)))
+    join("국채·달러", ["국채·달러"]); join("물가·연준", ["물가 지표", "연준 발언·전망"]); join("시장 반응", ["증시", "금", "비트코인"])
+    for k in ("금리 경로", "움직인 이유"):      # 기사가 모자란 날은 계산값으로 채움
+        if len(res) < 5 and k in calc: res.append(calc[k])
+    return res[:5]
 
 
 def main():

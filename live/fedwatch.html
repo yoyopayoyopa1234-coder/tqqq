@@ -557,7 +557,7 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
   </div>
 
   <div class="panel nsum" id="sum-fed">
-    <h2>FedWatch 뉴스 10줄 요약 <span class="desc">불러오는 중…</span></h2>
+    <h2>FedWatch 뉴스 5줄 요약 <span class="desc">불러오는 중…</span></h2>
     <div class="body"><ol class="s10"></ol></div>
   </div>
 
@@ -576,7 +576,7 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
     <div class="body">
       <div><b>표·큰 숫자</b>: CME 사이트는 직접 못 열어서, 같은 원재료인 연방기금 30일 선물(ZQ) 가격을 받아 CME FedWatch와 같은 방법으로 계산합니다. 100 − 가격 = 그 달 평균 금리 → 회의가 있는 달은 회의 전·후 날짜 비율로 '회의 직후 금리'를 풀고(다음 달에 회의가 없으면 그 달 선물을 그대로) → 0.25%p 한 번으로 나눠 확률 → 회의를 차례로 이어 붙여 구간별 확률을 냅니다. 2026-10-28 화면 캡처 값과 비교하면 ±0.5%p 안으로 맞습니다(출발 금리 반올림 차이).</div>
       <div><b>교차 확인</b>: 뉴스(Google·Bing·네이버·다음), 검색(DuckDuckGo)에 인용된 FedWatch 숫자의 가운데값.</div>
-      <div><b>뉴스 10줄 요약</b>: 같은 사건을 다룬 제목끼리 자동으로 묶어 많이 다뤄진 것부터 한 줄로 줄입니다. 기사 본문이 아니라 제목 기준이고, 영어 기사는 자동 번역이라 어색할 수 있습니다.</div>
+      <div><b>뉴스 요약</b>: 같은 사건을 다룬 제목끼리 자동으로 묶어 많이 다뤄진 것부터 한 줄로 줄입니다. 기사 본문이 아니라 제목 기준이고, 영어 기사는 자동 번역이라 어색할 수 있습니다.</div>
       <div class="fine">선물 가격은 Yahoo 지연 시세(10~20분), 출발 금리는 뉴욕 연은이 발표한 전날 실효금리(EFFR)입니다. 15분마다 다시 계산하며, 페이지를 열어 두면 자동으로 새 값을 불러옵니다. 투자 판단은 본인 몫입니다.</div>
       <div class="fine" id="ts"></div>
     </div>
@@ -715,7 +715,7 @@ const loadScript=src=>new Promise((ok,no)=>{ const s=document.createElement('scr
 })();
 </script>
 <script>
-/* 뉴스 10줄 요약 (news_sum.json — 서버가 15분마다 새로 씀, 화면은 1분마다 확인) */
+/* 뉴스 요약 (news_sum.json — 서버가 15분마다 새로 씀, 화면은 1분마다 확인) */
 (function(){
   const E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ago=t=>{ const m=Math.max(0,(Date.now()-new Date(t))/6e4); return m<60?Math.round(m)+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'; };
