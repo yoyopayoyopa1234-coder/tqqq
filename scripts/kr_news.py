@@ -43,10 +43,16 @@ def main():
     for h in YT:
         try:
             if h not in ids:
-                m = re.search(r'"externalId":"(UC[\w-]{22})"|channel_id=(UC[\w-]{22})|/channel/(UC[\w-]{22})', get("https://www.youtube.com/@" + h))
+                try: page = get("https://www.youtube.com/@" + h)
+                except Exception as e: print("  채널 쪽 실패", h, repr(e)[:60]); continue
+                m = re.search(r'"externalId":"(UC[\w-]{22})"|channel_id=(UC[\w-]{22})|/channel/(UC[\w-]{22})', page)
                 if not m: print("유튜브 채널 못 찾음", h); continue
                 ids[h] = next(g for g in m.groups() if g)
-            root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?channel_id=" + ids[h]))
+            root = None
+            for u in ("channel_id=" + ids[h], "playlist_id=UU" + ids[h][2:], "channel_id=" + ids[h], "playlist_id=UULF" + ids[h][2:]):
+                try: root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?" + u)); break
+                except Exception as e: print("  피드 재시도", h, u[:12], repr(e)[:60]); time.sleep(2)
+            if root is None: continue
             ch = root.findtext("a:title", "", NS); n = 0
             for e in root.findall("a:entry", NS):
                 vid = e.findtext("yt:videoId", "", NS); st = e.find("m:group/m:community/m:statistics", NS)
