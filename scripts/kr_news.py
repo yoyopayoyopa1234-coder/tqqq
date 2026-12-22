@@ -1,4 +1,4 @@
-"""한국 주요 뉴스·경제 뉴스 → kr_news.json  (fedwatch.html 용)
+"""한국 경제 뉴스·유튜브 뉴스 순위 → kr_news.json  (fedwatch.html 용)
 Google 뉴스 한국판의 '주요 뉴스'와 '비즈니스(경제)' RSS를 받아 최신순으로 남긴다. 받지 못한 쪽은 기존 값을 유지."""
 import json, gzip, urllib.request
 import xml.etree.ElementTree as ET
@@ -6,8 +6,9 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
 FN = "kr_news.json"
-SRC = {"econ": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko",
-       "top": "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko"}
+SRC = {"econ": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko"}
+# 유튜브 뉴스 순위: 아래 방송사 뉴스 채널의 공개 RSS(최근 영상 15개 + 조회수)를 모아, 최근 24시간에 올라온 영상을 조회수 순으로 줄 세운다.
+YT = ["newskbs", "MBCNEWS11", "sbsnews8", "jtbc_news", "ytnnews24", "yonhapnewstv23", "channelA-news", "tvchosunnews", "mbn", "hkwowtv", "SBSBiz2021", "newsis", "ohmynewsTV", "newstapa", "CBSNEWS-kr", "TVCHOSUNNEWS", "MBN_News", "ChannelA_news"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "Accept-Encoding": "gzip"}
 
 def get(url):
@@ -31,10 +32,36 @@ def main():
                 if src and title.endswith(" - " + src): title = title[:-len(src) - 3].strip()
                 if title: rows.append({"title": title, "src": src, "link": it.findtext("link") or "", "ts": ts.isoformat(timespec="minutes")})
             assert rows
-            if k != "top": rows.sort(key=lambda x: x["ts"], reverse=True)   # 주요 뉴스는 Google이 매긴 중요도 순서 그대로
+            rows.sort(key=lambda x: x["ts"], reverse=True)
             out[k] = rows[:40]; got += 1; print(k, len(rows), rows[0]["title"][:50])
         except Exception as e:
             print("실패", k, repr(e)[:120]); out[k] = old.get(k, [])
+    # ── 유튜브 뉴스 순위 ──
+    import re, time
+    ids = dict(old.get("yt_ids") or {}); NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
+    vids, now = {}, datetime.now(timezone.utc)
+    for h in YT:
+        try:
+            if h not in ids:
+                m = re.search(r'"externalId":"(UC[\w-]{22})"|channel_id=(UC[\w-]{22})|/channel/(UC[\w-]{22})', get("https://www.youtube.com/@" + h))
+                if not m: print("유튜브 채널 못 찾음", h); continue
+                ids[h] = next(g for g in m.groups() if g)
+            root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?channel_id=" + ids[h]))
+            ch = root.findtext("a:title", "", NS); n = 0
+            for e in root.findall("a:entry", NS):
+                vid = e.findtext("yt:videoId", "", NS); st = e.find("m:group/m:community/m:statistics", NS)
+                if not vid or st is None: continue
+                ts = datetime.fromisoformat(e.findtext("a:published", "", NS)).astimezone(timezone.utc)
+                vids[vid] = {"title": e.findtext("a:title", "", NS).strip(), "src": ch, "link": "https://www.youtube.com/watch?v=" + vid, "ts": ts.isoformat(timespec="minutes"), "views": int(st.get("views") or 0)}; n += 1
+            print("유튜브", h, ids[h], ch, n)
+        except Exception as e: print("유튜브 실패", h, repr(e)[:120])
+        time.sleep(0.5)
+    out["yt_ids"] = ids
+    for hrs in (24, 48, 96):
+        rows = sorted((v for v in vids.values() if (now - datetime.fromisoformat(v["ts"])).total_seconds() <= hrs * 3600), key=lambda x: x["views"], reverse=True)
+        if len(rows) >= 15: break
+    if vids and rows: out["yt"] = rows[:30]; out["yt_hours"] = hrs; got += 1; print("유튜브 순위", len(rows), hrs, "시간 ·", rows[0]["views"], rows[0]["title"][:40])
+    else: out["yt"] = old.get("yt", []); out["yt_hours"] = old.get("yt_hours", 24)
     if not got: raise SystemExit("kr_news: 받지 못함 — 기존 파일 유지")
     json.dump(out, open(FN, "w"), ensure_ascii=False, separators=(",", ":"))
 

@@ -135,9 +135,9 @@
   </div>
 
   <div class="panel">
-    <h2>한국 뉴스 <span class="desc" id="kr-upd">경제 · 주요 뉴스 · 최신순</span></h2>
+    <h2>한국 뉴스 <span class="desc" id="kr-upd">경제 · 유튜브 뉴스 순위</span></h2>
     <div class="body">
-      <div class="krseg" id="kr-seg"><button type="button" data-k="econ" class="on">경제</button><button type="button" data-k="top">주요 뉴스</button></div>
+      <div class="krseg" id="kr-seg"><button type="button" data-k="econ" class="on">경제</button><button type="button" data-k="yt">유튜브 뉴스 순위</button></div>
       <div class="news" id="kr-news"><div class="muted" style="font-size:12px">불러오는 중…</div></div>
       <div style="margin-top:8px"><button type="button" class="krmore" id="kr-more" style="display:none">더보기</button></div>
     </div>
@@ -296,9 +296,10 @@ const loadScript=src=>new Promise((ok,no)=>{ const s=document.createElement('scr
   const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ago=t=>{ const m=Math.max(0,(Date.now()-new Date(t))/6e4); return m<60?Math.round(m)+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'; };
   let J=null, K='econ', N=10; const q=s=>document.querySelector(s);
-  function draw(){ const a=(J&&J[K])||[];
-    q('#kr-news').innerHTML=a.length?a.slice(0,N).map(n=>`<div class="row"><div class="tm">${ago(n.ts)}</div><div><a href="${E(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a> <span class="src">${E(n.src)}</span></div></div>`).join(''):'<div class="muted" style="font-size:12px">뉴스를 불러오지 못했습니다.</div>';
-    q('#kr-more').style.display=N>=a.length?'none':''; if(J&&J.updated) q('#kr-upd').textContent=(K==='econ'?'경제 · 최신순 · ':'주요 뉴스 · 중요도순 · ')+ago(J.updated)+' 갱신'; }
+  const vw=n=>n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만회':n.toLocaleString('ko-KR')+'회';
+  function draw(){ const a=(J&&J[K])||[], yt=K==='yt';
+    q('#kr-news').innerHTML=a.length?a.slice(0,N).map((n,i)=>`<div class="row"><div class="tm">${yt?`<b style="color:${i<3?'#ff6b6b':'inherit'}">${i+1}위</b>`:ago(n.ts)}</div><div><a href="${E(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a> <span class="src">${E(n.src)}${yt?' · 조회 '+vw(n.views)+' · '+ago(n.ts):''}</span></div></div>`).join(''):'<div class="muted" style="font-size:12px">불러오지 못했습니다.</div>';
+    q('#kr-more').style.display=N>=a.length?'none':''; if(J&&J.updated) q('#kr-upd').textContent=(yt?`방송사 뉴스 채널 · 최근 ${J.yt_hours||24}시간 영상 · 조회수순 · `:'경제 · 최신순 · ')+ago(J.updated)+' 갱신'; }
   async function load(){ J=await fetch('kr_news.json?'+Math.floor(Date.now()/300000)).then(r=>r.ok?r.json():null).catch(()=>null); draw(); }
   q('#kr-seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; K=b.dataset.k; N=10; q('#kr-seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
   q('#kr-more').addEventListener('click',()=>{ N+=15; draw(); });
