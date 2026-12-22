@@ -111,8 +111,7 @@
 
   <div class="panel">
     <h2>금리 경로 <span class="desc">회의마다 예상되는 목표금리(확률 가중) · 막대 = 지금보다 높을 확률</span></h2>
-    <div class="body"><div id="path" style="height:420px"></div>
-      <div id="histWrap" style="display:none"><div class="fine">인상 확률 추이 — 15분마다 쌓임</div><div id="hist" style="height:340px"></div></div></div>
+    <div class="body"><div id="path" style="height:420px"></div></div>
   </div>
 
   <div class="panel">
@@ -225,7 +224,6 @@ function render(){
     <div><div class="k">금리 확률 뉴스 전체 (24시간)</div><div class="v">${cnt.n24??'—'}건</div><div class="s">${hs(cnt.n24,cnt.n7d)}</div></div>`;
   $('#byq').innerHTML='<tr><th>검색어 (Google 뉴스)</th><th class="r">24시간</th><th class="r">7일</th><th class="r">평소 대비</th></tr>'+Object.entries(cnt.byq||{}).map(([q,v])=>{ const r=heat(v.h24,v.d7); return `<tr><td>${esc(q)}</td><td class="r">${v.h24}</td><td class="r">${v.d7}</td><td class="r ${r>=2?'up':''}">${r?r.toFixed(1)+'배':'—'}</td></tr>`; }).join('');
   tick();
-  drawHist();
 }
 function countUp(el, from, to){ const t0=performance.now(), dur=900; const step=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=(from+(to-from)*e).toFixed(1); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function tick(){
@@ -248,14 +246,6 @@ function drawPath(M,F){
      xaxis:{gridcolor:'#262c35',type:'category'},yaxis:{gridcolor:'#262c35',ticksuffix:'%',tickformat:'.2f'},yaxis2:{overlaying:'y',side:'right',range:[0,100],ticksuffix:'%',showgrid:false},
      shapes:[{type:'rect',xref:'paper',x0:0,x1:1,y0:F.lo,y1:F.hi,fillcolor:'rgba(61,220,132,.07)',line:{width:0}}],
      annotations:[{xref:'paper',x:0.01,y:F.hi,yanchor:'bottom',xanchor:'left',text:'지금 목표 구간',showarrow:false,font:{size:10,color:'#3ddc84'}}]},{displayModeBar:false,responsive:true});
-}
-function drawHist(){
-  if(!window.Plotly) return;
-  const H=(FW.hist||[]).filter(h=>h.f&&h.f.length); if(H.length<6) return;
-  const ds=((FW.fw&&FW.fw.meets)||[]).slice(0,3).map(m=>m.date), C=['#ff9f68','#f0b429','#5ec8f2'];
-  $('#histWrap').style.display='';
-  Plotly.react('hist',ds.map((d,i)=>({type:'scatter',mode:'lines',x:H.map(h=>h.t),y:H.map(h=>{ const r=h.f.find(x=>x[0]===d); return r?r[1]:null; }),name:md(d)+' 인상',connectgaps:true,line:{color:C[i],width:1.8},hovertemplate:'%{y:.1f}%<extra>'+md(d)+'</extra>'})),
-    {paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c9cfd8',size:11},margin:{l:40,r:10,t:10,b:30},legend:{orientation:'h',y:1.15},xaxis:{gridcolor:'#262c35'},yaxis:{gridcolor:'#262c35',range:[0,100],ticksuffix:'%'}},{displayModeBar:false,responsive:true});
 }
 // ── 금리 수준 ──
 const LV=[{n:'초저금리',lo:0,hi:1,c:'#5ec8f2',t:'돈이 거의 공짜 · 2009~15·2020~22년'},{n:'저금리',lo:1,hi:2.5,c:'#3ddc84',t:'경기 부양 쪽 · 2003~04·2017~19년'},{n:'보통금리',lo:2.5,hi:3.5,c:'#c9cfd8',t:'중립금리(≈3%) 근처 · 경기를 밀지도 누르지도 않음'},{n:'고금리',lo:3.5,hi:5,c:'#ff9f68',t:'중립보다 높아 경기를 누름 · 2005·2025~26년'},{n:'초고금리',lo:5,hi:99,c:'#f23645',t:'강한 긴축 · 1989·2000·2006~07·2023~24년(5.25~5.50%)'}];
