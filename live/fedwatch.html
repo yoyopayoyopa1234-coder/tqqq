@@ -76,10 +76,8 @@
   table.mx td { text-align:center; border:0; border-radius:6px; padding:7px 4px; font-weight:600; min-width:54px; white-space:nowrap; transition:background .6s; }
   table.mx td.md { text-align:left; color:#c9cfd8; font-weight:500; min-width:84px; } table.mx th.curr { color:#fff; }
   table.mx td.z { color:#4b5361; font-weight:400; }
-  .news { display:grid; gap:2px; } .news a { color:var(--fg); text-decoration:none; } .news a:hover { text-decoration:underline; }
-  .news .row { display:grid; grid-template-columns:78px 1fr; gap:8px; padding:5px 0; border-bottom:1px solid var(--line); font-size:12.5px; line-height:1.5; } .news .tm { color:var(--muted); font-variant-numeric:tabular-nums; } .news .src { color:var(--muted); font-size:11.5px; }
-  .krseg { display:flex; gap:4px; margin-bottom:6px; } .krseg button, .krmore { font:inherit; font-size:12px; padding:4px 12px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; }
-  .krseg button.on { color:#0f1216; background:#9ad0f5; border-color:#9ad0f5; font-weight:700; }
+  .s10 { list-style:none; margin:0; padding:0; } .s10 li { display:grid; grid-template-columns:92px 1fr; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:13.5px; line-height:1.6; } .s10 li:last-child { border-bottom:0; }
+  .s10 b { color:var(--accent); font-size:12.5px; } .s10 span { overflow-wrap:anywhere; min-width:0; } .s10 small { color:var(--muted); font-size:11.5px; } .s10 small a { color:inherit; } @media (max-width:640px){ .s10 li { grid-template-columns:70px 1fr; gap:8px; } }
   .tag { display:inline-block; padding:0 6px; border-radius:4px; font-size:11px; margin-left:4px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
   .tag.hike { color:var(--hike); } .tag.cut { color:var(--cut); }
   .snip { color:var(--muted); font-size:11.5px; margin-top:2px; }
@@ -555,17 +553,22 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
     <div class="body">
       <div class="fwc" id="cards"></div>
       <details><summary>검색어별 기사 수</summary><div class="in"><div class="tbl"><table id="byq"></table></div></div></details>
-      <details><summary>뉴스</summary><div class="in"><div class="news" id="news"></div></div></details>
     </div>
   </div>
 
-  <div class="panel">
-    <h2>한국 뉴스 <span class="desc" id="kr-upd">경제 · 유튜브 뉴스 순위</span></h2>
-    <div class="body">
-      <div class="krseg" id="kr-seg"><button type="button" data-k="econ" class="on">경제</button><button type="button" data-k="yt">유튜브 뉴스 순위</button></div>
-      <div class="news" id="kr-news"><div class="muted" style="font-size:12px">불러오는 중…</div></div>
-      <div style="margin-top:8px"><button type="button" class="krmore" id="kr-more" style="display:none">더보기</button></div>
-    </div>
+  <div class="panel sum" id="sum-fed">
+    <h2>FedWatch 뉴스 10줄 요약 <span class="desc">불러오는 중…</span></h2>
+    <div class="body"><ol class="s10"></ol></div>
+  </div>
+
+  <div class="panel sum" id="sum-econ">
+    <h2>경제 뉴스 10줄 요약 <span class="desc">불러오는 중…</span></h2>
+    <div class="body"><ol class="s10"></ol></div>
+  </div>
+
+  <div class="panel sum" id="sum-yt">
+    <h2>유튜브 뉴스 10줄 요약 <span class="desc">불러오는 중…</span></h2>
+    <div class="body"><ol class="s10"></ol></div>
   </div>
 
   <div class="panel">
@@ -573,6 +576,7 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
     <div class="body">
       <div><b>표·큰 숫자</b>: CME 사이트는 직접 못 열어서, 같은 원재료인 연방기금 30일 선물(ZQ) 가격을 받아 CME FedWatch와 같은 방법으로 계산합니다. 100 − 가격 = 그 달 평균 금리 → 회의가 있는 달은 회의 전·후 날짜 비율로 '회의 직후 금리'를 풀고(다음 달에 회의가 없으면 그 달 선물을 그대로) → 0.25%p 한 번으로 나눠 확률 → 회의를 차례로 이어 붙여 구간별 확률을 냅니다. 2026-10-28 화면 캡처 값과 비교하면 ±0.5%p 안으로 맞습니다(출발 금리 반올림 차이).</div>
       <div><b>교차 확인</b>: 뉴스(Google·Bing·네이버·다음), 검색(DuckDuckGo)에 인용된 FedWatch 숫자의 가운데값.</div>
+      <div><b>뉴스 10줄 요약</b>: 같은 사건을 다룬 제목끼리 자동으로 묶어 많이 다뤄진 것부터 한 줄로 줄입니다. 기사 본문이 아니라 제목 기준이고, 영어 기사는 자동 번역이라 어색할 수 있습니다.</div>
       <div class="fine">선물 가격은 Yahoo 지연 시세(10~20분), 출발 금리는 뉴욕 연은이 발표한 전날 실효금리(EFFR)입니다. 15분마다 다시 계산하며, 페이지를 열어 두면 자동으로 새 값을 불러옵니다. 투자 판단은 본인 몫입니다.</div>
       <div class="fine" id="ts"></div>
     </div>
@@ -645,11 +649,6 @@ function render(){
   $('#cards').innerHTML=`<div><div class="k">'FedWatch·페드워치' 뉴스 (24시간)</div><div class="v">${cnt.fw24??'—'}건</div><div class="s">${hs(cnt.fw24,cnt.fw7d)}</div></div>
     <div><div class="k">금리 확률 뉴스 전체 (24시간)</div><div class="v">${cnt.n24??'—'}건</div><div class="s">${hs(cnt.n24,cnt.n7d)}</div></div>`;
   $('#byq').innerHTML='<tr><th>검색어 (Google 뉴스)</th><th class="r">24시간</th><th class="r">7일</th><th class="r">평소 대비</th></tr>'+Object.entries(cnt.byq||{}).map(([q,v])=>{ const r=heat(v.h24,v.d7); return `<tr><td>${esc(q)}</td><td class="r">${v.h24}</td><td class="r">${v.d7}</td><td class="r ${r>=2?'up':''}">${r?r.toFixed(1)+'배':'—'}</td></tr>`; }).join('');
-  // 영어(등) 제목·요약은 서버가 한국어로 번역해 둔 것(title_ko·text_ko)을 보여 준다 — 원문 제목은 링크에 마우스를 올리면 보임
-  const row=(x,title)=>`<div class="row"><div class="tm">${kst(x.ts)}</div><div><a href="${esc(x.link)}" target="_blank" rel="noopener"${x.title_ko?` title="${esc(x.title)}"`:''}>${esc(x.title_ko||title)}</a> <span class="src">${esc(x.src)}${x.title_ko||x.text_ko?' · 번역':''}</span>${(x.probs||[]).map(p=>`<span class="tag ${p[0]}">${KN[p[0]]} ${p[1]}%</span>`).join('')}${x.text&&x.text!==x.title?`<div class="snip">${esc((x.text_ko||x.text).slice(0,150))}…</div>`:''}</div></div>`;
-  const rel=/fed|fomc|rate|연준|금리|페드워치|treasury|yield|powell|warsh/i;
-  const NW=(FW.news||[]).filter(n=>rel.test(n.title)).slice(0,20);
-  $('#news').innerHTML=(NW.some(n=>n.title_ko)?'<div class="muted" style="font-size:11.5px;padding:2px 0 6px">영어 기사 제목은 한국어로 자동 번역해 보여 줍니다(\'번역\' 표시) · 누르면 원문 기사</div>':'')+(NW.map(n=>row(n,n.title.replace(/\s+-\s+[^-]+$/,''))).join('')||'<span class="muted">기사 없음</span>');
   tick();
   drawHist();
 }
@@ -716,19 +715,21 @@ const loadScript=src=>new Promise((ok,no)=>{ const s=document.createElement('scr
 })();
 </script>
 <script>
-/* 한국 뉴스 (kr_news.json — Google 뉴스 한국판 경제·주요 뉴스, 15분마다 갱신) */
+/* 뉴스 10줄 요약 (news_sum.json — 서버가 15분마다 새로 씀, 화면은 1분마다 확인) */
 (function(){
-  const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ago=t=>{ const m=Math.max(0,(Date.now()-new Date(t))/6e4); return m<60?Math.round(m)+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'; };
-  let J=null, K='econ', N=10; const q=s=>document.querySelector(s);
   const vw=n=>n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만회':n.toLocaleString('ko-KR')+'회';
-  function draw(){ const a=(J&&J[K])||[], yt=K==='yt';
-    q('#kr-news').innerHTML=a.length?a.slice(0,N).map((n,i)=>`<div class="row"><div class="tm">${yt?`<b style="color:${i<3?'#ff6b6b':'inherit'}">${i+1}위</b>`:ago(n.ts)}</div><div><a href="${E(n.link)}" target="_blank" rel="noopener">${E(n.title)}</a> <span class="src">${E(n.src)}${yt?' · 조회 '+vw(n.views)+' · '+ago(n.ts):''}</span></div></div>`).join(''):'<div class="muted" style="font-size:12px">불러오지 못했습니다.</div>';
-    q('#kr-more').style.display=N>=a.length?'none':''; if(J&&J.updated) q('#kr-upd').textContent=(yt?`방송사 뉴스 채널 · 최근 ${J.yt_hours||24}시간 영상 · 조회수순 · `:'경제 · 최신순 · ')+ago(J.updated)+' 갱신'; }
-  async function load(){ J=await fetch('kr_news.json?'+Math.floor(Date.now()/300000)).then(r=>r.ok?r.json():null).catch(()=>null); draw(); }
-  q('#kr-seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; K=b.dataset.k; N=10; q('#kr-seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); draw(); });
-  q('#kr-more').addEventListener('click',()=>{ N+=15; draw(); });
-  load(); setInterval(load,5*60*1000);
+  const D={fed:'계산값 + 관련 기사를 주제별로 묶음',econ:'최근 하루 · 많이 다뤄진 소식부터 분야별로',yt:'방송사 채널 최근 24시간 · 조회수 큰 소식부터'};
+  let J=null; const prev={};
+  function draw(){ for(const k in D){ const p=document.querySelector('#sum-'+k), S=J&&J[k], L=(S&&S.lines)||[];
+      p.querySelector('.desc').textContent=L.length?D[k]+' · '+ago(S.updated)+' 갱신':'요약을 아직 받지 못했습니다';
+      const key=JSON.stringify(L); if(key===prev[k]) continue;
+      const first=!(k in prev), old=first?[]:JSON.parse(prev[k]).map(x=>x.t); prev[k]=key;
+      p.querySelector('.s10').innerHTML=L.map(x=>{ const m=[x.n>1?(k==='yt'?'영상 ':'기사 ')+x.n+'개':'',x.v?'조회 '+vw(x.v):'',x.link?`<a href="${E(x.link)}" target="_blank" rel="noopener">${E(x.src)}</a>`:''].filter(Boolean).join(' · ');
+        return `<li class="${!first&&!old.includes(x.t)?'flash':''}"><b>${E(x.k)}</b><span>${E(x.t)}${m?` <small>${m}</small>`:''}</span></li>`; }).join(''); } }
+  async function load(){ const n=await fetch('news_sum.json?'+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():null).catch(()=>null); if(n) J=n; draw(); }
+  load(); setInterval(load,60*1000);
 })();
 </script>
 <footer class="lv-foot"><span>숫자와 신호는 기존 화면과 같은 계산을 그대로 씁니다.</span><a href="../fedwatch.html">기존 화면으로 보기</a></footer>

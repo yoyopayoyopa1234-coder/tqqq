@@ -7,6 +7,9 @@ from email.utils import parsedate_to_datetime
 
 FN = "kr_news.json"
 SRC = {"econ": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko"}
+# 10줄 요약(news_sum.py)용: 갈래별로 최근 하루 기사를 넓게 모은다. 갈래 이름은 news_sum.py 의 TH 와 같아야 한다.
+POOL = {"증시": "코스피 마감", "금리·환율": "원달러 환율 OR 국고채 금리", "부동산": "아파트값 OR 전셋값", "반도체·AI": "삼성전자 SK하이닉스 반도체", "물가·소비": "소비자물가 OR 소비심리",
+        "금융·보험": "은행 대출 금융위", "일자리": "고용 취업자 OR 임금", "정책·세금": "기재부 경제정책 OR 세제", "산업·기업": "수출 산업부 OR 현대차"}
 # 유튜브 뉴스 순위: 아래 방송사 뉴스 채널의 공개 RSS(최근 영상 15개 + 조회수)를 모아, 최근 24시간에 올라온 영상을 조회수 순으로 줄 세운다.
 YT = ["newskbs", "MBCNEWS11", "sbsnews8", "jtbc_news", "ytnnews24", "yonhapnewstv23", "channelA-news", "tvchosunnews", "mbn", "hkwowtv", "SBSBiz2021", "ohmynewsTV"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "Accept-Encoding": "gzip"}
@@ -36,6 +39,20 @@ def main():
             out[k] = rows[:40]; got += 1; print(k, len(rows), rows[0]["title"][:50])
         except Exception as e:
             print("실패", k, repr(e)[:120]); out[k] = old.get(k, [])
+    from urllib.parse import quote
+    out["econ_pool"] = dict(old.get("econ_pool") or {})
+    for k, qs in POOL.items():
+        try:
+            rows = []
+            for it in ET.fromstring(get(f"https://news.google.com/rss/search?q={quote(qs + ' when:1d')}&hl=ko&gl=KR&ceid=KR:ko")).iter("item"):
+                try: ts = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
+                except Exception: continue
+                s = it.find("source"); src = (s.text if s is not None else "") or ""; title = (it.findtext("title") or "").strip()
+                if src and title.endswith(" - " + src): title = title[:-len(src) - 3].strip()
+                if title: rows.append({"title": title, "src": src, "link": it.findtext("link") or "", "ts": ts.isoformat(timespec="minutes")})
+            if rows: out["econ_pool"][k] = rows[:40]
+            print("요약용", k, len(rows))
+        except Exception as e: print("요약용 실패", k, repr(e)[:100])
     # ── 유튜브 뉴스 순위 ──
     import re, time
     ids = dict(old.get("yt_ids") or {}); NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
