@@ -720,7 +720,7 @@ const loadScript=src=>new Promise((ok,no)=>{ const s=document.createElement('scr
   const E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ago=t=>{ const m=Math.max(0,(Date.now()-new Date(t))/6e4); return m<60?Math.round(m)+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'; };
   const vw=n=>n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만회':n.toLocaleString('ko-KR')+'회';
-  const D={fed:'계산값 + 관련 기사를 주제별로 묶음',econ:'최근 하루 · 많이 다뤄진 소식부터 분야별로',yt:'방송사 채널 최근 24시간 · 조회수 큰 소식부터'};
+  const D={fed:'관련 기사 제목을 주제별로 묶음',econ:'최근 하루 · 많이 다뤄진 소식부터 분야별로',yt:'방송사 채널 최근 24시간 · 조회수 큰 소식부터'};
   let J=null; const prev={};
   function draw(){ for(const k in D){ const p=document.querySelector('#sum-'+k), S=J&&J[k], L=(S&&S.lines)||[];
       p.querySelector('.desc').textContent=L.length?D[k]+' · '+ago(S.updated)+' 갱신':'요약을 아직 받지 못했습니다';

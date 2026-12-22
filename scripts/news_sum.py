@@ -3,7 +3,7 @@
 FedWatch·경제·유튜브 뉴스를 나열하지 않고 FedWatch 5줄, 경제·유튜브 10줄로 줄인다.
   · 같은 사건을 다룬 제목끼리 묶고(겹치는 낱말의 희귀도 기준) 많이 다뤄진 묶음부터 한 줄씩 쓴다.
   · 문장은 기사 제목에서 군더더기([속보]·날짜·방송사 이름·해시태그)만 떼어 쓴다. 없는 말이나 숫자를 지어내지 않는다.
-  · FedWatch 앞쪽 줄은 fedwatch.json 의 계산값으로 쓴다.
+  · FedWatch 줄도 기사 제목만 쓴다(확률 숫자는 화면 위쪽에 따로 있음).
 줄 하나 = {k: 갈래, t: 문장, n: 묶인 기사 수, v: 조회수 합(유튜브), src, link, ts}
 """
 import json, math, os, re
@@ -73,7 +73,7 @@ def second(g):
     a = toks(g[0]["title"]); first = clean(g[0]["title"])
     for x in g[1:8]:
         t = clean(x["title"]); b = toks(t)
-        if 12 <= len(t) <= 42 and len(first) + len(t) <= 92 and "?" not in t and b and len(b - a) / len(b) >= .65 and not re.search(r"live|라이브|생중계|중계방송|연결", x["title"], re.I): return t
+        if 12 <= len(t) <= 42 and len(first) + len(t) <= 92 and "?" not in t and not re.search(r"확률|일까$", t) and b and len(b - a) / len(b) >= .65 and not re.search(r"live|라이브|생중계|중계방송|연결", x["title"], re.I): return t
     return None
 
 
@@ -146,49 +146,37 @@ FTH = [("국채·달러", r"국채|10년물|달러 ?(강세|약세|인덱스)|�
        ("금", r"금값|금 가격|금 선물|금은|국제 금|금 시세"), ("증시", r"증시|나스닥|다우|s&p|기술주|코스피|월스트리트"), ("비트코인", r"비트코인|코인|btc|암호화폐"), ("예측시장", r"폴리마켓|칼시|예측")]
 
 
+ODDS = re.compile(r"확률|\d+% ?(반영|베팅)|페드워치")      # 금리 확률 숫자는 화면 위쪽에 이미 있으므로 뒤로 미룬다
+
+
+LOCAL = re.compile(r"베트남|두바이|리라|디람|루피|캐나다")            # 다른 나라 현지 시세 기사는 뺀다
+
+
 def fed(fw, now):
-    out = []; F = fw.get("fw") or {}; M = F.get("meets") or []; asof = F.get("asof"); f1 = lambda v: f"{v:.1f}"
-    md = lambda s: f"{int(s[5:7])}/{int(s[8:10])}"; add = lambda k, t, **kw: out.append(dict(k=k, t=t, ts=asof, calc=True, **kw))
-    if M:
-        m = M[0]; past = None
-        for h in fw.get("hist") or []:         # 하루 전(24시간 이상 지난 것 중 가장 최근) 기록
-            r = next((x for x in h.get("f") or [] if x[0] == m["date"]), None)
-            if r and timedelta(hours=24) <= now - datetime.fromisoformat(h["t"]) <= timedelta(hours=36): past = r[1]
-        s = f"{md(m['date'])} 회의 인상 {f1(m['hike'])}% · 동결 {f1(m['hold'])}% · 인하 {f1(m['cut'])}%"
-        if past is not None: s += f" (하루 전 인상 {f1(past)}%, {m['hike'] - past:+.1f}%p)"
-        add("다음 회의", s)
-        if len(M) > 1:
-            top = lambda x: max(x["probs"].items(), key=lambda p: p[1]); rg = lambda b: f"{int(b) / 100:.2f}~{int(b) / 100 + .25:.2f}%"
-            add("그다음 회의", " · ".join(f"{md(x['date'])} {rg(top(x)[0])} 유력({top(x)[1]:.0f}%)" for x in M[1:3]) + f" — 지금은 {F['lo']:.2f}~{F['hi']:.2f}%")
-            hi = max(M, key=lambda x: x["exp"]); la = M[-1]
-            add("금리 경로", f"예상 금리는 {hi['date'][:7].replace('-', '.')} {hi['exp']:.2f}%로 가장 높고, {la['date'][:7].replace('-', '.')}에는 {la['exp']:.2f}% (지금 실효금리 {F['effr']}%)")
-        w = fw.get("why") or {}
-        if w.get("l1") and w.get("meet") == m["date"]: add("움직인 이유", w["l1"])
+    """FedWatch 관련 기사 제목만으로 5줄 (확률·금리 경로 같은 계산값은 넣지 않는다)"""
     rows = []; seen = set()
     for x in fw.get("news") or []:
-        t = x.get("title_ko") or re.sub(r"\s+-\s+[^-]+$", "", x["title"])
-        key = re.sub(r"\W", "", t)[:30]
-        if not HAN.search(t) or key in seen or age_h(x, now) > 48: continue
+        t = x.get("title_ko") or re.sub(r"\s+-\s+[^-]+$", "", x["title"]); key = re.sub(r"\W", "", t)[:30]
+        if not HAN.search(t) or key in seen or age_h(x, now) > 36 or LOCAL.search(t): continue
+        ps = re.split(r"\s*(?:…|⋯|\.\.\.)\s*", t)      # '국채금리 5% 돌파…1월 인상 확률 83%' → 확률 토막만 떼고 앞 소식은 살린다
+        keep = [q for q in ps if not ODDS.search(q)]
+        if keep and len(keep) < len(ps) and len(clean("…".join(keep))) >= 12: t = "…".join(keep)
         seen.add(key); rows.append(dict(title=t, src=x["src"], link=x["link"], ts=x["ts"], tr=bool(x.get("title_ko"))))
-    left = list(rows)
-    def pick(k, rx):
-        nonlocal left
-        G = [x for x in left if re.search(rx, clean(x["title"]).lower())]
-        if not G: return None
-        left = [x for x in left if x not in G]
-        G.sort(key=lambda x: (x["tr"], not re.search(r"\d", x["title"]), bool(re.search(r"\?|:0$", x["title"])), not 16 <= len(clean(x["title"])) <= 62, age_h(x, now)))
-        return line(k, G)
-    # 좁은 갈래부터 집어야 '금리' 기사가 금·코인 기사를 삼키지 않는다. 보여 주는 순서는 FTH 순
-    got = {k: pick(k, rx) for k, rx in sorted(FTH, key=lambda p: ["예측시장", "비트코인", "금", "증시", "물가 지표", "국채·달러", "연준 발언·전망"].index(p[0]))}
-    # 5줄: 다음 회의 · 이후 경로 · 국채·달러 · 물가·연준 · 시장 반응
-    calc = {x["k"]: x for x in out}; res = [calc[k] for k in ("다음 회의", "그다음 회의") if k in calc]
-    def join(k, ks):
-        L = [got[x] for x in ks if got.get(x)]
-        if L: res.append(dict(L[0], k=k, t=" · ".join(x["t"].split(" · ")[0] for x in L), n=sum(x["n"] for x in L), ts=max(x["ts"] for x in L)))
-    join("국채·달러", ["국채·달러"]); join("물가·연준", ["물가 지표", "연준 발언·전망"]); join("시장 반응", ["증시", "금", "비트코인"])
-    for k in ("금리 경로", "움직인 이유"):      # 기사가 모자란 날은 계산값으로 채움
-        if len(res) < 5 and k in calc: res.append(calc[k])
-    return res[:5]
+    left = list(rows); got = {}
+    # 좁은 갈래부터 집어야 '금리' 기사가 금·코인 기사를 삼키지 않는다
+    for k in ("예측시장", "비트코인", "금", "증시", "물가 지표", "국채·달러", "연준 발언·전망"):
+        rx = dict(FTH)[k]; got[k] = [x for x in left if re.search(rx, clean(x["title"]).lower())]
+        left = [x for x in left if x not in got[k]]
+    def order(x):
+        t = clean(x["title"]); return (bool(ODDS.search(t)), x["tr"], bool(re.search(r"\?|일까|:0$", t)), not 14 <= len(t) <= 62, not re.search(r"\d", t), age_h(x, now))
+    out = []
+    for k, ks in (("연준·물가", ("연준 발언·전망", "물가 지표")), ("국채·달러", ("국채·달러",)), ("증시", ("증시",)), ("금", ("금",)), ("비트코인", ("비트코인",))):
+        g = sorted((x for a in ks for x in got[a]), key=order)
+        if g and not ODDS.search(clean(g[0]["title"])): out.append(line(k, g))
+    for g in sorted(cluster([x for x in left if not x["tr"] and not ODDS.search(x["title"])]), key=len, reverse=True):
+        if len(out) >= 5: break
+        out.append(line("관련 소식", g))
+    return out[:5]
 
 
 def main():
