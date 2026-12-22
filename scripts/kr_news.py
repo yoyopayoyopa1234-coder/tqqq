@@ -8,7 +8,7 @@ from email.utils import parsedate_to_datetime
 FN = "kr_news.json"
 SRC = {"econ": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko"}
 # 유튜브 뉴스 순위: 아래 방송사 뉴스 채널의 공개 RSS(최근 영상 15개 + 조회수)를 모아, 최근 24시간에 올라온 영상을 조회수 순으로 줄 세운다.
-YT = ["newskbs", "MBCNEWS11", "sbsnews8", "jtbc_news", "ytnnews24", "yonhapnewstv23", "channelA-news", "tvchosunnews", "mbn", "hkwowtv", "SBSBiz2021", "newsis", "ohmynewsTV", "newstapa", "CBSNEWS-kr", "TVCHOSUNNEWS", "MBN_News", "ChannelA_news"]
+YT = ["newskbs", "MBCNEWS11", "sbsnews8", "jtbc_news", "ytnnews24", "yonhapnewstv23", "channelA-news", "tvchosunnews", "mbn", "hkwowtv", "SBSBiz2021", "ohmynewsTV"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "Accept-Encoding": "gzip"}
 
 def get(url):
@@ -39,7 +39,9 @@ def main():
     # ── 유튜브 뉴스 순위 ──
     import re, time
     ids = dict(old.get("yt_ids") or {}); NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
-    vids, now = {}, datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
+    # 피드가 자주 503을 내므로, 지난번에 받은 영상도 4일까지 들고 있다가 새로 받은 값으로 덮어쓴다
+    vids = {v["link"][-11:]: v for v in (old.get("yt_pool") or []) if (now - datetime.fromisoformat(v["ts"])).total_seconds() <= 96 * 3600}
     for h in YT:
         try:
             if h not in ids:
@@ -49,7 +51,7 @@ def main():
                 if not m: print("유튜브 채널 못 찾음", h); continue
                 ids[h] = next(g for g in m.groups() if g)
             root = None
-            for u in ("channel_id=" + ids[h], "playlist_id=UU" + ids[h][2:], "channel_id=" + ids[h], "playlist_id=UULF" + ids[h][2:]):
+            for u in ["channel_id=" + ids[h], "playlist_id=UU" + ids[h][2:]] * 4:
                 try: root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?" + u)); break
                 except Exception as e: print("  피드 재시도", h, u[:12], repr(e)[:60]); time.sleep(2)
             if root is None: continue
@@ -63,6 +65,7 @@ def main():
         except Exception as e: print("유튜브 실패", h, repr(e)[:120])
         time.sleep(0.5)
     out["yt_ids"] = ids
+    out["yt_pool"] = sorted(vids.values(), key=lambda x: x["ts"], reverse=True)[:400]
     for hrs in (24, 48, 96):
         rows = sorted((v for v in vids.values() if (now - datetime.fromisoformat(v["ts"])).total_seconds() <= hrs * 3600), key=lambda x: x["views"], reverse=True)
         if len(rows) >= 15: break
