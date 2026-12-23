@@ -1,4 +1,4 @@
-"""뉴스 요약(FedWatch 5줄 · 경제·유튜브 10줄) → news_sum.json  (fedwatch.html 용 · 15분마다, fedwatch.py 와 kr_news.py 뒤에 실행)
+"""뉴스 요약(FedWatch 5줄 · 경제·유튜브 10줄 · 블라인드 핫토픽 낱말 5개) → news_sum.json  (fedwatch.html 용 · 15분마다, fedwatch.py 와 kr_news.py 뒤에 실행)
 
 FedWatch·경제·유튜브 뉴스를 나열하지 않고 FedWatch 5줄, 경제·유튜브 10줄로 줄인다.
   · 같은 사건을 다룬 제목끼리 묶고(겹치는 낱말의 희귀도 기준) 많이 다뤄진 묶음부터 한 줄씩 쓴다.
@@ -179,7 +179,7 @@ def fed(fw, now):
     return out[:5]
 
 
-BSTOP = STOP | set("진짜 근데 솔직히 너무 사실 여기 이런 저런 그런 그냥 어때 어때요 어떰 절대 요즘 우리 다들 나만 내가 제가 본인 사람 사람들 생각 정도 이거 저거 그거 뭔가 약간 완전 제발 혹시 질문 후기 얘기 이야기 ㅋㅋ 블라 블라인드 형들 누나 언니 오빠 형님 여성분들 남자들 여자들 같은 같음 아님 아니다 있음 없음 인듯 바뀐듯 하는 하면 해야 한다 했다 되는 대상자들 핵심 하나도 못하는 싶다".split())
+BSTOP = STOP | set("나오 평생 이유 느낌 필요 경우 문제 고민 결론 요새 원래 다시 계속 먼저 같이 보는 하는거 뭐가 왜들 무슨 어떤 누가 속보 투표 투표글 진짜 근데 솔직히 너무 사실 여기 이런 저런 그런 그냥 어때 어때요 어떰 절대 요즘 우리 다들 나만 내가 제가 본인 사람 사람들 생각 정도 이거 저거 그거 뭔가 약간 완전 제발 혹시 질문 후기 얘기 이야기 ㅋㅋ 블라 블라인드 형들 누나 언니 오빠 형님 여성분들 남자들 여자들 같은 같음 아님 아니다 있음 없음 인듯 바뀐듯 하는 하면 해야 한다 했다 되는 대상자들 핵심 하나도 못하는 싶다".split())
 
 
 def btoks(t):
@@ -187,7 +187,7 @@ def btoks(t):
     out = []
     for w in re.findall(r"[가-힣]{2,}|[A-Za-z]{2,}", t or ""):
         if HAN.search(w):
-            w = re.sub(r"(?<=[가-힣]{2})(하는|하면|하고|한다|했다|해서|하다|하네|하냐|할까|되는|된다|됐다|인데|이냐|이야|입니다|네요|어요|아요|졌네요|됐네요)$", "", w); w = JOSA.sub("", w)
+            w = re.sub(r"(?<=[가-힣]{2})(하는|하면|하고|한다|했다|해서|하다|하네|하냐|할까|되는|된다|됐다|인데|이냐|이야|입니다|네요|어요|아요|졌네요|됐네요|나오는|이랑|한테|랑|같은거|같음|인가|일까|임|함)$", "", w); w = JOSA.sub("", w)
         else: w = w.upper()
         if len(w) >= 2 and w not in BSTOP and w not in out: out.append(w)
     return out
@@ -196,16 +196,17 @@ def btoks(t):
 def blind(kr, now):
     """블라인드 인기글(토픽 베스트) → 핫토픽 낱말 5개. 여러 글에 되풀이되는 낱말을 조회수로 줄 세워, 같이 붙어 다니는 낱말과 이어 한 문구로 만든다."""
     P = [dict(x, T=btoks(x["title"]), A=set(btoks(x["title"] + " " + x.get("snip", "")))) for x in kr.get("blind") or []]
+    P = [p for p in P if not re.search(r"섹스|업소|성괴|야동|성매매|자위|ㅂㅅ|ㅈㄴ|ㅅㅂ|존나|씨발|쌍욕", p["title"])]      # 낯뜨겁거나 욕이 든 글은 화제어에서 뺌
     if kr.get("blind_src") != "blind": P = [dict(x, views=1, cmt=0) for x in P]
-    out, used, left = [], set(), list(P)
+    out, used, skip, left = [], set(), set(), list(P)
     has = lambda p, w, key="A": any(w in t for t in p[key])            # 낱말이 다른 낱말 안에 들어 있어도 같은 것으로(이전 ⊂ 지방이전)
-    while len(out) < 5 and left:
-        vocab = {w for p in left for w in p["T"] if w not in used}
+    while len(out) < 12 and left:
+        vocab = {w for p in left for w in p["T"] if w not in used and w not in skip}
         vocab |= {a for a in vocab for b in vocab if a != b and a in b}
         best = None
         for w in vocab:
             G = [p for p in left if has(p, w)]
-            if len(G) < 2: continue
+            if len(G) < 2 or not any(sum(1 for p in G if t in p["A"]) >= 2 for t in {t for p in G for t in p["A"] if w in t}): continue      # 같은 꼴의 낱말이 두 글 이상에 있어야 묶음(친구 ≠ 여자친구)
             s_ = sum(p["views"] for p in G) * (1 + .1 * min(len(w), 4))
             if best is None or s_ > best[0]: best = (s_, w, G)
         if best:
@@ -218,12 +219,16 @@ def blind(kr, now):
                     if v not in used and v not in w and w not in v and not any(v in u or u in v for u in used): co[v] += 1
             v = next((v for v, c in co.most_common() if c >= 2), None)
             top = max(G, key=lambda p: p["views"]); words = ([v] if v else []) + [w]
+            if len("".join(words)) < 4:      # '남편'·'평생'처럼 짧은 낱말 하나뿐이면 화제어로 쓰지 않음(아래에서 조회수 큰 글 제목으로 채움)
+                skip.add(w); continue
         else:
-            top = max(left, key=lambda p: p["views"]); G = [top]; words = sorted([t for t in top["T"] if t not in used], key=len, reverse=True)[:2]; words.sort(key=top["T"].index)
-            if not words: left.remove(top); continue
+            top = max(left, key=lambda p: p["views"]); G = [top]; words = sorted([t for t in top["T"] if t not in used and len(t) <= 5], key=len, reverse=True)[:2]; words.sort(key=top["T"].index)
+            if len("".join(words)) < 4: left.remove(top); continue
         kw = "".join(words)[:14]; used.update(words)
         out.append({"k": str(len(out) + 1), "t": kw, "n": len(G), "v": sum(p["views"] for p in G) if kr.get("blind_src") == "blind" else 0, "src": top["title"][:40], "link": top["link"], "ts": kr.get("updated")})
         left = [p for p in left if p not in G]
+    out.sort(key=lambda x: -x["v"]); out = out[:5]
+    for i, x in enumerate(out): x["k"] = str(i + 1)
     return out
 
 
