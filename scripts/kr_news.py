@@ -101,7 +101,8 @@ def main():
         for slug, ts_ in seen.items():
             nums = [int(x.replace(",", "")) for t in ts_ for x in [re.sub(r"^(조회수|댓글)\s*", "", t)] if re.fullmatch(r"[\d,]+", x)]
             if not nums or len(ts_[0]) < 2: continue
-            blind.append({"title": ts_[0], "link": "https://www.teamblind.com" + slug, "views": nums[0], "cmt": nums[1] if len(nums) > 1 else 0})
+            sn = ts_[1] if len(ts_) > 1 and " · " not in ts_[1] and not re.fullmatch(r"(조회수|댓글)?\s*[\d,]+", ts_[1]) else ""
+            blind.append({"title": ts_[0], "snip": sn[:160], "link": "https://www.teamblind.com" + slug, "views": nums[0], "cmt": nums[1] if len(nums) > 1 else 0})
         blind.sort(key=lambda x: x["views"], reverse=True)
         if len(blind) >= 5: bsrc = "blind"
         print("블라인드", len(seen), "글 ·", len(blind), "건 파싱", blind[0] if blind else page[:200].replace("\n", " "))
@@ -120,7 +121,7 @@ def main():
             if blind: bsrc = "google"
             print("블라인드 대체(Google 뉴스)", len(blind))
         except Exception as e: print("블라인드 대체 실패", repr(e)[:160])
-    if bsrc: out["blind"] = blind[:10]; out["blind_src"] = bsrc; got += 1
+    if bsrc: out["blind"] = blind[:45]; out["blind_src"] = bsrc; got += 1
     else: out["blind"] = old.get("blind", []); out["blind_src"] = old.get("blind_src")
     if not got: raise SystemExit("kr_news: 받지 못함 — 기존 파일 유지")
     json.dump(out, open(FN, "w"), ensure_ascii=False, separators=(",", ":"))
