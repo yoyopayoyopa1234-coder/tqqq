@@ -88,6 +88,40 @@ def main():
         if len(rows) >= 15: break
     if vids and rows: out["yt"] = rows[:30]; out["yt_hours"] = hrs; got += 1; print("유튜브 순위", len(rows), hrs, "시간 ·", rows[0]["views"], rows[0]["title"][:40])
     else: out["yt"] = old.get("yt", []); out["yt_hours"] = old.get("yt_hours", 24)
+    # ── 블라인드 인기글 (토픽 베스트 → 조회수순). 막히면 Google 뉴스에서 '블라인드' 화제 기사로 대신 ──
+    import html as _h
+    from urllib.parse import quote as _q
+    blind, bsrc = [], None
+    try:
+        page = get("https://www.teamblind.com/kr/topics/" + _q("토픽-베스트"))
+        seen = {}
+        for m in re.finditer(r'<a\b[^>]*href="(/kr/post/[^"#?]+)"[^>]*>(.*?)</a>', page, re.S):
+            t = _h.unescape(re.sub(r"<[^>]+>", " ", m.group(2))); t = re.sub(r"\s+", " ", t).strip()
+            if t: seen.setdefault(m.group(1), []).append(t)
+        for slug, ts_ in seen.items():
+            nums = [int(x.replace(",", "")) for t in ts_ for x in [re.sub(r"^(조회수|댓글)\s*", "", t)] if re.fullmatch(r"[\d,]+", x)]
+            if not nums or len(ts_[0]) < 2: continue
+            blind.append({"title": ts_[0], "link": "https://www.teamblind.com" + slug, "views": nums[0], "cmt": nums[1] if len(nums) > 1 else 0})
+        blind.sort(key=lambda x: x["views"], reverse=True)
+        if len(blind) >= 5: bsrc = "blind"
+        print("블라인드", len(seen), "글 ·", len(blind), "건 파싱", blind[0] if blind else page[:200].replace("\n", " "))
+    except Exception as e: print("블라인드 실패", repr(e)[:160])
+    if not bsrc:
+        try:
+            blind = []
+            for it in ET.fromstring(get("https://news.google.com/rss/search?q=" + _q("블라인드 직장인 글 화제") + "+when:3d&hl=ko&gl=KR&ceid=KR:ko")).iter("item"):
+                s_ = it.find("source"); src = (s_.text if s_ is not None else "") or ""; title = (it.findtext("title") or "").strip()
+                if src and title.endswith(" - " + src): title = title[:-len(src) - 3].strip()
+                if "블라인드" not in title: continue
+                try: ts = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc).isoformat(timespec="minutes")
+                except Exception: continue
+                blind.append({"title": title, "src": src, "link": it.findtext("link") or "", "ts": ts})
+            blind.sort(key=lambda x: x["ts"], reverse=True)
+            if blind: bsrc = "google"
+            print("블라인드 대체(Google 뉴스)", len(blind))
+        except Exception as e: print("블라인드 대체 실패", repr(e)[:160])
+    if bsrc: out["blind"] = blind[:10]; out["blind_src"] = bsrc; got += 1
+    else: out["blind"] = old.get("blind", []); out["blind_src"] = old.get("blind_src")
     if not got: raise SystemExit("kr_news: 받지 못함 — 기존 파일 유지")
     json.dump(out, open(FN, "w"), ensure_ascii=False, separators=(",", ":"))
 
