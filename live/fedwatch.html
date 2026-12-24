@@ -735,7 +735,7 @@ const loadScript=src=>new Promise((ok,no)=>{ const s=document.createElement('scr
   const E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ago=t=>{ const m=Math.max(0,(Date.now()-new Date(t))/6e4); return m<60?Math.round(m)+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'; };
   async function load(){ const J=await fetch('news_sum.json?'+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():null).catch(()=>null), S=J&&J.blind, L=(S&&S.lines)||[], p=document.querySelector('#sum-blind');
-    p.querySelector('.desc').textContent=L.length?'토픽 베스트 글 제목에서 뽑은 낱말 5개 · 조회수 큰 순 · '+ago(S.updated)+' 갱신':'아직 받지 못했습니다';
+    p.querySelector('.desc').textContent=L.length?'토픽 베스트 글 제목에서 뽑은 문구 '+L.length+'개 · 조회수 큰 순 · '+ago(S.updated)+' 갱신':'아직 받지 못했습니다';
     document.querySelector('#blkw').innerHTML=L.map(x=>`<a href="${E(x.link)}" target="_blank" rel="noopener" title="${E(x.src)}">${E(x.t)}<i>${x.n>1?'글 '+x.n+'개':''}</i></a>`).join(''); }
   load(); setInterval(load,60*1000);
 })();
