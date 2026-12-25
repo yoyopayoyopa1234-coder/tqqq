@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0c">
+<title>TQQQ · 럭스</title>
+<!-- 럭스(lux) 화면: 원래 화면(../*.html)을 그대로 불러와 차분한 겉모습(page.css)만 입힌 판. 계산·자료는 원래 화면 것 그대로. -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="lux.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>TQQQ</b><span id="mk">—</span></div>
+  <div class="quotes" id="quotes" aria-label="주요 지표"></div>
+</header>
+<nav class="groups" id="groups" aria-label="묶음"></nav>
+<nav class="pages" id="pages" aria-label="화면"></nav>
+<main id="stage"><div class="load" id="load"><i></i></div></main>
+<footer class="foot">
+  <span id="age"></span>
+  <a id="f-orig" href="../analysis.html">원래 화면</a>
+  <a id="f-neon" href="../neon/#analysis">네온 화면</a>
+  <a id="f-dash" href="../dash/#analysis">계기판 화면</a>
+  <a id="f-pulse" href="../pulse/#analysis">맥박 화면</a>
+</footer>
+<script src="lux.js?v=1"></script>
+</body>
+</html>

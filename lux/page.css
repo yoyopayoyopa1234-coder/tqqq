@@ -1,0 +1,29 @@
+/* 럭스: 원래 화면 안에 입히는 겉모습 — 색·글꼴·여백만 바꾼다 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+:root { --bg:transparent !important; --panel:#121213 !important; --line:#242221 !important; --fg:#ece7dc !important; --muted:#8d877b !important; --accent:#c9a86a !important; }
+html, body { background:transparent !important; font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif !important; letter-spacing:-.01em; -webkit-font-smoothing:antialiased; }
+*, *::before, *::after { text-shadow:none !important; animation-duration:.01s !important; animation-iteration-count:1 !important; }
+.wrap { padding:8px 12px 20px !important; }
+header .nav, header > span[style*="flex-basis"] { display:none !important; }
+header { margin:6px 4px 16px !important; align-items:baseline !important; }
+header h1, .wrap > h1 { font-size:24px !important; font-weight:650 !important; letter-spacing:-.03em !important; color:var(--fg) !important; }
+.date { font-size:12px !important; color:var(--muted) !important; }
+.panel { border-radius:18px !important; border:1px solid var(--line) !important; background:linear-gradient(180deg,#141415 0%,#101011 100%) !important; box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px -28px rgba(0,0,0,.9) !important; margin-bottom:16px !important; }
+.panel h2 { padding:15px 18px 13px !important; font-size:14.5px !important; font-weight:600 !important; letter-spacing:-.01em !important; border-bottom:1px solid var(--line) !important; color:var(--fg) !important; }
+.panel h2 .desc, .desc { font-size:11.5px !important; color:var(--muted) !important; font-weight:400 !important; }
+.body { padding:14px 18px !important; }
+.btn, button.btn, .krmore { border-radius:999px !important; border:1px solid var(--line) !important; background:transparent !important; color:var(--fg) !important; padding:6px 14px !important; font-size:12px !important; }
+a { color:var(--accent); }
+table { font-variant-numeric:tabular-nums; } th { font-weight:500 !important; color:var(--muted) !important; font-size:11.5px !important; letter-spacing:.02em; }
+th, td { border-color:var(--line) !important; }
+.status, .note, .muted { color:var(--muted) !important; }
+.seg button, .krseg button { border-radius:999px !important; border-color:var(--line) !important; }
+.seg button.on, .krseg button.on { background:var(--accent) !important; border-color:var(--accent) !important; color:#141210 !important; }
+.card { border-radius:14px !important; background:rgba(255,255,255,.015) !important; }
+input, select { border-radius:10px !important; border-color:var(--line) !important; background:#0d0d0e !important; color:var(--fg) !important; }
+.s10 b { color:var(--accent) !important; font-weight:600 !important; }
+.blkw a { border-color:var(--line) !important; background:transparent !important; font-weight:600 !important; }
+.blkw a:first-child { border-color:var(--accent) !important; color:var(--accent) !important; }
+::selection { background:rgba(201,168,106,.3); }
+button.on, .on > button { box-shadow:none !important; }
+button.on:not(.btn) { background:var(--accent) !important; border-color:var(--accent) !important; color:#141210 !important; }
