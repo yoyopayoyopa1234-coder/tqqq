@@ -9,7 +9,7 @@
     ['cfg', '가상자산 공탐', 'more'], ['banban', '반반형', 'more'], ['simple', '간단지표', 'more'], ['board', 'TQQQ 신호판', 'more'], ['limits', '매매법 한계', 'more'], ['quotes', '명언', 'more']];
   var HOME = 'analysis', cur = null, frame = null, ro = null;
   var by = {}; P.forEach(function (p) { by[p[0]] = p; });
-  var cssP = fetch('page.css?v=1').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
+  var cssP = fetch('page.css?v=2').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
   var slug = function () { var s = location.hash.replace(/^#/, ''); return by[s] ? s : HOME; };
 
   function nav(s) {
@@ -67,7 +67,7 @@
   }
   function clock() {
     var t = new Date().toLocaleString('ko-KR', { timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
-    $('#mk').textContent = '뉴욕 ' + t;
+    $('#mk').textContent = 'NEW YORK ' + t.replace(/[()]/g, '');
   }
   quotes(); clock(); setInterval(quotes, 300000); setInterval(clock, 30000);
 })();
