@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko" class="sh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03040d">
+<title>불꽃쇼 · TQQQ</title>
+<!-- 불꽃쇼(show) 화면: 밤 강가의 불꽃 축제.
+     · 본문은 원래 화면(../*.html)을 그대로 불러와 옷만 갈아입힌다(page.css). 계산·자료는 원래 화면 것 그대로.
+     · 하늘(sky.js)은 자료를 그린다: 드론 숫자 = 그 화면의 핵심 값, 도시의 탑 = 확률이나 하루 종가, 불꽃 색 = 확률이나 그날 등락.
+     · 껍데기(시세 띠·묶음·새 시세 알림)는 ../neon/ 의 뼈대를 이어받았다. -->
+<link rel="preload" href="fonts/blackhan-num.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/blackhan-ko.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="page.css?v=1" as="fetch" crossorigin>
+<link rel="stylesheet" href="show.css?v=1">
+</head>
+<body>
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+
+<aside class="rail" id="rail" aria-label="화면 목록"></aside>
+
+<div class="col">
+  <header class="top">
+    <div class="mk" id="mk" data-s="wait"><span id="mk-t">미국 장 시간 확인 중</span><b id="mk-c"></b></div>
+    <button class="tk" id="tk" type="button" aria-expanded="false" aria-controls="sheet" aria-label="시세 한눈에 보기">
+      <span class="tk-win"><span class="tape" id="tape"><span class="tk-it wait">시세 불러오는 중</span></span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <button class="tog" id="tog" type="button" aria-pressed="true" aria-label="불꽃 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5M5.3 5.3l3.5 3.5M15.2 15.2l3.5 3.5M18.7 5.3l-3.5 3.5M8.8 15.2l-3.5 3.5"/><path class="off" d="M3.5 20.5l17-17"/></svg></button>
+  </header>
+
+  <section class="sheet" id="sheet" hidden aria-label="시세 한눈에 보기">
+    <div class="sheet-in">
+      <div class="grid" id="grid"></div>
+      <p class="sheet-note" id="sheet-note"></p>
+    </div>
+  </section>
+
+  <nav class="sub" id="sub" aria-label="이 묶음의 화면"><div class="sub-in" id="sub-in"></div><div class="fuse" id="fuse" aria-hidden="true"><i></i></div></nav>
+
+  <section class="hero" id="hero" data-kind="day">
+    <h1 id="h-t"></h1>
+    <p class="h-s" id="h-s"></p>
+    <p class="h-num" id="h-num" aria-live="polite"></p>
+    <div class="sigs" id="sigs" aria-hidden="true"></div>
+    <div class="riv" id="riv"></div>
+  </section>
+
+  <main class="stage" id="stage" data-s="load">
+    <div class="fail" id="fail" hidden>
+      <p>화면을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.</p>
+      <button type="button" id="retry">다시 시도</button>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p id="foot-age"></p>
+    <p id="foot-how"></p>
+    <p>다른 모양으로 보기 <a id="foot-orig" href="../analysis.html">원래 화면</a> <a id="foot-neon" href="../neon/#analysis">네온</a> <a id="foot-lux" href="../lux/#analysis">럭스</a> <a id="foot-dash" href="../dash/#analysis">계기판</a> <a id="foot-pulse" href="../pulse/#analysis">맥박</a> <a id="foot-live" href="../live/analysis.html">전광판</a></p>
+  </footer>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="묶음"></nav>
+<button class="pill" id="pill" type="button" hidden>새 시세가 들어왔어요, 눌러서 갱신</button>
+<div class="rip" id="rip" aria-hidden="true"></div>
+
+<script>
+/* 첫 화면을 조금이라도 빨리: show.js 가 오기 전에 본문(원래 화면)부터 불러오기 시작한다 */
+(function(){var m=/^#\/?([a-z0-9_-]{1,40})(?:\.html)?$/i.exec(location.hash),s=(m?m[1]:'analysis').toLowerCase();if(s==='index')s='analysis';
+document.getElementById('hero').dataset.kind=s==='fedwatch'?'fw':'day';
+var f=document.createElement('iframe');f.className='pg wait';f.setAttribute('scrolling','no');f.title='본문';f.src='../'+s+'.html?'+Math.floor(Date.now()/60000);
+document.getElementById('stage').appendChild(f);window.__sw={f:f,slug:s};})();
+</script>
+<script src="sky.js?v=1" defer></script>
+<script src="show.js?v=1" defer></script>
+</body>
+</html>
