@@ -367,6 +367,11 @@
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); G.lost = true; });
     cv.addEventListener('webglcontextrestored', function () { G.lost = false; fb = {}; prog = {}; vao = {}; buf = {}; try { init(); } catch (e) { G.lost = true; } });
     try { init(); } catch (e) { if (W.console) console.error(e); return null; }
+    /* 이 기기에서 정말 그려지는지 미리 확인한다. 하나라도 안 되면 던지고, 부른 쪽이 글자 화면으로 바꾼다 */
+    G.check = function () {
+      Object.keys(prog).forEach(function (k) { if (!prog[k].u) ready(k); }); alloc();
+      ['s', 'a', 'b', 'k'].forEach(function (k) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb[k].f); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('fb ' + k); });
+    };
     G.hf = HF; G.gl = gl; G.S = S;
     return G;
   };

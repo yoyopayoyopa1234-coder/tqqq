@@ -36,7 +36,7 @@ html.sh { --night:#03040d; --ink:#fff6e4; --mut:#bcb4cd; --line:rgba(255,214,140
 .tog { flex:none; width:36px; height:42px; display:grid; place-items:center; }
 .tog svg { width:22px; height:22px; fill:none; stroke:var(--mut); stroke-width:2.2; stroke-linecap:round; transition:stroke .3s; } .tog .off { stroke:#ff4560; }
 .tog[aria-pressed="true"] svg { stroke:#ffcf5a; filter:drop-shadow(0 0 5px #ff9a2e); } .tog[aria-pressed="true"] .off { display:none; }
-html:not(.gl) .tog { display:none; }
+html:not(.gl) .tog, html:not(.gl) .cap, html:not(.gl) #foot-how { display:none; }
 
 /* ── 시세 한눈에: 작은 도시들 ── */
 .sheet { display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .36s cubic-bezier(.2,.85,.2,1), visibility 0s .36s; background:rgba(3,4,13,.8); }
@@ -80,7 +80,7 @@ html:not(.gl) .tog { display:none; }
 .h-s b { color:var(--gold); font-weight:800; }
 .h-num { position:absolute; left:0; right:0; top:34%; margin:0; font-family:var(--disp); font-size:64px; line-height:1; }
 .hero[data-kind="fw"] .h-num { font-size:104px; }
-html:not(.gl) .hero[data-kind="fw"] { height:372px; } html:not(.gl) .hero { height:176px; }
+html:not(.gl) .hero[data-kind="fw"] { height:372px; } html:not(.gl) .hero[data-kind="fw"] .h-num { top:84px; font-size:min(104px,27vw); } html:not(.gl) .hero .h-num { text-shadow:0 0 34px currentColor; } html:not(.gl) .hero { height:176px; }
 .gl .h-num { width:1px; height:1px; right:auto; overflow:hidden; clip-path:inset(50%); }        /* 하늘의 드론이 같은 값을 그린다 — 화면낭독기에는 이 글자가 읽힌다 */
 .sigs { position:absolute; left:0; top:0; width:100%; height:0; pointer-events:none; }
 .sigs span { position:absolute; left:0; top:0; margin:-37px 0 0 -40px; width:80px; font-size:10.5px; line-height:1.25; color:#e9e0f2; font-variant-numeric:tabular-nums; text-shadow:0 0 5px #03040d,0 0 8px #03040d,0 0 2px #03040d; will-change:transform; }

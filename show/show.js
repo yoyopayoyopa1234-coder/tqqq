@@ -44,7 +44,7 @@
 
   /* ───────── 3. 본문에 입힐 옷(page.css)을 미리 받아 둔다 ───────── */
   var CSS = '';
-  var cssP = fetch('page.css?v=1').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+  var cssP = fetch('page.css?v=2').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
     .then(function (t) { CSS = t.replace(/url\(fonts\//g, 'url(' + new URL('fonts/', location.href).href); });
 
   /* ───────── 4. 길 찾기: 주소 끝의 #이름 이 곧 화면 ───────── */
@@ -670,7 +670,7 @@
   }
 
   /* ───────── 11. 불꽃 순서 ───────── */
-  var PG = { next: 0, i: 0, n: 0, bag: [], day: null }, sky = { on: lget('sw-on') !== false && !RM, t: 0, last: 0, raf: 0, slow: 0, cnt: 0, cap: 0 }, CAPS = [2, 1.5, 1.15, 0.85];
+  var PG = { next: 0, i: 0, n: 0, bag: [], day: null }, sky = { on: lget('sw-on') !== false && !RM, t: 0, last: 0, raf: 0, slow: 0, cnt: 0, cap: 0, err: 0 }, CAPS = [2, 1.5, 1.15, 0.85];
   var BIG = ['mum', 'willow', 'dahlia', 'palm', 'willow'], MID = ['peony', 'mum', 'strobe', 'dahlia', 'willow', 'saturn', 'peony'], SMALL = ['pop', 'peony', 'strobe'];
   function fwDraw() {                                      // 스무 발 묶음 안의 색 비율을 확률에 맞춘다(섞어서)
     if (!PG.bag.length) { var m = FW.J.fw.meets[FW.k], u = [m.cut, m.hold, m.hike].map(function (v) { return v / 5; }), f = u.map(Math.round), cl = ['cut', 'hold', 'hike']; f.forEach(function (n, i) { for (var j = 0; j < n; j++) PG.bag.push(cl[i]); }); if (!PG.bag.length) PG.bag.push('hike'); PG.bag.sort(function () { return Math.random() - 0.5; }); }
@@ -733,7 +733,7 @@
   }
   function loop(ts) {
     sky.raf = 0; if (D.hidden || !sky.on || !SKY) return; sky.raf = requestAnimationFrame(loop); var gap = ts - sky.last, inHero = W.scrollY < HERO.top + HERO.h - 80, idle = ts - sky.touch > 180000;
-    if (gap < (SKY.soft && !W.__hq ? 62 : idle ? 48 : inHero ? 14 : 30)) return; var dt = Math.min(0.1, gap / 1000); sky.last = ts; sky.t += dt; program(sky.t); draw(dt);
+    if (gap < (SKY.soft && !W.__hq ? 62 : idle ? 48 : inHero ? 14 : 30)) return; var dt = Math.min(0.1, gap / 1000); sky.last = ts; sky.t += dt; try { program(sky.t); draw(dt); sky.err = 0; } catch (e) { if (++sky.err > 5) { if (W.console) console.error(e); cancelAnimationFrame(sky.raf); sky.raf = 0; skyFail(); return; } }
     /* 기기가 버거워하면 그림의 곱기를 한 단계씩 낮춘다 */
     if (inHero && !idle && gap < 300) { sky.slow = sky.slow * 0.95 + gap * 0.05; if (++sky.cnt > 70 && sky.slow > 38 && sky.cap < CAPS.length - 1 && !W.__hq) { sky.cap++; SKY.cap(CAPS[sky.cap]); SKY.S.lite = sky.cap >= 2; sky.cnt = 0; sky.slow = 16; } }
   }
@@ -746,10 +746,12 @@
   tog.addEventListener('click', function () { sky.on = !sky.on; lset('sw-on', sky.on); togSet(); buzz(); if (sky.on) { kick(); volley(5); } else if (SKY) { SKY.clear(); stillFrame(); } });
 
   togSet(); mkTick(true);
+  function skyFail() { SKY = null; GLOK = false; root.classList.remove('gl'); sigs.innerHTML = ''; hero.style.height = heroH(HERO.kind) + 'px'; measure(); }   // 하늘을 못 그리는 기기: 숫자를 글자로 보여 준다
   function skyStart() {                                    // 글과 본문부터 띄우고, 하늘은 그다음 숨에
     try { SKY = W.SkyShow($('#sky'), { dpr: CAPS[0], still: RM }); } catch (e) { SKY = null; }
-    if (!SKY) { GLOK = false; root.classList.remove('gl'); hero.style.height = heroH(HERO.kind) + 'px'; measure(); return; }
-    if (SKY.soft && !W.__hq) { SKY.cap(0.8); SKY.S.lite = true; } SKY.onburst = lightUp; var c = $('#sky'); SKY.resize(c.clientWidth, c.clientHeight); HERO.key = ''; measure(); if (CUR) heroFor(CUR.slug, true);
+    if (SKY) { var c0 = $('#sky'); SKY.resize(c0.clientWidth, c0.clientHeight); try { SKY.check(); } catch (e) { if (W.console) console.error(e); SKY = null; } }
+    if (!SKY) { skyFail(); return; }
+    if (SKY.soft && !W.__hq) { SKY.cap(0.8); SKY.S.lite = true; } SKY.onburst = lightUp; HERO.key = ''; measure(); if (CUR) heroFor(CUR.slug, true);
     PG.next = sky.t + 0.05; kick(); if (!sky.on) stillFrame();
   }
   if (GLOK) root.classList.add('gl');
