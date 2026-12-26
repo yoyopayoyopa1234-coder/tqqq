@@ -24,7 +24,7 @@ html.fe { --bg:#05040f; --panel:#130c30; --line:rgba(196,178,255,.2); --fg:#f8f5
 .fe header > style, .fe header > nav.nav, .fe header > nav.nav + script, .fe header > span[style*="flex-basis"] { display:none !important; }
 .fe .wrap { padding:0 0 18px; }
 .fe header { position:relative; isolation:isolate; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0; padding:96px 14px 12px; }
-.fe header::before { content:""; position:absolute; left:-30px; top:58px; width:min(112%,560px); height:150px; z-index:-1; pointer-events:none; background:radial-gradient(closest-side,rgba(5,4,15,.62),rgba(5,4,15,.3) 60%,transparent); }
+.fe header::before { content:""; position:absolute; left:-30px; top:58px; width:min(112%,560px); height:150px; z-index:-1; pointer-events:none; background:radial-gradient(closest-side,rgba(5,4,15,.4),rgba(5,4,15,.18) 60%,transparent); }
 .fe header h1 { position:relative; order:1; flex:0 1 auto; min-width:0; max-width:100%; margin:0; font-family:var(--disp); font-size:35px; font-weight:400; letter-spacing:-.005em; line-height:1.14; word-break:keep-all;
   background:var(--foil) 0 0/300% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
   filter:drop-shadow(0 2px 0 rgba(5,4,15,.75)) drop-shadow(0 0 12px rgba(5,4,15,.7)); animation:fe-foil 8s linear infinite; }

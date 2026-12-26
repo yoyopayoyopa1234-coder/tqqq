@@ -12,8 +12,8 @@
      고친 뒤에는 아래 주소 끝의 ?v= 숫자(festa.css · festa.js)와 festa.js 안의 page.css?v= 숫자를 올려야 브라우저가 새 파일을 받는다. -->
 <link rel="preload" href="fonts/gabarito.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/blackhansans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="page.css?v=1" as="fetch" crossorigin>
-<link rel="stylesheet" href="festa.css?v=1">
+<link rel="preload" href="page.css?v=2" as="fetch" crossorigin>
+<link rel="stylesheet" href="festa.css?v=2">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="blob"></i><i class="blob"></i><i class="blob"></i><canvas id="au"></canvas><i class="hz"></i><canvas id="fx"></canvas></div>
@@ -72,6 +72,6 @@
 var f=document.createElement('iframe');f.className='pg wait';f.setAttribute('scrolling','no');f.title='본문';f.src='../'+s+'.html?'+Math.floor(Date.now()/60000);
 document.getElementById('stage').appendChild(f);window.__pu={f:f,slug:s};})();
 </script>
-<script src="festa.js?v=1" defer></script>
+<script src="festa.js?v=2" defer></script>
 </body>
 </html>
