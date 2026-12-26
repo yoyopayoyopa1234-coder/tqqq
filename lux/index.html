@@ -1,32 +1,43 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0b0c">
-<title>TQQQ · 럭스</title>
-<!-- 럭스(lux) 화면: 원래 화면(../*.html)을 그대로 불러와 차분한 겉모습(page.css)만 입힌 판. 계산·자료는 원래 화면 것 그대로. -->
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Noto+Serif+KR:wght@300;400&display=swap">
-<link rel="stylesheet" href="lux.css?v=2">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000" id="tc">
+<title>TQQQ 저널</title>
+<!-- 럭스(lux) 화면: 원래 화면(../*.html)을 그대로 불러와 신문 경제면처럼 다시 입힌 판. 조간판(밝게)·야간판(어둡게) 두 가지.
+     계산·자료는 원래 화면 것 그대로이고, 글꼴·여백·선은 page.css, 색은 lux.js 의 tone() 이 맡는다. -->
+<script>
+(function () {            // 칠하기 전에 판을 정한다: 고른 적이 있으면 그것, 없으면 기기 설정(밝게/어둡게)을 따른다
+  var t = null; try { t = localStorage.getItem('lux-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  var m = document.getElementById('tc'); if (m) m.setAttribute('content', t === 'light' ? '#f2f0eb' : '#000000');
+})();
+</script>
+<link rel="preload" href="fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lux.css?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&display=swap" media="print" onload="this.media='all'">
 </head>
 <body>
-<header class="top">
-  <div class="brand"><b>Tqqq Journal</b><span id="mk">—</span></div>
-  <div class="quotes" id="quotes" aria-label="주요 지표"></div>
+<div class="load" id="load" hidden><i></i></div>
+<header class="mast">
+  <div class="mast-top">
+    <a class="name" href="#analysis">TQQQ Journal</a>
+    <button class="tgl" id="tgl" type="button"><i aria-hidden="true"></i></button>
+  </div>
+  <div class="dateline"><span id="dl-date"></span><span id="dl-mk"></span></div>
+  <div class="tape" id="tape" role="list" aria-label="주요 시세"></div>
 </header>
-<nav class="pages" id="pages" aria-label="화면"></nav>
-<main id="stage"><div class="load" id="load"><i></i></div></main>
-<footer class="foot">
-  <span id="age"></span>
-  <a id="f-orig" href="../analysis.html">원래 화면</a>
-  <a id="f-neon" href="../neon/#analysis">네온 화면</a>
-  <a id="f-dash" href="../dash/#analysis">계기판 화면</a>
-  <a id="f-pulse" href="../pulse/#analysis">맥박 화면</a>
-</footer>
 <nav class="groups" id="groups" aria-label="묶음"></nav>
-<script src="lux.js?v=2"></script>
+<nav class="pages" id="pages" aria-label="이 묶음의 화면"></nav>
+<main id="stage"></main>
+<footer class="foot">
+  <p id="age">숫자와 계산은 원래 화면 그대로입니다.</p>
+  <p>다른 모양으로 보기: <a id="f-orig" href="../analysis.html">원래 화면</a> <a id="f-neon" href="../neon/#analysis">네온</a> <a id="f-dash" href="../dash/#analysis">계기판</a> <a id="f-pulse" href="../pulse/#analysis">맥박</a></p>
+</footer>
+<script src="lux.js?v=3"></script>
 </body>
 </html>
