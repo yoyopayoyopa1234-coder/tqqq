@@ -1,0 +1,292 @@
+/* page.css — "페스타" 화면에서 본문(원래 화면)에 덧입히는 겉모습.
+   festa.js 가 원래 화면(../*.html)을 불러온 뒤 이 내용을 그 안에 넣는다. 원래 화면의 계산·자료 코드는 건드리지 않는다.
+   · 칸 = 어두운 유리 + 무지갯빛 테두리, 큰 제목·큰 숫자 = Black Han Sans(FE Disp), 숫자·영문 = Gabarito(FE Num), 한글 본문 = 기기 고딕
+   · --acc(이 화면의 색) · --hot(오늘 등락 색)은 festa.js 가 넣어 준다. 그래프 위에는 아무 효과도 올리지 않는다. */
+
+@font-face { font-family:"FE Num"; src:url(fonts/gabarito.woff) format("woff"); font-weight:400 800; font-style:normal; font-display:fallback;
+  unicode-range:U+0021-007E,U+00B1,U+00D7,U+2212,U+2013,U+2014,U+2026,U+2190-2193; }
+@font-face { font-family:"FE Disp"; src:url(fonts/blackhansans-latin.woff2) format("woff2"); font-weight:400; font-style:normal; font-display:swap; unicode-range:U+0020-007E,U+00D7,U+00F7; }
+@font-face { font-family:"FE Disp"; src:url(fonts/blackhansans-ko.woff2) format("woff2"); font-weight:400; font-style:normal; font-display:swap; unicode-range:U+AC00-D7A3; }
+
+html.fe { --bg:#05040f; --panel:#130c30; --line:rgba(196,178,255,.2); --fg:#f8f5ff; --muted:#b6aedb;
+  --gold:#ffd166; --gold2:#ffb21f; --pink:#ff5fb7; --aqua:#45e8ff; --violet:#a48bff; --lime:#9dff8a; --tang:#ff9a4d;
+  --acc:#a48bff; --hot:#45e8ff; --accent:var(--gold);
+  --foil:linear-gradient(100deg,#ff5fb7 0%,#ff9a4d 16%,#ffe066 32%,#9dff8a 50%,#45e8ff 68%,#a48bff 84%,#ff5fb7 100%);
+  --disp:"FE Disp","FE Num","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  height:auto !important; min-height:0 !important; overflow:hidden !important; background:transparent !important;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+.fe body { display:block; height:auto !important; min-height:0 !important; margin:0; padding:0; gap:0; background:transparent !important; overflow:hidden; color:var(--fg);
+  font-family:"FE Num","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; }
+.fe :focus-visible { outline:2px solid var(--gold); outline-offset:2px; border-radius:8px; }
+.fe ::selection { background:rgba(255,209,102,.34); }
+
+/* ── 쪽 머리: 원래 메뉴는 껍데기가 대신하므로 감춘다. 제목 위쪽은 하늘(불꽃놀이·시세선)이 보이는 자리 ── */
+.fe header > style, .fe header > nav.nav, .fe header > nav.nav + script, .fe header > span[style*="flex-basis"] { display:none !important; }
+.fe .wrap { padding:0 0 18px; }
+.fe header { position:relative; isolation:isolate; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0; padding:96px 14px 12px; }
+.fe header::before { content:""; position:absolute; left:-30px; top:58px; width:min(112%,560px); height:150px; z-index:-1; pointer-events:none; background:radial-gradient(closest-side,rgba(5,4,15,.62),rgba(5,4,15,.3) 60%,transparent); }
+.fe header h1 { position:relative; order:1; flex:0 1 auto; min-width:0; max-width:100%; margin:0; font-family:var(--disp); font-size:35px; font-weight:400; letter-spacing:-.005em; line-height:1.14; word-break:keep-all;
+  background:var(--foil) 0 0/300% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(5,4,15,.75)) drop-shadow(0 0 12px rgba(5,4,15,.7)); animation:fe-foil 8s linear infinite; }
+.fe header h1.fe-sys { font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; font-weight:900; letter-spacing:-.04em; font-size:31px; }
+.fe header h1 * { -webkit-text-fill-color:initial; }
+@keyframes fe-foil { to { background-position:-300% 0; } }
+/* 제목 곁에서 반짝이는 빛(✦) 둘 */
+.fe header h1::before, .fe header h1::after { content:""; position:absolute; width:17px; height:17px; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 0c.7 6.6 4.7 10.6 12 12-7.3 1.4-11.3 5.4-12 12-.7-6.6-4.7-10.6-12-12C7.3 10.6 11.3 6.6 12 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px var(--gold)); animation:fe-glint 3.4s ease-in-out infinite; }
+.fe header h1::before { right:-15px; top:-8px; }
+.fe header h1::after { left:-7px; bottom:-5px; width:11px; height:11px; animation-delay:1.7s; }
+@keyframes fe-glint { 0%,100% { transform:scale(0) rotate(0deg); opacity:0; } 45% { transform:scale(1) rotate(45deg); opacity:1; } 70% { transform:scale(.55) rotate(70deg); opacity:.7; } }
+.fe header .right { order:2; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+.fe header .date { order:3; flex-basis:100%; font-size:12px; line-height:1.55; color:#ece6ff; text-shadow:0 1px 6px rgba(5,4,15,.9); }
+.fe header .date:empty { display:none; }
+.fe .tag { background:var(--gold); color:#1a1030; box-shadow:0 0 14px rgba(255,209,102,.6); }
+
+/* ── 칸: 어두운 유리 + 무지갯빛 테두리(::before) + 안쪽 유리(::after) ── */
+.fe .wrap > :not(header):not(.panel) { margin-left:12px; margin-right:12px; }
+.fe .panel, .fe .fe-show { position:relative; isolation:isolate; overflow:hidden; border:0; background:none; }
+.fe .panel { margin:0 8px 12px; border-radius:22px; box-shadow:0 22px 46px -30px #000, 0 0 40px -22px var(--acc); }
+.fe .panel::before, .fe .fe-show::before { content:""; position:absolute; left:0; top:0; right:0; bottom:0; z-index:-3; pointer-events:none; border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,95,183,.75),rgba(255,224,102,.55) 22%,rgba(255,255,255,.14) 42%,rgba(255,255,255,.08) 60%,rgba(69,232,255,.6) 82%,rgba(164,139,255,.8)); opacity:.62; transition:opacity .5s; }
+.fe .panel::after, .fe .fe-show::after { content:""; position:absolute; left:1.5px; top:1.5px; right:1.5px; bottom:1.5px; z-index:-2; pointer-events:none; border-radius:20.5px; animation:none;
+  background:linear-gradient(180deg,rgba(27,18,64,.9),rgba(11,7,30,.9) 38%,rgba(9,6,24,.92)); }
+/* 그래프가 든 칸은 유리를 불투명하게: 그래프 뒤로는 하늘(불꽃놀이)이 비치지 않는다 */
+.fe .panel.fe-plotp::after { background:linear-gradient(180deg,#1b1240,#0b071e 38%,#090618); }
+.fe .wrap > .panel:last-child { margin-bottom:0; }
+/* 지금 보고 있는 칸: 테두리가 밝아지고, 빛 한 줄기가 테두리를 따라 돈다(festa.js 가 .fe-run 넷을 그 칸으로 옮긴다) */
+.fe .fe-focus::before { opacity:1; }
+.fe .fe-run { position:absolute; z-index:-1; pointer-events:none; opacity:0; will-change:transform; }
+.fe .fe-run.t, .fe .fe-run.b { left:0; width:150px; height:18px; }
+.fe .fe-run.l, .fe .fe-run.r { top:0; width:18px; height:150px; }
+.fe .fe-run.t { top:0; background:radial-gradient(75px 18px at 50% 0,rgba(255,255,255,.95),rgba(255,224,150,.42) 30%,transparent 72%); animation:fe-run-t 5.2s linear infinite; }
+.fe .fe-run.r { right:0; background:radial-gradient(18px 75px at 100% 50%,rgba(255,255,255,.95),rgba(255,224,150,.42) 30%,transparent 72%); animation:fe-run-r 5.2s linear infinite; }
+.fe .fe-run.b { bottom:0; background:radial-gradient(75px 18px at 50% 100%,rgba(255,255,255,.95),rgba(255,224,150,.42) 30%,transparent 72%); animation:fe-run-b 5.2s linear infinite; }
+.fe .fe-run.l { left:0; background:radial-gradient(18px 75px at 0 50%,rgba(255,255,255,.95),rgba(255,224,150,.42) 30%,transparent 72%); animation:fe-run-l 5.2s linear infinite; }
+@keyframes fe-run-t { 0% { opacity:1; transform:translate3d(-150px,0,0); } 24.9% { opacity:1; transform:translate3d(var(--fw,400px),0,0); } 25%,100% { opacity:0; transform:translate3d(var(--fw,400px),0,0); } }
+@keyframes fe-run-r { 0%,24% { opacity:0; transform:translate3d(0,-150px,0); } 25% { opacity:1; transform:translate3d(0,-150px,0); } 49.9% { opacity:1; transform:translate3d(0,var(--fh,400px),0); } 50%,100% { opacity:0; transform:translate3d(0,var(--fh,400px),0); } }
+@keyframes fe-run-b { 0%,49% { opacity:0; transform:translate3d(var(--fw,400px),0,0); } 50% { opacity:1; transform:translate3d(var(--fw,400px),0,0); } 74.9% { opacity:1; transform:translate3d(-150px,0,0); } 75%,100% { opacity:0; transform:translate3d(-150px,0,0); } }
+@keyframes fe-run-l { 0%,74% { opacity:0; transform:translate3d(0,var(--fh,400px),0); } 75% { opacity:1; transform:translate3d(0,var(--fh,400px),0); } 99.9% { opacity:1; transform:translate3d(0,-150px,0); } 100% { opacity:0; transform:translate3d(0,-150px,0); } }
+
+.fe .panel h2 { position:relative; padding:14px 12px 13px 14px; font-size:16px; font-weight:800; letter-spacing:-.02em; border-bottom-color:transparent; }
+.fe .panel h2 .desc { font-size:12px; letter-spacing:0; color:var(--muted); }
+.fe .panel > h2:first-child { display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px; padding:14px 52px 13px 38px; font-size:17px; }
+/* 칸 제목 앞의 별: 불러오는 중 = 흐린 별이 깜빡, 다 뜨면 = 금빛 별이 천천히 반짝, 문제 = 빨강 */
+.fe .panel > h2:first-child::before { content:""; position:absolute; left:14px; top:18px; width:15px; height:15px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd166' d='M12 0c.7 6.6 4.7 10.6 12 12-7.3 1.4-11.3 5.4-12 12-.7-6.6-4.7-10.6-12-12C7.3 10.6 11.3 6.6 12 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 0 6px rgba(255,209,102,.9)); animation:fe-star 4.6s ease-in-out infinite; }
+.fe .panel[data-fe="load"] > h2:first-child::before { filter:grayscale(1) brightness(.75); animation:fe-blink .8s ease-in-out infinite; }
+.fe .panel[data-fe="err"] > h2:first-child::before { filter:hue-rotate(-52deg) saturate(2.2) drop-shadow(0 0 6px rgba(255,77,115,.9)); animation:none; }
+@keyframes fe-star { 0%,100% { transform:scale(.82) rotate(0deg); } 50% { transform:scale(1.12) rotate(90deg); } }
+@keyframes fe-blink { 50% { opacity:.25; } }
+.fe .panel > h2:first-child::after { content:""; position:absolute; left:14px; right:14px; bottom:0; height:1.5px; border-radius:2px; background:linear-gradient(90deg,var(--gold),var(--pink) 34%,rgba(164,139,255,.5) 62%,transparent 92%); opacity:.8; }
+
+.fe div.sum { padding:10px 14px; font-size:13.5px; border-bottom-color:rgba(196,178,255,.14); }
+.fe div.sum.fe-wait { color:transparent; border-radius:0; background:linear-gradient(100deg,rgba(90,70,170,.12) 30%,rgba(255,209,102,.26) 50%,rgba(90,70,170,.12) 70%) 0 0/300% 100%; animation:fe-shim 1s linear infinite; }
+@keyframes fe-shim { from { background-position:130% 0; } to { background-position:-70% 0; } }
+.fe .status { padding:10px 2px 0; font-size:12px; color:#cfc6ee; text-shadow:0 1px 5px rgba(5,4,15,.9); }
+.fe .note { font-size:11.5px; }
+.fe .muted { color:var(--muted); }
+html.fe:not([data-page="fedwatch"]) .up { color:#2bf5a0; text-shadow:0 0 12px rgba(43,245,160,.4); }
+html.fe:not([data-page="fedwatch"]) .dn, html.fe:not([data-page="fedwatch"]) .hot { color:#ff4d73; text-shadow:0 0 12px rgba(255,77,115,.4); }
+.fe .on { text-shadow:0 0 12px rgba(90,212,69,.55); }
+
+/* ── 버튼: 윤이 나는 유리 알약 ── */
+.fe .btn { padding:7px 13px; border-radius:999px; border:1px solid rgba(255,255,255,.2); color:var(--fg); font-size:12.5px; font-weight:700;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)); box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 8px 18px -10px #000;
+  transition:border-color .15s, transform .1s; }
+.fe .btn:hover { border-color:var(--gold); }
+.fe .btn:active, .fe .yr button:active { transform:scale(.93); }
+.fe .btn.on, .fe .btn.rg.on { color:#1a1030; border-color:transparent; background:var(--foil) 0 0/220% 100%; box-shadow:0 0 18px -2px rgba(255,209,102,.7); font-weight:800; }
+.fe #refresh::before { content:""; display:inline-block; width:13px; height:13px; margin-right:6px; vertical-align:-2px; background:var(--gold);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.3'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat; }
+.fe #refresh.fe-busy::before { animation:fe-spin .6s linear infinite; }
+@keyframes fe-spin { to { transform:rotate(360deg); } }
+.fe .yr { padding:10px 12px 0; gap:5px; }
+.fe .yr button { padding:5px 13px; border:1px solid rgba(255,255,255,.2); border-radius:999px; font-weight:700; color:var(--fg);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03)); transition:background-color .2s, color .2s, border-color .2s, transform .1s; }
+.fe .yr button.on { color:#1a1030; border-color:transparent; background:var(--foil) 0 0/220% 100%; box-shadow:0 0 18px -2px rgba(255,209,102,.7); font-weight:800; }
+.fe input[type=range] { accent-color:var(--gold); }
+.fe input[type=checkbox], .fe input[type=radio] { accent-color:var(--gold); }
+.fe input[type=number], .fe input[type=text], .fe input:not([type]), .fe select { color:var(--fg); border:1px solid rgba(196,178,255,.34); border-radius:10px; background-color:rgba(255,255,255,.07); box-shadow:inset 0 1px 0 rgba(255,255,255,.1); }
+.fe input[type=number]:focus, .fe input[type=text]:focus, .fe select:focus { border-color:var(--gold); outline:none; box-shadow:0 0 0 3px rgba(255,209,102,.22); }
+.fe select option { color:#f8f5ff; background:#150d38; }
+
+/* ── 표 ── */
+.fe th { color:var(--muted); }
+.fe table.t tr.me td { color:var(--gold); text-shadow:0 0 12px rgba(255,209,102,.4); }
+
+/* ── S&P 진입탈출선 게이지: 좁은 화면에서 눈금 이름표 셋이 겹치지 않게 ── */
+@media (max-width:599px) {
+  .fe #hero .gauge { margin-bottom:84px; }
+  .fe #hero .gauge .tk:nth-child(4) { top:27px; transform:translateX(-100%); text-align:right; padding-right:6px; }
+  .fe #hero .gauge .tk:nth-child(5) { top:56px; }
+  .fe #hero .gauge .tk:nth-child(6) { top:27px; transform:none; text-align:left; padding-left:6px; }
+}
+.fe .q .en { font-family:Georgia,"Times New Roman","Noto Serif",serif; }
+
+/* ── 들어올 때: 제목 줄이 먼저, 칸은 화면에 들어오는 순간 빛을 받으며 떠오른다 ── */
+@keyframes fe-rise { from { opacity:0; transform:translate3d(var(--dx,0px),18px,0) scale(.985); } to { opacity:1; transform:none; } }
+.fe.fe-in .wrap > :not(.panel) { animation:fe-rise .5s cubic-bezier(.2,.9,.25,1) both; }
+.fe.fe-in .wrap > :nth-child(2) { animation-delay:.06s; } .fe.fe-in .wrap > :nth-child(3) { animation-delay:.12s; }
+.fe .fe-hide { opacity:0 !important; }
+.fe .wrap > .panel.fe-pop { animation:fe-pop .72s cubic-bezier(.2,.95,.2,1) both; }
+@keyframes fe-pop { 0% { opacity:0; transform:translate3d(0,34px,0) scale(.955); box-shadow:0 0 0 0 transparent; } 55% { box-shadow:0 0 0 1.5px rgba(255,255,255,.55), 0 0 46px -4px var(--gold); } 100% { opacity:1; transform:none; } }
+
+/* ── 값이 들어온 줄: 금빛이 한 번 지나가고, 맨 앞 큰 숫자는 굴러서 자리 잡음 ── */
+@keyframes fe-sweep { from { background-position:130% 0; } to { background-position:-60% 0; } }
+.fe div.sum.fe-land { background-image:linear-gradient(100deg,transparent 34%,rgba(255,209,102,.32) 50%,transparent 66%); background-size:260% 100%; background-repeat:no-repeat; animation:fe-sweep .9s cubic-bezier(.3,.6,.3,1) both; }
+.fe .fe-od { display:inline-block; position:relative; overflow:hidden; height:1.25em; line-height:1.25; vertical-align:bottom; color:transparent; text-shadow:none; }
+.fe .fe-od::after { content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space:pre; position:absolute; left:0; top:0; width:100%; text-align:center; color:var(--fe-ink,#f8f5ff);
+  transform:translate3d(0,calc(var(--e) * -1.25em),0); animation:fe-od .9s cubic-bezier(.2,.85,.2,1) both; animation-delay:calc(var(--i,0) * 45ms); }
+@keyframes fe-od { from { transform:translate3d(0,calc(var(--s) * -1.25em),0); } to { transform:translate3d(0,calc(var(--e) * -1.25em),0); } }
+
+/* ── 그래프: 그려진 순간을 알아채는 신호(fe-plot) → 화면에 들어올 때 왼쪽에서 오른쪽으로 한 번 드러남. 그 뒤로는 그래프 위에 아무것도 올리지 않는다 ── */
+@keyframes fe-plot { from { outline-color:transparent; } to { outline-color:transparent; } }
+.fe .js-plotly-plot:not([data-fe]) { animation:fe-plot 1ms; }
+.fe .fe-veil { opacity:0; }
+@keyframes fe-wipe { from { -webkit-mask-position:100% 0; mask-position:100% 0; } to { -webkit-mask-position:0 0; mask-position:0 0; } }
+.fe .fe-draw { -webkit-mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%); mask-image:linear-gradient(90deg,#000 0,#000 45%,transparent 54%);
+  -webkit-mask-size:222% 100%; mask-size:222% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; animation:fe-wipe .8s cubic-bezier(.3,.7,.2,1) both; }
+.fe .panel.fe-flash { animation:fe-flash 1.5s ease-out; }
+@keyframes fe-flash { 0%,30% { box-shadow:0 0 0 2px var(--gold), 0 0 40px -2px rgba(255,209,102,.8); } 100% { box-shadow:0 0 0 0 transparent; } }
+/* 원래 있던 게이지의 표시가 가운데에서 제자리로 미끄러져 온다(한 번) */
+.fe.fe-go .gauge .pin, .fe.fe-go .gauge .mark, .fe.fe-go .track .mark { animation:fe-slide 1.15s cubic-bezier(.3,1.4,.4,1) .2s backwards; }
+@keyframes fe-slide { from { left:50%; } }
+.fe .gauge .pin::after, .fe .thermo .pin::after, .fe .mark { box-shadow:0 0 12px #fff, 0 0 24px var(--gold); }
+
+/* ── 양식: 요약 줄 → 조각 알약 · 칸 접기 단추 · 제목 아래 차례 단추 ── */
+.fe div.sum.fe-chips { display:flex; flex-wrap:wrap; gap:6px; padding:11px 12px; line-height:1.45; }
+.fe .fe-sep { display:none; }
+.fe .fe-chip { display:inline-block; max-width:100%; padding:6px 11px; border-radius:13px; background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.035)); box-shadow:inset 0 0 0 1px rgba(196,178,255,.24);
+  animation:fe-chipin .5s cubic-bezier(.2,1.5,.3,1) backwards; animation-delay:calc(var(--j,0) * 55ms); }
+.fe .fe-chip:first-child { font-size:15px; background:linear-gradient(135deg,rgba(255,209,102,.24),rgba(255,95,183,.16) 55%,rgba(69,232,255,.16)); box-shadow:inset 0 0 0 1px rgba(255,209,102,.6), 0 0 22px -8px var(--gold); }
+.fe .fe-chip:first-child > b:first-child { font-family:var(--disp); font-size:21px; font-weight:400; letter-spacing:0; margin-right:4px; color:#fff; text-shadow:0 0 16px rgba(255,209,102,.6); }
+@keyframes fe-chipin { from { opacity:0; transform:translate3d(0,12px,0) scale(.78); } }
+.fe .fe-fold-b { position:absolute; right:10px; top:9px; display:grid; place-items:center; width:30px; height:30px; padding:0; border:0; border-radius:50%; cursor:pointer; -webkit-appearance:none; appearance:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05)); box-shadow:inset 0 1px 0 rgba(255,255,255,.28); }
+.fe .fe-fold-b svg { width:18px; height:18px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transition:transform .32s cubic-bezier(.3,1.6,.4,1); }
+.fe .fe-fold-b:active { transform:scale(.85); }
+.fe .panel.fe-fold .fe-fold-b svg { transform:rotate(-90deg); }
+.fe .panel.fe-fold > :not(h2):not(.fe-run) { display:none !important; }
+.fe .panel.fe-fold > h2::after { display:none; }
+.fe .wrap > .fe-jump { display:flex; gap:6px; margin:0; padding:2px 12px 14px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
+.fe .fe-jump::-webkit-scrollbar { display:none; }
+.fe .fe-jump button { flex:none; display:inline-flex; align-items:center; gap:6px; padding:7px 13px 7px 10px; border:0; border-radius:999px; font:inherit; font-size:12.5px; font-weight:800; color:#f8f5ff; white-space:nowrap; cursor:pointer;
+  background:linear-gradient(180deg,rgba(40,28,92,.78),rgba(14,9,36,.8)); box-shadow:inset 0 0 0 1px rgba(196,178,255,.38), inset 0 1px 0 rgba(255,255,255,.22); -webkit-appearance:none; appearance:none; transition:transform .1s; }
+.fe .fe-jump button:active { transform:scale(.93); }
+.fe .fe-jump button::before { content:""; width:9px; height:9px; flex:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd166' d='M12 0c.7 6.6 4.7 10.6 12 12-7.3 1.4-11.3 5.4-12 12-.7-6.6-4.7-10.6-12-12C7.3 10.6 11.3 6.6 12 0z'/%3E%3C/svg%3E") center/contain no-repeat; }
+
+/* ── 여러 화면에 공통으로 나오는 작은 상자들 ── */
+.fe .kv4 > div, .fe .tile, .fe .mini, .fe .fwc > div, .fe .step, .fe .box, .fe .bands div, .fe .check label, .fe .cards .card {
+  border-color:rgba(196,178,255,.22); background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02)); box-shadow:inset 0 1px 0 rgba(255,255,255,.12); }
+.fe .kv4 .v, .fe .tile .v, .fe .fwc .v { font-family:var(--disp); font-weight:400; letter-spacing:0; --fe-ink:#fff; }
+.fe .tile .v { color:var(--gold); --fe-ink:#ffd166; text-shadow:0 0 16px rgba(255,209,102,.45); }
+.fe .action, .fe .todo { border-color:rgba(255,209,102,.45); background:linear-gradient(135deg,rgba(255,209,102,.14),rgba(255,95,183,.07)); }
+.fe details summary { color:var(--gold); border-color:rgba(255,209,102,.45); background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)); }
+.fe details[open] summary { background:rgba(255,209,102,.16); }
+.fe details .in { border-left-color:rgba(255,209,102,.6); background:rgba(255,255,255,.04); }
+.fe .step .n { background:var(--foil) 0 0/200% 100%; color:#1a1030; box-shadow:0 0 14px rgba(255,209,102,.5); }
+.fe .big { font-family:var(--disp); font-weight:400; letter-spacing:0; }
+.fe .stage { box-shadow:0 0 14px -4px currentColor; }
+
+/* ── 특별한 칸(.fe-show): 그 화면의 얼굴이 되는 큰 상자 — festa.js 가 화면마다 골라 표시한다 ── */
+.fe .fe-show { border-radius:26px; padding:18px 16px 16px; box-shadow:0 26px 60px -34px #000, 0 0 60px -22px var(--gold), 0 0 34px -18px var(--pink); }
+.fe .fe-show::before { opacity:.95; background:linear-gradient(120deg,#ff5fb7,#ff9a4d 18%,#ffe066 36%,#9dff8a 54%,#45e8ff 72%,#a48bff 90%); }
+.fe .fe-show::after { left:2px; top:2px; right:2px; bottom:2px; border-radius:24px;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(255,154,77,.24),transparent 56%), radial-gradient(110% 90% at 100% 100%,rgba(69,232,255,.2),transparent 60%), radial-gradient(80% 60% at 70% -10%,rgba(255,95,183,.2),transparent 62%), linear-gradient(180deg,#170f3a,#0a0620); }
+.fe .wrap > .fe-show { margin-left:8px; margin-right:8px; margin-bottom:12px; }
+/* 유리에 비친 빛이 가끔 비스듬히 지나간다(그래프가 없는 특별한 칸에서만) */
+.fe .fe-run.s { left:0; top:-20%; width:120px; height:140%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.13) 45%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.13) 55%,transparent); animation:fe-sheen 6.5s ease-in-out infinite; display:none; }
+.fe .fe-show.fe-focus > .fe-run.s { display:block; }
+@keyframes fe-sheen { 0%,58% { opacity:0; transform:translate3d(-160px,0,0) skewX(-14deg); } 60% { opacity:1; transform:translate3d(-160px,0,0) skewX(-14deg); } 92% { opacity:1; transform:translate3d(calc(var(--fw,400px) + 40px),0,0) skewX(-14deg); } 93%,100% { opacity:0; transform:translate3d(calc(var(--fw,400px) + 40px),0,0) skewX(-14deg); } }
+
+/* ══════════ FedWatch ══════════ */
+.fe[data-page="fedwatch"] .hero .meet { color:#e6defc; } .fe[data-page="fedwatch"] .hero .meet b { font-family:var(--disp); font-weight:400; font-size:19px; color:#fff; text-shadow:0 0 14px rgba(255,209,102,.5); }
+.fe[data-page="fedwatch"] .cd { gap:5px; }
+.fe[data-page="fedwatch"] .cd div { position:relative; min-width:52px; padding:6px 8px 5px; border-radius:12px; border:0; overflow:hidden;
+  background:linear-gradient(180deg,#2a1d63 0%,#1a1145 49%,#0e0828 51%,#150d38 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), inset 0 1px 0 rgba(255,255,255,.3), 0 8px 18px -10px #000; }
+.fe[data-page="fedwatch"] .cd b { font-family:var(--disp); font-weight:400; font-size:25px; line-height:1.1; color:var(--gold); text-shadow:0 0 14px rgba(255,209,102,.65); }
+.fe[data-page="fedwatch"] .cd span { color:#cfc6ee; font-weight:700; }
+.fe[data-page="fedwatch"] .bigp .k { font-size:13px; font-weight:800; color:#e6defc; }
+.fe[data-page="fedwatch"] .bigp .v { font-family:var(--disp); font-weight:400; font-size:76px; letter-spacing:0; line-height:1.02; text-shadow:0 0 28px rgba(255,159,104,.75), 0 3px 0 rgba(5,4,15,.5); }
+.fe[data-page="fedwatch"] .bigp .v small { font-family:var(--disp); font-weight:400; font-size:30px; }
+.fe[data-page="fedwatch"] .bigp .v { width:max-content; max-width:100%; text-shadow:none; filter:drop-shadow(0 3px 0 rgba(5,4,15,.5)) drop-shadow(0 0 20px rgba(255,159,104,.6));
+  background:linear-gradient(100deg,var(--hike) 0%,var(--hike) 40%,#fff3d6 50%,var(--hike) 60%,var(--hike) 100%) 0 0/280% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:fe-gleam 4.6s ease-in-out infinite; }
+@keyframes fe-gleam { 0%,55% { background-position:120% 0; } 100% { background-position:-60% 0; } }
+.fe[data-page="fedwatch"] .cd div:last-child b { animation:fe-tick .42s cubic-bezier(.2,1.6,.4,1); }
+@keyframes fe-tick { from { transform:translateY(-5px) scale(1.14); } to { transform:none; } }
+.fe[data-page="fedwatch"] .chg span { padding:3px 10px; border-color:rgba(196,178,255,.3); background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)); font-weight:700; }
+.fe[data-page="fedwatch"] .why { padding:9px 11px; border-radius:12px; border-left:3px solid var(--gold); background:rgba(255,255,255,.05); color:#cfc6ee; }
+.fe[data-page="fedwatch"] .bar3 { height:28px; border-radius:14px; background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), inset 0 -8px 12px -8px rgba(0,0,0,.6); }
+.fe[data-page="fedwatch"] .bar3 i { position:relative; font-size:12px; color:#140b2c;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 46%,rgba(0,0,0,.14)) !important; background-blend-mode:normal; }
+.fe[data-page="fedwatch"] .mini .bar3 { height:10px; }
+.fe[data-page="fedwatch"] .legend3 { font-weight:700; }
+.fe[data-page="fedwatch"] .hero .exp { color:#e6defc; }
+.fe[data-page="fedwatch"] .live { color:var(--live); text-shadow:0 0 12px rgba(61,220,132,.6); }
+.fe[data-page="fedwatch"] .minis { gap:8px; margin-bottom:12px; }
+.fe[data-page="fedwatch"] .mini { border-radius:18px; padding:12px 14px; border-color:rgba(196,178,255,.3); background:linear-gradient(180deg,rgba(30,20,72,.9),rgba(11,7,30,.9)); box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 14px 30px -22px #000; }
+.fe[data-page="fedwatch"] .mini .v { font-family:var(--disp); font-weight:400; font-size:27px; letter-spacing:0; text-shadow:0 0 16px currentColor; }
+.fe[data-page="fedwatch"] .lvl .name { font-family:var(--disp); font-weight:400; font-size:36px; letter-spacing:0; }
+.fe[data-page="fedwatch"] .lvl .rate { font-family:var(--disp); font-weight:400; font-size:24px; }
+.fe[data-page="fedwatch"] .thermo { height:30px; border-radius:15px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+.fe[data-page="fedwatch"] .thermo .seg { background-image:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 48%,rgba(0,0,0,.2)); color:#140b2c; font-weight:800; }
+.fe[data-page="fedwatch"] .thermo .seg:first-child { border-radius:15px 0 0 15px; } .fe[data-page="fedwatch"] .thermo .seg:last-child { border-radius:0 15px 15px 0; }
+.fe[data-page="fedwatch"] .bands div { border-radius:12px; padding:8px 10px; }
+.fe[data-page="fedwatch"] .bands div.on { box-shadow:0 0 22px -6px var(--bc), inset 0 0 0 1px var(--bc); }
+.fe[data-page="fedwatch"] table.mx td { border-radius:9px; box-shadow:inset 0 1px 0 rgba(255,255,255,.12); }
+.fe[data-page="fedwatch"] table.mx td[style*="94,200,242"] { box-shadow:0 0 16px -2px rgba(94,200,242,.75), inset 0 1px 0 rgba(255,255,255,.35); font-weight:800; }
+.fe[data-page="fedwatch"] table.mx td.md { box-shadow:none; }
+.fe[data-page="fedwatch"] table.fut td { color:var(--gold); }
+.fe[data-page="fedwatch"] .fwc .v { font-size:26px; color:var(--gold); text-shadow:0 0 16px rgba(255,209,102,.45); }
+.fe[data-page="fedwatch"] .s10 li { padding:9px 0; border-bottom-color:rgba(196,178,255,.14); }
+.fe[data-page="fedwatch"] .s10 b { align-self:start; justify-self:start; padding:3px 9px; border-radius:999px; font-size:12px; color:#1a1030; background:var(--gold); box-shadow:0 0 14px -3px rgba(255,209,102,.8); }
+.fe[data-page="fedwatch"] .s10 li:nth-child(4n+2) b { background:#ff8fc9; box-shadow:0 0 14px -3px rgba(255,95,183,.8); }
+.fe[data-page="fedwatch"] .s10 li:nth-child(4n+3) b { background:#7ff0ff; box-shadow:0 0 14px -3px rgba(69,232,255,.8); }
+.fe[data-page="fedwatch"] .s10 li:nth-child(4n+4) b { background:#b9a6ff; box-shadow:0 0 14px -3px rgba(164,139,255,.8); }
+.fe[data-page="fedwatch"] .blkw a { border-color:rgba(196,178,255,.34); background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03)); box-shadow:inset 0 1px 0 rgba(255,255,255,.2); }
+.fe[data-page="fedwatch"] .blkw a:first-child { border-color:transparent; color:#1a1030; background:var(--foil) 0 0/200% 100%; box-shadow:0 0 20px -4px rgba(255,209,102,.8); }
+.fe[data-page="fedwatch"] .blkw a:first-child i { color:#3a2a5e; }
+
+/* ══════════ S&P 반반형 진입탈출선 · 반반형 ══════════ */
+/* 진입탈출선의 큰 상자는 지금 상태의 색(--hc: 투자 중 초록 / 대기 빨강 …)을 유리에 그대로 물들인다 */
+.fe[data-page="spband"] .fe-show { box-shadow:0 26px 60px -34px #000, 0 0 60px -20px var(--hc), 0 0 34px -18px var(--gold); }
+.fe[data-page="spband"] .fe-show::after { background:radial-gradient(120% 120% at 0% 0%,var(--hg2),transparent 58%), radial-gradient(100% 90% at 100% 100%,var(--hg),transparent 62%), linear-gradient(180deg,#170f3a,#0a0620); opacity:1; }
+.fe[data-page="spband"] .fe-show .big { font-size:40px; }
+.fe[data-page="spband"] .days b { font-family:var(--disp); font-weight:400; font-size:24px; }
+.fe[data-page="spband"] .gauge { height:16px; border-radius:8px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
+.fe[data-page="banban"] .now.fe-show .big { font-size:34px; }
+.fe .rb { border-radius:14px; } .fe .rb .cd .n { font-family:var(--disp); font-weight:400; }
+
+/* ══════════ 공포·탐욕 ══════════ */
+.fe .score { font-family:var(--disp); font-weight:400 !important; letter-spacing:0; text-shadow:0 0 26px currentColor; }
+.fe .gauge { box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
+
+/* ── 넓은 화면 ── */
+@media (min-width:700px) {
+  .fe .wrap { padding:0 12px 28px; }
+  .fe header { padding:104px 8px 14px; }
+  .fe header h1 { font-size:44px; }
+  .fe header h1.fe-sys { font-size:38px; }
+  .fe header .date { order:2; flex-basis:auto; align-self:flex-end; padding-bottom:7px; }
+  .fe header .right { order:3; }
+  .fe .wrap > :not(header):not(.panel) { margin-left:8px; margin-right:8px; }
+  .fe .panel { margin:0 0 14px; }
+  .fe .wrap > .fe-show { margin-left:0; margin-right:0; margin-bottom:14px; }
+  .fe .wrap > .fe-jump { padding:2px 8px 14px; }
+  .fe[data-page="fedwatch"] .bigp .v { font-size:92px; }
+}
+
+/* ── 움직임을 줄여 달라고 한 기기 ── */
+@media (prefers-reduced-motion:reduce) {
+  .fe[data-page="fedwatch"] .bigp .v, .fe[data-page="fedwatch"] .cd div:last-child b, .fe header h1, .fe header h1::before, .fe header h1::after, .fe .panel > h2:first-child::before, .fe div.sum.fe-wait, .fe.fe-in .wrap > *, .fe div.sum.fe-land, .fe .fe-draw,
+  .fe .wrap > .panel.fe-pop, .fe .gauge .pin, .fe .gauge .mark, .fe .track .mark, .fe .panel.fe-flash, .fe .fe-chip { animation:none !important; }
+  .fe header h1::before, .fe header h1::after { opacity:.9; transform:none; }
+  .fe .fe-run { display:none !important; }
+  .fe .fe-draw { -webkit-mask-image:none; mask-image:none; }
+  .fe .fe-veil { opacity:1; } .fe .fe-hide { opacity:1 !important; }
+  .fe div.sum.fe-wait { color:inherit; background:none; }
+  .fe .fe-od { color:inherit; } .fe .fe-od::after { display:none; }
+}
