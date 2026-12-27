@@ -48,7 +48,7 @@ html.fe { --bg:#05040f; --panel:#130c30; --line:rgba(196,178,255,.2); --fg:#f8f5
 .fe .panel, .fe .fe-show { position:relative; isolation:isolate; overflow:hidden; border:0; background:none; }
 .fe .panel { margin:0 8px 12px; border-radius:22px; box-shadow:0 22px 46px -30px #000, 0 0 40px -22px var(--acc); }
 .fe .panel::before, .fe .fe-show::before { content:""; position:absolute; left:0; top:0; right:0; bottom:0; z-index:-3; pointer-events:none; border-radius:inherit;
-  background:linear-gradient(135deg,rgba(255,95,183,.75),rgba(255,224,102,.55) 22%,rgba(255,255,255,.14) 42%,rgba(255,255,255,.08) 60%,rgba(69,232,255,.6) 82%,rgba(164,139,255,.8)); opacity:.62; transition:opacity .5s; }
+  background:linear-gradient(135deg,rgba(255,95,183,.75),rgba(255,224,102,.55) 22%,rgba(255,255,255,.14) 42%,rgba(255,255,255,.08) 60%,rgba(69,232,255,.6) 82%,rgba(164,139,255,.8)); opacity:.5; transition:opacity .5s; }
 .fe .panel::after, .fe .fe-show::after { content:""; position:absolute; left:1.5px; top:1.5px; right:1.5px; bottom:1.5px; z-index:-2; pointer-events:none; border-radius:20.5px; animation:none;
   background:linear-gradient(180deg,rgba(27,18,64,.9),rgba(11,7,30,.9) 38%,rgba(9,6,24,.92)); }
 /* 그래프가 든 칸은 유리를 불투명하게: 그래프 뒤로는 하늘(불꽃놀이)이 비치지 않는다 */
@@ -112,6 +112,10 @@ html.fe:not([data-page="fedwatch"]) .dn, html.fe:not([data-page="fedwatch"]) .ho
 .fe input[type=number]:focus, .fe input[type=text]:focus, .fe select:focus { border-color:var(--gold); outline:none; box-shadow:0 0 0 3px rgba(255,209,102,.22); }
 .fe select option { color:#f8f5ff; background:#150d38; }
 
+/* 절세 계산기: 입력칸을 칸 너비에 맞춘다(좁은 화면에서 오른쪽 입력칸이 잘려 보이지 않던 것) */
+.fe[data-page="tax"] .calc label { min-width:0; }
+.fe[data-page="tax"] .calc input, .fe[data-page="tax"] .calc select { width:100%; min-width:0; box-sizing:border-box; }
+
 /* ── 표 ── */
 .fe th { color:var(--muted); }
 .fe table.t tr.me td { color:var(--gold); text-shadow:0 0 12px rgba(255,209,102,.4); }
@@ -170,7 +174,8 @@ html.fe:not([data-page="fedwatch"]) .dn, html.fe:not([data-page="fedwatch"]) .ho
 .fe .panel.fe-fold .fe-fold-b svg { transform:rotate(-90deg); }
 .fe .panel.fe-fold > :not(h2):not(.fe-run) { display:none !important; }
 .fe .panel.fe-fold > h2::after { display:none; }
-.fe .wrap > .fe-jump { display:flex; gap:6px; margin:0; padding:2px 12px 14px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
+.fe .wrap > .fe-jump { display:flex; gap:6px; margin:0; padding:2px 24px 14px 12px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); }   /* 오른쪽 끝이 흐려진다 = 옆으로 더 있다 */
 .fe .fe-jump::-webkit-scrollbar { display:none; }
 .fe .fe-jump button { flex:none; display:inline-flex; align-items:center; gap:6px; padding:7px 13px 7px 10px; border:0; border-radius:999px; font:inherit; font-size:12.5px; font-weight:800; color:#f8f5ff; white-space:nowrap; cursor:pointer;
   background:linear-gradient(180deg,rgba(40,28,92,.78),rgba(14,9,36,.8)); box-shadow:inset 0 0 0 1px rgba(196,178,255,.38), inset 0 1px 0 rgba(255,255,255,.22); -webkit-appearance:none; appearance:none; transition:transform .1s; }
@@ -239,6 +244,12 @@ html.fe:not([data-page="fedwatch"]) .dn, html.fe:not([data-page="fedwatch"]) .ho
 .fe[data-page="fedwatch"] table.mx td { border-radius:9px; box-shadow:inset 0 1px 0 rgba(255,255,255,.12); }
 .fe[data-page="fedwatch"] table.mx td[style*="94,200,242"] { box-shadow:0 0 16px -2px rgba(94,200,242,.75), inset 0 1px 0 rgba(255,255,255,.35); font-weight:800; }
 .fe[data-page="fedwatch"] table.mx td.md { box-shadow:none; }
+/* 확률표를 옆으로 밀어 봐도 회의 날짜(첫 칸)는 제자리에 남는다 */
+.fe[data-page="fedwatch"] table.mx td.md, .fe[data-page="fedwatch"] table.mx tr > th:first-child { position:-webkit-sticky; position:sticky; left:0; z-index:1; border-radius:0; background:#0f0c27;
+  box-shadow:0 -2px 0 #0f0c27, 0 2px 0 #0f0c27; }
+/* 교차 확인 표: 날짜가 두 줄로 꺾이지 않게(머리글은 두 줄을 허용해 자리를 낸다) */
+.fe[data-page="fedwatch"] #cross th { white-space:normal; word-break:keep-all; line-height:1.3; vertical-align:bottom; }
+.fe[data-page="fedwatch"] #cross td:first-child { white-space:nowrap; }
 .fe[data-page="fedwatch"] table.fut td { color:var(--gold); }
 .fe[data-page="fedwatch"] .fwc .v { font-size:26px; color:var(--gold); text-shadow:0 0 16px rgba(255,209,102,.45); }
 .fe[data-page="fedwatch"] .s10 li { padding:9px 0; border-bottom-color:rgba(196,178,255,.14); }
@@ -275,7 +286,7 @@ html.fe:not([data-page="fedwatch"]) .dn, html.fe:not([data-page="fedwatch"]) .ho
   .fe .wrap > :not(header):not(.panel) { margin-left:8px; margin-right:8px; }
   .fe .panel { margin:0 0 14px; }
   .fe .wrap > .fe-show { margin-left:0; margin-right:0; margin-bottom:14px; }
-  .fe .wrap > .fe-jump { padding:2px 8px 14px; }
+  .fe .wrap > .fe-jump { padding:2px 24px 14px 8px; }
   .fe[data-page="fedwatch"] .bigp .v { font-size:92px; }
 }
 

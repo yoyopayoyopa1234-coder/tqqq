@@ -1,5 +1,5 @@
 /* festa.css — "페스타" 화면의 껍데기(위 시세 줄 · 화면 고르기 · 아래 탭). 뼈대는 ../neon/ 과 같고, 겉모습을 '축제의 밤하늘'로 새로 짰다.
-   · 하늘(.sky): 오로라(#au, WebGL) + 지평선의 불빛(.hz) + 불꽃놀이·반짝임(#fx) — 그림은 festa.js 가 그린다
+   · 하늘(.sky): 별밭(#st) + 오로라(#au, WebGL) + 지평선의 불빛(.hz) + 불꽃놀이·반짝임(#fx) — 그림은 festa.js 가 그린다
    · --acc = 화면마다 다른 색, --hot = 이 화면 종목의 오늘 등락 색(오름 초록 / 내림 빨강), --mood = 공포·탐욕 색, --gold = 금빛(강조)
    글자: 한글 본문 = 기기 고딕, 영문·숫자 = Gabarito(FE Num), 큰 제목·종목 이름 = Black Han Sans(FE Disp) */
 
@@ -29,6 +29,7 @@ html.sh { --bg:#05040f; --line:rgba(196,178,255,.24); --fg:#f8f5ff; --muted:#b6a
 .sky { position:fixed; left:0; top:0; right:0; bottom:0; overflow:hidden; pointer-events:none; z-index:0;
   background:radial-gradient(130% 70% at 50% -8%,#24146a 0%,#0f0836 42%,#05040f 100%); }
 .sky canvas { position:absolute; left:0; top:0; width:100%; height:100%; }
+.sky #st { height:auto; }   /* 별밭: 높이는 festa.js 가 넉넉히 정해 둔다(주소창이 접혀도 별이 늘어나지 않게) */
 .sky .hz { position:absolute; left:-20%; right:-20%; bottom:-18vh; height:52vh;
   background:radial-gradient(60% 100% at 30% 100%,color-mix(in srgb,var(--mood) 46%,transparent),transparent 70%), radial-gradient(55% 90% at 78% 100%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 72%); opacity:.7; }
 /* 오로라를 그릴 수 없는 기기: 떠다니는 빛 세 덩이로 대신한다 */
@@ -97,10 +98,27 @@ html.sh { --bg:#05040f; --line:rgba(196,178,255,.24); --fg:#f8f5ff; --muted:#b6a
 .card .meter i { position:absolute; top:-5px; width:5px; height:17px; margin-left:-2.5px; border-radius:3px; background:#fff; box-shadow:0 0 0 2px var(--bg), 0 0 10px #fff; left:50%; transition:left .9s cubic-bezier(.2,1.5,.3,1) .3s; }
 .sheet-note { margin:8px 14px 6px; font-size:11.5px; color:var(--muted); }
 
-/* ── 이 묶음의 화면 고르기 ── */
-.sub { position:-webkit-sticky; position:sticky; top:0; z-index:60; background:rgba(8,5,26,.6);
+/* ── 이 묶음의 화면 고르기(늘 화면 위에 붙어 있는 줄). 오른쪽 끝 = 불꽃놀이 끄기·켜기 ── */
+.sub { position:-webkit-sticky; position:sticky; top:0; z-index:60; display:flex; align-items:center; background:rgba(8,5,26,.6);
   -webkit-backdrop-filter:saturate(1.8) blur(16px); backdrop-filter:saturate(1.8) blur(16px); }
-.sub-in { position:relative; display:flex; align-items:center; gap:6px; height:52px; padding:0 10px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
+.sub-in { position:relative; z-index:1; flex:1 1 0; min-width:0; display:flex; align-items:center; gap:6px; height:52px; padding:0 14px 0 10px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent); }
+.sub-in.sc { -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent); mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent); }
+.fxt { position:relative; z-index:1; flex:none; display:grid; place-items:center; width:36px; height:36px; margin:0 10px 0 2px; border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03)); box-shadow:inset 0 0 0 1px rgba(196,178,255,.32), 0 0 16px -6px var(--gold); transition:transform .12s; }
+.fxt[hidden] { display:none; }
+.fxt:focus-visible { border-radius:50%; }
+.fxt:active { transform:scale(.88); }
+.fxt svg { width:21px; height:21px; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.fxt .ry { stroke:var(--gold); filter:drop-shadow(0 0 4px rgba(255,209,102,.95)); transition:stroke .2s; }
+.fxt .sk { stroke:#120b30; stroke-width:5; opacity:0; } .fxt .sl { stroke:#f3eeff; stroke-width:2; opacity:0; }
+.fxt.off { box-shadow:inset 0 0 0 1px rgba(196,178,255,.22); }
+.fxt.off .ry { stroke:#8f86b8; filter:none; } .fxt.off .sk, .fxt.off .sl { opacity:1; }
+.fxt.pop svg { animation:ic-pop .55s cubic-bezier(.2,1.7,.4,1); }
+/* 불꽃이 터지면 그 빛이 이 줄의 아래 가장자리에 닿는다(festa.js 가 색·자리를 넣고 한 번 밝혔다 끈다) */
+.sub .lit { position:absolute; left:0; top:0; right:0; bottom:0; pointer-events:none; opacity:0;
+  background:linear-gradient(90deg,transparent,rgb(var(--lit,255 209 102) / .95) var(--lx,50%),transparent) 0 100%/100% 2px no-repeat,
+    radial-gradient(48% 135% at var(--lx,50%) 100%,rgb(var(--lit,255 209 102) / .5),rgb(var(--lit,255 209 102) / .1) 55%,transparent 80%); }
 .sub-in::-webkit-scrollbar { display:none; }
 .sub a { position:relative; z-index:1; flex:none; display:flex; align-items:center; height:36px; padding:0 15px; border-radius:999px; white-space:nowrap;
   font-size:14px; font-weight:800; color:#ddd5f7; text-decoration:none; background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)); box-shadow:inset 0 0 0 1px rgba(196,178,255,.26); transition:color .2s; }
@@ -150,6 +168,10 @@ body[data-busy] .sub .bar { opacity:1; }
   -webkit-backdrop-filter:saturate(1.8) blur(18px); backdrop-filter:saturate(1.8) blur(18px); transition:transform .36s cubic-bezier(.3,1.2,.3,1); }
 @keyframes dock { to { background-position:0 0, -300% 0; } }
 .tabs.away { transform:translate3d(0,150%,0); }
+/* 불꽃이 터지면 그 빛이 선반의 테두리에 닿는다 */
+.tabs .lit { position:absolute; left:-1.5px; top:-1.5px; right:-1.5px; bottom:-1.5px; border-radius:24px; pointer-events:none; opacity:0;
+  background:radial-gradient(52% 150% at var(--lx,50%) 0,rgb(var(--lit,255 209 102) / .42),transparent 76%);
+  box-shadow:inset 0 0 0 1.5px rgb(var(--lit,255 209 102) / .95), 0 0 28px -4px rgb(var(--lit,255 209 102) / .85); }
 .tabs .blob { position:absolute; left:4px; top:7px; width:calc((100% - 8px) / 4); height:47px; pointer-events:none; transform:translate3d(calc(var(--i,0) * 100%),0,0);
   transition:transform .5s cubic-bezier(.2,1.5,.3,1); }
 .tabs .blob::after { content:""; position:absolute; left:50%; top:0; width:74px; height:47px; margin-left:-37px; border-radius:17px;

@@ -1,7 +1,8 @@
 /* festa.js — "페스타" 화면.
    원래 화면(../*.html)을 그대로 불러와(같은 주소의 iframe) 겉모습(page.css)을 입힌다. 계산·자료는 원래 화면의 것 그대로이고, 뼈대(길 찾기·시세 띠·장 시간)는 ../neon/ 과 같다.
-   달라진 것은 겉과 연출: 밤하늘에 오로라가 흐르고(WebGL), 불꽃놀이가 이 화면 종목의 오늘 등락을 따라 터진다
+   달라진 것은 겉과 연출: 별이 뜬 밤하늘에 오로라가 흐르고(WebGL), 불꽃놀이가 이 화면 종목의 오늘 등락을 따라 터진다
    (오르면 아래에서 쏘아 올려 터지고, 내리면 위에서 별똥별이 떨어진다 · 많이 움직인 날일수록 자주 · '신호 ON'이 켜진 화면은 금빛).
+   한 발이 터질 때마다 그 빛이 화면 이름 줄·아래 탭의 가장자리와 큰 제목에 한 번 닿는다.
    그래프 위에는 아무 효과도 올리지 않는다(끝점의 깜빡이는 점·훑는 빛 없음). 맨 위 계기판 카드도 만들지 않는다. */
 (function () {
   'use strict';
@@ -17,7 +18,8 @@
 
   /* ───────── 0. 하늘: 오로라(WebGL, 낮은 해상도로 그려 늘린다) + 불꽃놀이(2D 캔버스) ───────── */
   var Sky = (function () {
-    /* 오로라 — 빛의 띠 넷. 띠 색 = (이 화면의 색, 오늘 등락 색, 공포·탐욕 색)에 무지갯빛을 섞는다 */
+    /* 오로라 — 빛의 띠 넷. 맨 위 띠는 보랏빛, 그 아래로 (이 화면의 색 · 오늘 등락 색 · 공포·탐욕 색) 띠가 흐르고 무지갯빛이 섞인다.
+       위쪽이 밝고 아래로 갈수록 어두워져서, 글을 읽는 자리(화면 아래쪽)는 차분하다 */
     var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     var FS = [
       '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
@@ -25,32 +27,32 @@
       'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
       'float vn(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),u.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),u.x),u.y);}',
       'float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.02+vec2(3.1,1.7);a*=.5;}return s;}',
-      'vec3 rib(vec2 uv,float sd,vec3 col,float base,float amp,float sp,float tilt){',
+      'vec3 rib(vec2 uv,float sd,vec3 col,float base,float amp,float sp,float tilt,float mixi){',
       '  float x=uv.x*2.2+sd;',
       '  float w=fbm(vec2(x*.75+uT*sp,sd*1.7+uT*sp*.6));',
-      '  float yc=base+(w-.5)*amp+.05*sin(x*2.3+uT*sp*3.+sd)+(uv.x-.3)*tilt;',
+      '  float yc=base+(w-.5)*amp+.05*sin(x*2.3+uT*sp*3.+sd)+.018*sin(x*8.7-uT*sp*5.+sd*3.)+(uv.x-.3)*tilt;',
       '  float d=uv.y-yc;',
       '  float edge=exp(-abs(d)*24.);',
       '  float veil=smoothstep(-.02,.025,d)*exp(-max(d,0.)*3.4);',
-      '  float ray=vn(vec2(x*13.+uT*.3,sd*5.+uT*.07));ray=mix(.34,1.,ray*ray);',
+      '  float ray=vn(vec2(x*13.+uT*.3,sd*5.+uT*.07));ray=mix(.26,1.,ray*ray)*mix(.74,1.,vn(vec2(x*36.-uT*.21,sd*9.)));',
       '  float I=edge*.6+veil*ray*.95;',
       '  vec3 iri=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+x*.3+uT*.018+sd*.21));',
-      '  vec3 c=mix(col,iri,.38+.4*clamp(d*2.2,0.,1.));',
+      '  vec3 c=mix(col,iri,mixi+.3*clamp(d*2.2,0.,1.));',
       '  return c*I;',
       '}',
       'void main(){',
       '  vec2 uv=gl_FragCoord.xy/uR;float asp=uR.x/uR.y;uv.x*=min(asp,1.6);',
       '  vec3 col=vec3(0.);',
-      '  col+=rib(uv,1.3,uA,.52,.34,.035,.22);',
-      '  col+=rib(uv,4.7,vec3(.78,.42,1.),.78,.26,.028,-.30)*.9;',
-      '  col+=rib(uv,8.9,uB,.34,.28,.022,.12);',
-      '  col+=rib(uv,13.1,uC,.16,.22,.026,-.16)*.75;',
-      '  col*=smoothstep(-.12,.42,uv.y)*.88+.12;',
+      '  col+=rib(uv,4.7,vec3(.72,.36,1.),.80,.26,.028,-.30,.42);',
+      '  col+=rib(uv,1.3,uA,.60,.32,.035,.22,.36)*.85;',
+      '  col+=rib(uv,8.9,uB,.42,.24,.022,.12,.30)*.55;',
+      '  col+=rib(uv,13.1,uC,.22,.20,.026,-.16,.40)*.5;',
+      '  col*=smoothstep(.02,.78,uv.y)*.92+.08;',
       '  col=1.-exp(-col*uK);',
       '  float a=max(col.r,max(col.g,col.b));',
       '  gl_FragColor=vec4(col,a);',
       '}'].join('\n');
-    var AU = { ok: false, gl: null, cv: null, t0: Math.random() * 600, last: 0, col: [[0.64, 0.55, 1], [0.27, 0.91, 1], [1, 0.37, 0.72]], cur: null, k: 0.8 };
+    var AU = { ok: false, gl: null, cv: null, t0: Math.random() * 600, last: 0, col: [[0.64, 0.55, 1], [0.27, 0.91, 1], [1, 0.37, 0.72]], cur: null, k: 0.72 };
     function auInit(cv) {
       AU.cv = cv; var gl = null;
       try { gl = cv.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'low-power' }); } catch (e) {}
@@ -79,14 +81,15 @@
     }
 
     /* 불꽃놀이 */
-    var FX = { cv: null, c: null, w: 0, h: 0, dpr: 1, u: 1, P: [], R: [], F: [], dust: [], spr: {}, star: {}, dir: 0, mag: 0.4, gold: false, next: 0, q: 1, on: true, slow: 0, n: 0, raf: 0, last: 0 };
-    var WHITE = [255, 255, 255], GOLD = [255, 209, 102], GOLD2 = [255, 170, 60];
+    var FX = { cv: null, c: null, st: null, stw: 0, w: 0, h: 0, dpr: 1, u: 1, P: [], R: [], F: [], dust: [], spr: {}, star: {}, dir: 0, mag: 0.4, gold: false, next: 0, q: 1, on: true, slow: 0, n: 0, raf: 0, last: 0, sc: 0, avoid: null, heard: null };
+    var WHITE = [255, 255, 255], GOLD = [255, 209, 102], GOLD2 = [255, 170, 60], SILVER = [226, 236, 255];
     var PAL = {
       up: [[43, 245, 160], [255, 214, 110], [69, 232, 255], [181, 255, 107]],
       dn: [[255, 77, 115], [255, 95, 183], [255, 146, 72], [255, 190, 120]],
       any: [[255, 95, 183], [255, 209, 102], [69, 232, 255], [164, 139, 255], [157, 255, 138], [255, 146, 72]],
       gold: [[255, 209, 102], [255, 236, 170], [255, 170, 60], [255, 255, 255]]
     };
+    try { var mem = navigator.deviceMemory; if (mem && mem <= 3) FX.q = 0.7; } catch (e) {}   // 메모리가 적은 기기: 처음부터 불꽃 알갱이를 줄인다(그 밖에는 실제로 느릴 때만 줄인다)
     function glow(rgb) {                                   // 둥근 빛 번짐
       var k = rgb.join(','); if (FX.spr[k]) return FX.spr[k];
       var c = D.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -113,38 +116,95 @@
     function pick(a) { return a[(Math.random() * a.length) | 0]; }
     function palette() { return FX.gold ? PAL.gold : FX.dir > 0 ? PAL.up : FX.dir < 0 ? PAL.dn : PAL.any; }
 
-    function burst(x, y, o) {
-      o = o || {}; var u = FX.u, kind = o.kind || pick(['peony', 'peony', 'double', 'shift', 'ring', 'willow']), pal = o.pal || palette();
-      var cA = o.col || pick(pal), cB = pick(pal), S = (o.speed || rnd(285, 350)) * u, n = Math.round((o.n || (kind === 'ring' ? 54 : kind === 'double' ? 104 : 86)) * Math.pow(u, 0.5) * FX.q), i, th, uu, s, dx, dy, sp;
-      var tiltA = rnd(0, 3.14), sq = rnd(0.3, 0.6), wl = kind === 'willow';
-      if (wl) { cA = FX.dir < 0 && !FX.gold ? cA : GOLD; S *= 0.72; }
-      if (kind === 'shift') for (i = 0; i < 4 && cB === cA; i++) cB = pick(pal);
+    /* 한 겹의 별들: 공 모양(앞에서 본 모습) 또는 고리 모양으로 퍼진다 */
+    function layer(x, y, o) {
+      var u = FX.u, n = Math.max(6, Math.round(o.n)), i, th, uu, s, dx, dy, sp, ta = rnd(0, 3.14), sq = rnd(0.3, 0.6);
       for (i = 0; i < n; i++) {
         th = Math.random() * 6.2832;
-        if (kind === 'ring') { var ex = Math.cos(th), ey = Math.sin(th) * sq; dx = ex * Math.cos(tiltA) - ey * Math.sin(tiltA); dy = ex * Math.sin(tiltA) + ey * Math.cos(tiltA); }
-        else { uu = Math.random() * 2 - 1; s = Math.sqrt(1 - uu * uu); dx = s * Math.cos(th); dy = s * Math.sin(th); }   // 공 모양으로 퍼지는 것을 앞에서 본 모습
-        sp = S * rnd(0.94, 1.06);
-        var inner = kind === 'double' && i % 3 === 0;
-        FX.P.push({ t: 0, x: x, y: y, vx: dx * sp * (inner ? 0.5 : 1) + (o.vx || 0), vy: dy * sp * (inner ? 0.5 : 1) + (o.vy || 0), life: 0, max: (wl ? rnd(2.1, 2.8) : rnd(1.35, 1.95)) * (o.life || 1),
-          r: (wl ? 1.5 : 2.1) * Math.sqrt(u) * (o.r || 1), c: inner ? cB : cA, c2: kind === 'shift' ? cB : null, drag: wl ? 0.972 : 0.958, g: (wl ? 110 : 58) * u, tl: wl ? 0.16 : 0.1, tw: kind !== 'ring' && Math.random() < 0.6, sh: wl ? 0.2 : 0.09 });
+        if (o.ring) { th = (i + rnd(-0.2, 0.2)) / n * 6.2832; var ex = Math.cos(th), ey = Math.sin(th) * sq; dx = ex * Math.cos(ta) - ey * Math.sin(ta); dy = ex * Math.sin(ta) + ey * Math.cos(ta); }
+        else if (o.even) { th = (i + rnd(-0.25, 0.25)) / n * 6.2832; dx = Math.cos(th); dy = Math.sin(th); }                // 야자수: 고르게 벌어지는 굵은 줄기
+        else { uu = Math.random() * 2 - 1; s = Math.sqrt(1 - uu * uu); dx = s * Math.cos(th); dy = s * Math.sin(th); }
+        sp = o.S * (o.ring ? rnd(0.985, 1.015) : rnd(0.94, 1.06));
+        FX.P.push({ t: 0, x: x, y: y, vx: dx * sp + (o.vx || 0), vy: dy * sp + (o.vy || 0), life: 0, max: rnd(1.35, 1.95) * (o.life || 1), r: 2.1 * Math.sqrt(u) * (o.r || 1), c: o.c, c2: o.c2 || null,
+          drag: o.drag || 0.958, g: (o.g || 58) * u, tl: o.tl || 0.12, tw: o.tw == null ? Math.random() < 0.6 : o.tw, sh: o.sh == null ? 0.09 : o.sh, x4: o.x4 || 0, st: o.st || 0, ck: o.ck || 0, ph: Math.random() });
       }
-      FX.F.push({ x: x, y: y, life: 0, max: 0.42, r: S * 0.9, c: cA });                              // 터지는 순간의 섬광
     }
+    /* 불꽃 한 발이 터진다. 모양: 모란·국화·이중·색바꿈·고리(토성)·버들·야자수·갈래꽃·반짝이·탁탁이. z = 크기 */
+    var KINDS = ['peony', 'peony', 'chrys', 'double', 'shift', 'ring', 'willow', 'palm', 'cross', 'strobe', 'crackle'];
+    function burst(x, y, o) {
+      o = o || {}; var u = FX.u, kind = o.kind || pick(KINDS), pal = o.pal || palette(), z = o.z || 1, i;
+      var cA = o.col || pick(pal), cB = pick(pal); for (i = 0; i < 4 && cB === cA; i++) cB = pick(pal);
+      var S = (o.speed || rnd(285, 345)) * u * z, q = FX.q * Math.pow(u, 0.5) * (z > 1.1 ? 1.15 : z < 0.9 ? 0.72 : 1) * (o.nk || 1), warm = FX.dir < 0 && !FX.gold ? cA : GOLD, b = { vx: o.vx, vy: o.vy };
+      function L(p) { p.vx = b.vx; p.vy = b.vy; if (o.life) p.life = (p.life || 1) * o.life; layer(x, y, p); }
+      if (kind === 'ring') { L({ n: 46 * q, S: S, c: cA, ring: 1, tw: false, sh: 0.05 }); L({ n: 34 * q, S: S * 0.42, c: cB }); }
+      else if (kind === 'double') { L({ n: 76 * q, S: S, c: cA }); L({ n: 34 * q, S: S * 0.5, c: cB }); }
+      else if (kind === 'shift') L({ n: 86 * q, S: S, c: cA, c2: cB });
+      else if (kind === 'chrys') L({ n: 100 * q, S: S, c: cA, tl: 0.22, sh: 0.15, life: 1.12 });
+      else if (kind === 'willow') L({ n: 80 * q, S: S * 0.72, c: warm, drag: 0.972, g: 110, tl: 0.24, sh: 0.22, life: 1.5, r: 0.72 });
+      else if (kind === 'palm') { L({ n: 15, S: S * 0.96, c: warm, even: 1, drag: 0.968, g: 128, tl: 0.26, sh: 0.55, life: 1.35, r: 1.55, tw: false }); L({ n: 18 * q, S: S * 0.3, c: SILVER, life: 0.6 }); }
+      else if (kind === 'cross') L({ n: 30 * q, S: S * 1.02, c: cA, x4: 1, life: 0.95, tw: false, sh: 0.06, tl: 0.16, r: 1.15 });
+      else if (kind === 'strobe') { L({ n: 70 * q, S: S * 1.12, c: SILVER, st: 1, drag: 0.94, g: 16, life: 1.6, tw: false, sh: 0 }); L({ n: 18 * q, S: S * 0.5, c: cA, life: 0.7 }); }
+      else if (kind === 'crackle') L({ n: 78 * q, S: S, c: cA, ck: 1 });
+      else L({ n: 86 * q, S: S, c: cA });
+      FX.F.push({ x: x, y: y, life: 0, max: 0.4, r: S * 0.62, c: cA });                              // 터지는 순간의 섬광
+      if (FX.heard && !o.quiet) { try { FX.heard(x, y, kind === 'willow' || kind === 'palm' ? warm : kind === 'strobe' ? SILVER : cA, z); } catch (e) {} }
+    }
+    function inAvoid(x, y) { var a = FX.avoid; return !!a && x > a.x0 - 44 && x < a.x1 + 44 && y > a.y0 - 44 && y < a.y1 + 70; }   // 제목 글자 바로 뒤는 피한다
     function launch(o) {
-      o = o || {}; var w = FX.w, h = FX.h, u = FX.u;
+      o = o || {}; var w = FX.w, h = FX.h, u = FX.u, z = o.z || (Math.random() < 0.16 ? 1.28 : Math.random() < 0.3 ? 0.74 : 1);
       if (!w) return;
+      var any = !!o.any || (!FX.gold && Math.random() < 0.2);   // 다섯 발에 한 발쯤은 오늘 등락 색이 아닌 무지개 색(방향은 그대로: 오르면 쏘아 올리고, 내리면 떨어진다)
       if (FX.dir < 0 && o.x == null) {                      // 내린 날: 위에서 별똥별이 비스듬히 떨어져 흩어진다
-        var ang = rnd(1.92, 2.2), sp = rnd(430, 560) * u, x0 = rnd(0.25, 1.15) * w, ty = rnd(0.42, 0.72) * h;
-        FX.R.push({ m: 1, x: x0, y: -20, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, ty: ty, c: pick(palette()), age: 0 });
+        var ang, sp = rnd(430, 560) * u, x0, ty, kk = 0;
+        do { ang = rnd(1.92, 2.2); x0 = rnd(0.3, 1.25) * w; ty = rnd(0.16, 0.4) * h; } while (inAvoid(x0 + Math.cos(ang) / Math.sin(ang) * (ty + 20), ty) && ++kk < 6);
+        FX.R.push({ m: 1, x: x0, y: -20, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, ty: ty, c: pick(any ? PAL.any : palette()), age: 0, z: z });
       } else {                                              // 오른 날(또는 등락을 모를 때, 손으로 쏠 때): 아래에서 쏘아 올려 위에서 터진다
-        var x = o.x != null ? o.x : rnd(0.12, 0.88) * w, y0 = h + 12, ty2 = o.y != null ? o.y : rnd(0.12, 0.4) * h, T = o.y != null ? clamp((y0 - ty2) / (900 * u), 0.35, 0.9) : rnd(0.85, 1.15), a = 2 * (y0 - ty2) / (T * T);
-        FX.R.push({ m: 0, x: x, y: y0, vx: o.x != null ? 0 : rnd(-26, 26) * u, vy: -a * T, a: a, T: T, age: 0, c: pick(o.any ? PAL.any : palette()), kind: o.kind, pal: o.any ? PAL.any : null });
+        var x = o.x, ty2 = o.y, k = 0;
+        if (x == null) do { x = rnd(0.1, 0.9) * w; ty2 = rnd(0.09, 0.34) * h; } while (inAvoid(x, ty2) && ++k < 6);
+        if (ty2 == null) ty2 = rnd(0.09, 0.3) * h;
+        var y0 = h + 12, T = o.y != null ? clamp((y0 - ty2) / (900 * u), 0.35, 0.9) : rnd(0.85, 1.15), a = 2 * (y0 - ty2) / (T * T);
+        FX.R.push({ m: 0, x: x, y: y0, vx: o.y != null ? 0 : rnd(-26, 26) * u, vy: -a * T, a: a, T: T, age: 0, c: pick(any ? PAL.any : palette()), kind: o.kind, pal: any ? PAL.any : null, z: z });
       }
     }
     function volley(n, o) { if (RM || !FX.on || D.hidden) return; n = n || 1; for (var i = 0; i < n; i++) (function (i) { setTimeout(function () { launch(o); kick(); }, i * rnd(140, 280)); })(i); }
+    /* 축포: 작은 것부터 차례로 올라가고 마지막에 큰 국화 한 발 */
+    function finale(n) {
+      if (RM || !FX.on || D.hidden) return; n = n || 5; var w = FX.w || W.innerWidth;
+      for (var i = 0; i < n; i++) (function (i) {
+        var last = i === n - 1;
+        setTimeout(function () {
+          if (FX.dir < 0) launch({ z: last ? 1.28 : 0.9 });
+          else launch({ x: w * (0.14 + 0.72 * ((0.31 + i * 0.618) % 1)), z: last ? 1.3 : i % 2 ? 0.76 : 1, kind: last ? 'chrys' : null });
+          kick();
+        }, i * 210 + (last ? 240 : 0));
+      })(i);
+    }
 
+    /* 별밭: 폭이 바뀔 때 한 번만 그린다(늘 같은 별자리). 높이는 넉넉히 잡아 두어서 주소창이 접히고 펴져도 별이 늘어나거나 튀지 않는다 */
+    function stars(w, h) {
+      var cv = FX.st; if (!cv || !cv.getContext || FX.stw === w) return; FX.stw = w;
+      var H = Math.round(clamp(Math.max(h * 1.2, (W.screen && W.screen.height) || 0), 640, 1500)), d = Math.min(2, W.devicePixelRatio || 1), c = cv.getContext('2d'), seed = 20261227;
+      function r() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+      cv.width = Math.round(w * d); cv.height = Math.round(H * d); cv.style.height = H + 'px'; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, H);
+      var ax = 0.02 * w, ay = 0.5 * H, bx = 0.98 * w, by = 0.05 * H, i, k, x, y, g;                 // 은하수가 지나는 비스듬한 길
+      for (i = 0; i < 5; i++) {                             // 은하수의 옅은 빛
+        k = (i + 0.5) / 5; x = ax + (bx - ax) * k; y = ay + (by - ay) * k; var rr = (0.2 + 0.1 * r()) * Math.max(w, 420);
+        g = c.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, 'rgba(168,150,255,.085)'); g.addColorStop(0.5, 'rgba(120,150,255,.04)'); g.addColorStop(1, 'rgba(120,150,255,0)');
+        c.fillStyle = g; c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+      }
+      var n = Math.round(clamp(w * H / 2500, 110, 640)), TINT = ['236,240,255', '236,240,255', '236,240,255', '255,238,206', '236,214,255', '190,226,255'];
+      for (i = 0; i < n; i++) {
+        if (r() < 0.4) { k = r(); var off = (r() + r() + r() - 1.5) * 0.11 * H; x = ax + (bx - ax) * k + off * 0.45; y = ay + (by - ay) * k + off; }   // 은하수 둘레에 더 촘촘히
+        else { x = r() * w; y = Math.pow(r(), 1.35) * H; }                                              // 위쪽 하늘일수록 별이 많다
+        var big = r(), rad = 0.4 + Math.pow(big, 5) * 1.05, al = (0.3 + 0.66 * r()) * (1 - 0.5 * clamp(y / H, 0, 1)), tint = TINT[(r() * TINT.length) | 0];
+        if (x < -2 || x > w + 2 || y < -2 || y > H + 2) continue;
+        if (big > 0.93) { g = c.createRadialGradient(x, y, 0, x, y, rad * 3.6); g.addColorStop(0, 'rgba(' + tint + ',' + (al * 0.34).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + tint + ',0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, rad * 3.6, 0, 6.2832); c.fill(); al = Math.min(1, al * 1.3); }
+        c.fillStyle = 'rgba(' + tint + ',' + al.toFixed(3) + ')'; c.beginPath(); c.arc(x, y, rad, 0, 6.2832); c.fill();
+      }
+    }
     function size() {
       var w = W.innerWidth, h = W.innerHeight, dpr = Math.min(w > 900 ? 1.25 : 1.5, W.devicePixelRatio || 1);
+      stars(w, h);
       if (FX.w !== w || FX.h !== h || FX.dpr !== dpr) {
         var neww = FX.w !== w; FX.w = w; FX.h = h; FX.dpr = dpr; FX.cv.width = Math.round(w * dpr); FX.cv.height = Math.round(h * dpr); FX.u = clamp(Math.min(w, h * 0.75) / 390, 0.8, 1.9);
         if (neww || !FX.dust.length) {                    // 떠다니는 반짝임은 폭이 바뀔 때만 새로 뿌린다(주소창이 접히고 펴질 때 튀지 않게)
@@ -155,11 +215,12 @@
     }
     function frame(now) {
       FX.raf = 0; if (D.hidden) return; FX.raf = requestAnimationFrame(frame);
-      var el = now - FX.last; if (el < 23) return;          // 초당 40장쯤이면 충분
+      var el = now - FX.last, busy = now - FX.sc < 170;     // 손가락으로 화면을 미는 동안에는 하늘을 뜸하게 그려서 스크롤이 먼저 부드럽게
+      if (el < (busy ? 45 : 23)) return;                    // 평소 초당 40장쯤, 스크롤 중에는 20장쯤
       var dt = Math.min(0.05, el / 1000); FX.last = now;
-      FX.slow = FX.slow * 0.94 + (el > 55 ? 1 : 0) * 0.06; if (FX.slow > 0.7 && FX.q > 0.6 && ++FX.n > 90) FX.q = 0.55;   // 느린 기기: 불꽃 수를 줄이고 오로라를 덜 자주 그린다
-      if (AU.ok && now - AU.last > (FX.q < 1 ? 100 : 45)) { AU.last = now; auDraw(now); }
-      size(); var c = FX.c, w = FX.w, h = FX.h, i, p, k;
+      if (!busy) { FX.slow = FX.slow * 0.94 + (el > 55 ? 1 : 0) * 0.06; if (FX.slow > 0.7 && FX.q > 0.6 && ++FX.n > 90) FX.q = 0.55; }   // 느린 기기: 불꽃 수를 줄이고 오로라를 덜 자주 그린다
+      if (AU.ok && !busy && now - AU.last > (FX.q < 0.6 ? 100 : 45)) { AU.last = now; auDraw(now); }
+      size(); var c = FX.c, w = FX.w, h = FX.h, i, p, k, j;
       c.setTransform(FX.dpr, 0, 0, FX.dpr, 0, 0); c.clearRect(0, 0, w, h); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
 
       /* 떠다니는 반짝임 */
@@ -174,7 +235,7 @@
       if (FX.on) {
         if (!FX.next) FX.next = now + 1400;
         if (now >= FX.next) {
-          var gap = (5200 - (5200 - 1500) * clamp(FX.mag / 4, 0, 1)) * rnd(0.6, 1.4) * (W.scrollY > 520 ? 1.9 : 1) / (FX.q < 1 ? 0.6 : 1);
+          var gap = (5200 - (5200 - 1500) * clamp(FX.mag / 4, 0, 1)) * rnd(0.6, 1.4) * (W.scrollY > 520 ? 1.9 : 1) / (FX.q < 0.6 ? 0.6 : 1);
           FX.next = now + gap; var nn = FX.mag > 2.5 ? 2 : 1; if (Math.random() < 0.25) nn++; for (i = 0; i < nn; i++) launch();
         }
       }
@@ -183,32 +244,45 @@
         var r = FX.R[i]; r.age += dt;
         if (r.m) {
           r.x += r.vx * dt; r.y += r.vy * dt;
-          var L = 96 * FX.u, hv = Math.sqrt(r.vx * r.vx + r.vy * r.vy), nx = r.vx / hv, ny = r.vy / hv, g = c.createLinearGradient(r.x, r.y, r.x - nx * L, r.y - ny * L);
+          var L = 96 * FX.u * r.z, hv = Math.sqrt(r.vx * r.vx + r.vy * r.vy), nx = r.vx / hv, ny = r.vy / hv, g = c.createLinearGradient(r.x, r.y, r.x - nx * L, r.y - ny * L);
           g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.25, 'rgba(' + r.c.join(',') + ',.7)'); g.addColorStop(1, 'rgba(' + r.c.join(',') + ',0)');
-          c.globalAlpha = 1; c.strokeStyle = g; c.lineWidth = 2.4 * Math.sqrt(FX.u); c.beginPath(); c.moveTo(r.x, r.y); c.lineTo(r.x - nx * L, r.y - ny * L); c.stroke();
+          c.globalAlpha = 1; c.strokeStyle = g; c.lineWidth = 2.4 * Math.sqrt(FX.u) * r.z; c.beginPath(); c.moveTo(r.x, r.y); c.lineTo(r.x - nx * L, r.y - ny * L); c.stroke();
           c.drawImage(glow(r.c), r.x - 13, r.y - 13, 26, 26);
           if (Math.random() < 0.6) FX.P.push({ t: 1, x: r.x, y: r.y, vx: -r.vx * 0.08 + rnd(-22, 22), vy: -r.vy * 0.08 + rnd(-22, 22), life: 0, max: rnd(0.3, 0.6), r: 1.1, c: r.c, drag: 0.94, g: 40 });
-          if (r.y >= r.ty || r.x < -60) { if (r.x > -40) burst(r.x, r.y, { n: 34, speed: 150, kind: 'peony', col: r.c, life: 0.85, vx: r.vx * 0.2, vy: r.vy * 0.2 }); FX.R.splice(i, 1); }
+          if (r.y >= r.ty || r.x < -60) { if (r.x > -40) burst(r.x, r.y, { speed: 160, kind: r.z > 1.1 ? 'willow' : 'peony', nk: 0.42, col: r.c, life: 0.85, vx: r.vx * 0.2, vy: r.vy * 0.2, z: r.z }); FX.R.splice(i, 1); }
         } else {
           r.vy += r.a * dt; r.x += (r.vx + Math.sin(r.age * 17) * 14) * dt; r.y += r.vy * dt;
           c.globalAlpha = 1; c.drawImage(glow(GOLD), r.x - 9, r.y - 9, 18, 18);
           for (k = 0; k < 2; k++) FX.P.push({ t: 1, x: r.x + rnd(-1.5, 1.5), y: r.y + rnd(0, 6), vx: rnd(-16, 16), vy: rnd(30, 95), life: 0, max: rnd(0.25, 0.55), r: 1, c: Math.random() < 0.5 ? GOLD : GOLD2, drag: 0.95, g: 60 });
-          if (r.age >= r.T || r.vy >= -18) { burst(r.x, r.y, { col: r.c, kind: r.kind, pal: r.pal }); FX.R.splice(i, 1); }
+          if (r.age >= r.T || r.vy >= -18) { burst(r.x, r.y, { col: r.c, kind: r.kind, pal: r.pal, z: r.z }); FX.R.splice(i, 1); }
         }
       }
       /* 섬광 */
       for (i = FX.F.length - 1; i >= 0; i--) {
         var f = FX.F[i]; f.life += dt; k = f.life / f.max; if (k >= 1) { FX.F.splice(i, 1); continue; }
-        c.globalAlpha = (1 - k) * (1 - k); var fr = f.r * (0.5 + 0.7 * k); c.drawImage(soft(f.c), f.x - fr, f.y - fr, fr * 2, fr * 2);
+        c.globalAlpha = (1 - k) * (1 - k) * 0.85; var fr = f.r * (0.5 + 0.7 * k); c.drawImage(soft(f.c), f.x - fr, f.y - fr, fr * 2, fr * 2);
       }
       /* 별(불꽃 알갱이) */
       if (FX.P.length > 900) FX.P.splice(0, FX.P.length - 900);
       var np = FX.P.length;
       for (i = np - 1; i >= 0; i--) {
-        p = FX.P[i]; p.life += dt; k = p.life / p.max; if (k >= 1) { FX.P.splice(i, 1); continue; }
+        p = FX.P[i]; p.life += dt; k = p.life / p.max;
+        if (k >= 1) {
+          if (p.ck && FX.P.length < 840) { for (j = 0; j < 5; j++) FX.P.push({ t: 2, x: p.x, y: p.y, vx: rnd(-170, 170), vy: rnd(-170, 170), life: 0, max: rnd(0.16, 0.36), r: 1, c: j % 2 ? GOLD : WHITE, drag: 0.88, g: 30 }); }   // 탁탁이: 꺼지면서 금빛 잔불이 튄다
+          FX.P.splice(i, 1); continue;
+        }
         var dg = Math.pow(p.drag, dt * 60); p.vx *= dg; p.vy = p.vy * dg + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
         if (p.t === 1) { c.globalAlpha = (1 - k) * 0.9; c.drawImage(glow(p.c), p.x - 3.4, p.y - 3.4, 6.8, 6.8); continue; }
+        if (p.t === 2) { c.globalAlpha = (1 - k) * (Math.random() < 0.7 ? 1 : 0.3); c.drawImage(glint(p.c), p.x - 6.5, p.y - 6.5, 13, 13); continue; }
+        if (p.x4 && k > 0.44) {                               // 갈래꽃: 날아가다 네 갈래로 갈라진다
+          var ba = Math.atan2(p.vy, p.vx) + 0.785, sv = rnd(105, 150) * FX.u;
+          for (j = 0; j < 4; j++) FX.P.push({ t: 0, x: p.x, y: p.y, vx: p.vx * 0.3 + Math.cos(ba + j * 1.5708) * sv, vy: p.vy * 0.3 + Math.sin(ba + j * 1.5708) * sv, life: 0, max: rnd(0.5, 0.75), r: p.r * 0.85, c: p.c, c2: null, drag: 0.95, g: 55 * FX.u, tl: 0.09, tw: true, sh: 0.04, x4: 0, st: 0, ck: 0, ph: 0 });
+          FX.F.push({ x: p.x, y: p.y, life: 0, max: 0.2, r: 26 * FX.u, c: p.c }); FX.P.splice(i, 1); continue;
+        }
         var al = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45; al = al * al * (3 - 2 * al);
+        if (p.st) {                                           // 반짝이: 제자리에 떠서 켜졌다 꺼졌다
+          al *= ((p.life * 7.5 + p.ph) % 1) < 0.5 ? 1 : 0.05; var sr = p.r * 6.2; c.globalAlpha = al; c.drawImage(glint(p.c), p.x - sr, p.y - sr, sr * 2, sr * 2); continue;
+        }
         if (p.tw && k > 0.6) al *= Math.random() < 0.55 ? 1 : 0.15;                                    // 끝에서 탁탁 튀며 반짝
         var col = k < 0.08 ? WHITE : p.c2 && k > 0.42 ? p.c2 : p.c, tl = p.life < p.tl ? p.life : p.tl, tx = p.x - p.vx * tl, ty3 = p.y - p.vy * tl, mx = (p.x + tx) / 2, my = (p.y + ty3) / 2;   // 꼬리는 지나온 길보다 길 수 없다
         c.strokeStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')'; c.lineWidth = p.r * (1.1 - 0.35 * k);
@@ -230,16 +304,19 @@
     W.addEventListener('resize', function () { if (RM) still(); });
 
     return {
-      init: function (au, fx) {
-        FX.cv = fx; FX.c = fx && fx.getContext ? fx.getContext('2d') : null;
+      init: function (au, fx, st) {
+        FX.cv = fx; FX.c = fx && fx.getContext ? fx.getContext('2d') : null; FX.st = st || null;
         var ok = au ? auInit(au) : false; root.classList.toggle('no-gl', !ok);
         if (RM) still(); else kick();
         return ok;
       },
       colors: function (a, b, m) { AU.col = [a, b, m].map(function (c) { return [c[0] / 255, c[1] / 255, c[2] / 255]; }); if (RM) still(); },
       market: function (c, gold) { FX.dir = c == null ? 0 : c >= 0 ? 1 : -1; FX.mag = c == null ? 0.4 : Math.min(4, Math.abs(c)); FX.gold = !!gold; },
-      volley: volley,
+      volley: volley, finale: finale,
       shoot: function (x, y) { if (RM || !FX.on) return; launch({ x: x, y: y, any: true }); kick(); },     // 하늘을 누른 자리로 한 발
+      avoid: function (r) { FX.avoid = r; },                 // 제목 글자가 있는 자리(화면 좌표). 그 바로 뒤로는 쏘지 않는다
+      scrolled: function () { FX.sc = performance.now(); },
+      hear: function (fn) { FX.heard = fn; },               // 한 발이 터질 때마다 (x, y, 색, 크기)를 알려 준다
       enable: function (on) { FX.on = !!on; if (!on) { FX.P.length = 0; FX.R.length = 0; FX.F.length = 0; } FX.next = 0; kick(); },
       isOn: function () { return FX.on; },
       _fx: FX, _au: AU, _burst: burst, _launch: launch
@@ -247,7 +324,7 @@
   })();
   var FXKEY = 'fe-fx-v1';
   if (lget(FXKEY) === 'off') Sky.enable(false);
-  Sky.init($('#au'), $('#fx'));
+  Sky.init($('#au'), $('#fx'), $('#st'));
 
   /* ───────── 1. 화면 목록과 묶음 ───────── */
   var GROUPS = [{ id: 'stk', t: '종목' }, { id: 'sig', t: '신호' }, { id: 'mood', t: '심리' }, { id: 'more', t: '더보기' }];
@@ -296,7 +373,7 @@
 
   /* ───────── 3. 본문에 입힐 겉모습(page.css)을 미리 받아 둔다 ───────── */
   var CSS = '';
-  var cssP = fetch('page.css?v=2').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+  var cssP = fetch('page.css?v=3').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
     .then(function (t) { CSS = t.replace(/url\(fonts\//g, 'url(' + new URL('fonts/', location.href).href); });
 
   /* ───────── 4. 길 찾기: 주소 끝의 #이름 이 곧 화면 ───────── */
@@ -362,7 +439,8 @@
     if (st.loaded) enliven(st);
     if (st.sync) st.sync();
     checkVeiled(st); focusScan();
-    if (!shownOnce) { shownOnce = true; setTimeout(function () { Sky.volley(3); }, 250); }           // 처음 열었을 때 축포 세 발
+    skyAvoid();
+    if (!shownOnce) { shownOnce = true; setTimeout(function () { Sky.finale(5); }, 350); }          // 처음 열었을 때 축포: 차례로 다섯 발, 마지막은 큰 국화
     if (st.restore) {                                    // 뒤로 가기로 돌아온 화면은 보던 자리로
       var y = st.restore, t0 = Date.now();
       (function back() { if (st.dead) return; if (D.documentElement.scrollHeight - W.innerHeight >= y - 4 || Date.now() - t0 > 2500) { W.scrollTo(0, y); return; } setTimeout(back, 120); })();
@@ -546,7 +624,7 @@
     }
     if (best._fw !== bw || best._fh !== bh) { best._fw = bw; best._fh = bh; best.style.setProperty('--fw', bw + 'px'); best.style.setProperty('--fh', bh + 'px'); }
   }
-  setInterval(function () { if (!D.hidden) focusScan(); }, 1500);
+  setInterval(function () { if (!D.hidden) { focusScan(); skyAvoid(); } }, 1500);
 
   /* ───────── 5-2. 양식 바꾸기 ─────────
      원래 화면의 글자·순서는 그대로 두고 담는 모양만 바꾼다.
@@ -622,7 +700,7 @@
     var s = CUR ? CUR.slug : HOME, p = page(s), g = p ? p.g : 'more', key = PAGES.map(function (x) { return x.s + x.t; }).join('|');
     if (navKey !== key) {                                // 목록이 달라졌을 때만 다시 짠다
       navKey = key; grpShown = '';
-      tabs.innerHTML = '<i class="blob"></i>' + GROUPS.map(function (G) { return '<button type="button" data-g="' + G.id + '">' + ICON[G.id] + '<span>' + G.t + '</span></button>'; }).join('');
+      tabs.innerHTML = '<i class="blob"></i><i class="lit"></i>' + GROUPS.map(function (G) { return '<button type="button" data-g="' + G.id + '">' + ICON[G.id] + '<span>' + G.t + '</span></button>'; }).join('');
       rail.innerHTML = '<div class="wm">페스타</div>' + GROUPS.map(function (G) {
         var l = PAGES.filter(function (x) { return x.g === G.id; }); if (!l.length) return '';
         return '<h3>' + G.t + '</h3>' + l.map(function (x) { return '<a href="#' + x.s + '" data-s="' + x.s + '">' + esc(x.t) + '</a>'; }).join('');
@@ -652,7 +730,10 @@
     var l = cur.offsetLeft - 16, r = cur.offsetLeft + cur.offsetWidth + 16;                     // 지금 화면 이름이 가려지지 않게
     if (l < subIn.scrollLeft) subIn.scrollTo({ left: l, behavior: snap || RM ? 'auto' : 'smooth' });
     else if (r > subIn.scrollLeft + subIn.clientWidth) subIn.scrollTo({ left: r - subIn.clientWidth, behavior: snap || RM ? 'auto' : 'smooth' });
+    subFade();
   }
+  function subFade() { subIn.classList.toggle('sc', subIn.scrollLeft > 4); }      // 옆으로 밀려 있으면 왼쪽 끝도 흐리게(왼쪽에 더 있다는 표시)
+  subIn.addEventListener('scroll', subFade, { passive: true });
   tabs.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-g]') : null; if (!b) return;
     buzz(); var p = CUR ? page(CUR.slug) : null;
@@ -668,10 +749,10 @@
   var lastY = 0, acc = 0, vt = 0;
   function tabsShow() { tabs.classList.remove('away'); acc = 0; }
   W.addEventListener('scroll', function () {
-    var y = W.scrollY, dy = y - lastY; lastY = y;
+    var y = W.scrollY, dy = y - lastY; lastY = y; Sky.scrolled();
     if ((dy > 0) !== (acc > 0)) acc = 0; acc += dy;
     if (y < 80 || acc < -14 || y + W.innerHeight > D.documentElement.scrollHeight - 30) tabs.classList.remove('away'); else if (acc > 70) tabs.classList.add('away');
-    if (!vt) vt = setTimeout(function () { vt = 0; checkVeiled(CUR); focusScan(); }, 140);
+    if (!vt) vt = setTimeout(function () { vt = 0; checkVeiled(CUR); focusScan(); skyAvoid(); }, 140);
   }, { passive: true });
 
   function foot(s) {
@@ -978,10 +1059,45 @@
   W.addEventListener('resize', function () { placeInd(true); kick(); if (CUR && CUR.sync) CUR.sync(); focusScan(); });
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { placeInd(true); });
 
-  /* ───────── 10. 불꽃놀이 켜기·끄기(고른 대로 기억한다) ───────── */
-  var fxb = $('#fxb');
-  function fxLabel() { var on = Sky.isOn(); fxb.textContent = on ? '불꽃놀이 끄기' : '불꽃놀이 켜기'; fxb.classList.toggle('off', !on); }
-  if (fxb) { fxLabel(); fxb.addEventListener('click', function () { var on = !Sky.isOn(); Sky.enable(on); lset(FXKEY, on ? 'on' : 'off'); fxLabel(); if (on) Sky.volley(3); }); if (RM) fxb.hidden = true; }
+  /* ───────── 10. 불꽃놀이 켜기·끄기(고른 대로 기억한다) + 터질 때마다 화면에 닿는 빛 ───────── */
+  var fxb = $('#fxb'), fxt = $('#fxt'), litSub = $('#lit-sub');
+  function fxLabel() {
+    var on = Sky.isOn(), t = on ? '불꽃놀이 끄기' : '불꽃놀이 켜기';
+    if (fxb) { fxb.textContent = t; fxb.classList.toggle('off', !on); }
+    if (fxt) { fxt.classList.toggle('off', !on); fxt.setAttribute('aria-label', t); fxt.title = t; }
+  }
+  function fxToggle() {
+    var on = !Sky.isOn(); Sky.enable(on); lset(FXKEY, on ? 'on' : 'off'); fxLabel(); buzz();
+    if (fxt && !RM) { fxt.classList.remove('pop'); void fxt.offsetWidth; fxt.classList.add('pop'); }
+    if (on) Sky.finale(4);
+  }
+  fxLabel();
+  [fxb, fxt].forEach(function (b) { if (!b) return; if (RM) { b.hidden = true; return; } b.addEventListener('click', fxToggle); });
+
+  function titleBox() {                                  // 큰 제목이 지금 화면의 어디에 있는지(화면 좌표). 안 보이면 null
+    var st = CUR; if (!st || st.dead || !st.shown || !st.doc) return null;
+    var h1 = st.doc.querySelector('.wrap > header h1'); if (!h1) return null;
+    var fr = st.f.getBoundingClientRect(), r = h1.getBoundingClientRect(), y0 = fr.top + r.top, y1 = fr.top + r.bottom;
+    return !r.width || y1 < 0 || y0 > W.innerHeight ? null : { el: h1, x0: fr.left + r.left, y0: y0, x1: fr.left + r.right, y1: y1 };
+  }
+  var TB = null, litAt = 0;                              // 제목 자리는 스크롤할 때·1.5초마다만 다시 잰다(터지는 순간에는 재지 않는다)
+  function skyAvoid() { var b = TB = titleBox(); Sky.avoid(b ? { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 } : null); }   // 제목 글자 바로 뒤에서는 터뜨리지 않는다
+  /* 한 발이 터지면: 위 줄(화면 이름 줄)의 아래 가장자리와 아래 탭의 테두리가 그 색으로 한 번 밝아지고, 가까이 있는 큰 제목도 빛을 받는다.
+     그래프·본문 위에는 아무것도 올리지 않는다 */
+  Sky.hear(function (x, y, c, z) {
+    if (RM || D.hidden) return;
+    var now = performance.now(); if (now - litAt < 240) return; litAt = now;       // 연달아 터질 때는 한 번만
+    var col = c[0] + ' ' + c[1] + ' ' + c[2], k = clamp(0.5 + 0.5 * (z || 1), 0.6, 1.15), lx = Math.round(clamp(x / (W.innerWidth || 1), 0, 1) * 100) + '%', ease = 'cubic-bezier(.2,.7,.3,1)';
+    [litSub, tabs.querySelector('.lit')].forEach(function (el, i) {
+      if (!el || !el.animate) return;
+      el.style.setProperty('--lit', col); el.style.setProperty('--lx', lx);
+      el.animate([{ opacity: 0 }, { opacity: Math.min(1, k * (i ? 0.8 : 0.95)), offset: 0.13 }, { opacity: 0 }], { duration: 1000, easing: ease });
+    });
+    var b = TB; if (!b || !b.el.isConnected || !b.el.animate || !CUR || !CUR.win) return;
+    var dx = x - (b.x0 + b.x1) / 2, dy = y - (b.y0 + b.y1) / 2, s = clamp(1 - Math.sqrt(dx * dx + dy * dy) / 480, 0, 1) * k; if (s < 0.2) return;
+    if (b.el._f0 == null) { var f = CUR.win.getComputedStyle(b.el).filter; b.el._f0 = f && f !== 'none' ? f + ' ' : ''; }
+    b.el.animate([{ filter: b.el._f0 + 'brightness(1)' }, { filter: b.el._f0 + 'brightness(' + (1 + 0.6 * s).toFixed(2) + ')', offset: 0.14 }, { filter: b.el._f0 + 'brightness(1)' }], { duration: 1000, easing: ease });
+  });
 
   /* ───────── 시작 ───────── */
   mkTick(true);

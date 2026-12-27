@@ -7,16 +7,16 @@
 <meta name="theme-color" content="#0b0730">
 <title>페스타 · TQQQ</title>
 <!-- 페스타(festa) 화면: 원래 화면(../*.html)을 그대로 불러와 '축제의 밤하늘'로 다시 입힌 판.
-     밤하늘에 오로라가 흐르고, 불꽃놀이는 그 화면 종목의 오늘 등락을 따른다(오르면 쏘아 올려 터지고, 내리면 별똥별이 떨어짐). 계산·자료는 원래 화면 것 그대로.
+     밤하늘(별밭)에 오로라가 흐르고, 불꽃놀이는 그 화면 종목의 오늘 등락을 따른다(오르면 쏘아 올려 터지고, 내리면 별똥별이 떨어짐). 계산·자료는 원래 화면 것 그대로.
      뼈대는 ../neon/ 과 같다. 사람이 고치는 파일: festa.css(껍데기) · festa.js(움직임) · page.css(본문에 입히는 겉모습) · fonts/
      고친 뒤에는 아래 주소 끝의 ?v= 숫자(festa.css · festa.js)와 festa.js 안의 page.css?v= 숫자를 올려야 브라우저가 새 파일을 받는다. -->
 <link rel="preload" href="fonts/gabarito.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/blackhansans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="page.css?v=2" as="fetch" crossorigin>
-<link rel="stylesheet" href="festa.css?v=2">
+<link rel="preload" href="page.css?v=3" as="fetch" crossorigin>
+<link rel="stylesheet" href="festa.css?v=3">
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i class="blob"></i><i class="blob"></i><i class="blob"></i><canvas id="au"></canvas><i class="hz"></i><canvas id="fx"></canvas></div>
+<div class="sky" aria-hidden="true"><canvas id="st"></canvas><i class="blob"></i><i class="blob"></i><i class="blob"></i><canvas id="au"></canvas><i class="hz"></i><canvas id="fx"></canvas></div>
 
 <aside class="rail" id="rail" aria-label="화면 목록"></aside>
 
@@ -36,7 +36,14 @@
     </div>
   </section>
 
-  <nav class="sub" id="sub" aria-label="이 묶음의 화면"><div class="sub-in" id="sub-in"></div><i class="bar" aria-hidden="true"></i></nav>
+  <nav class="sub" id="sub" aria-label="이 묶음의 화면">
+    <i class="lit" id="lit-sub" aria-hidden="true"></i>
+    <div class="sub-in" id="sub-in"></div>
+    <button class="fxt" id="fxt" type="button" aria-label="불꽃놀이 끄기" title="불꽃놀이 끄기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ry" d="M12 6.2V2M14 7l3-3M14.8 9H19M14 11l3 3M10 11l-3 3M9.2 9H5M10 7L7 4M12 12.4v9.1"/><path class="sk" d="M4.5 19.5l15-15"/><path class="sl" d="M4.5 19.5l15-15"/></svg>
+    </button>
+    <i class="bar" aria-hidden="true"></i>
+  </nav>
 
   <main class="stage" id="stage" data-s="load">
     <canvas class="trace" id="trace" aria-hidden="true"></canvas>
@@ -58,7 +65,7 @@
     <a id="foot-dash" href="../dash/#analysis">계기판 화면</a>
     <a id="foot-pulse" href="../pulse/#analysis">맥박 화면</a>
     <a id="foot-live" href="../live/analysis.html">전광판 화면</a>
-    <span class="dim">불꽃놀이는 이 화면 종목의 오늘 등락을 따릅니다 — 오르면 아래에서 쏘아 올려 터지고, 내리면 위에서 별똥별이 떨어집니다. 많이 움직인 날일수록 자주 터지고, 화면에 '신호 ON'이 켜져 있으면 금빛입니다. 빈 하늘을 누르면 그 자리로 한 발 쏩니다. 숫자는 원래 화면에 찍힌 값 그대로입니다.</span>
+    <span class="dim">불꽃놀이는 이 화면 종목의 오늘 등락을 따릅니다 — 오르면 아래에서 쏘아 올려 터지고, 내리면 위에서 별똥별이 떨어집니다. 많이 움직인 날일수록 자주 터지고, 화면에 '신호 ON'이 켜져 있으면 금빛입니다. 빈 하늘을 누르면 그 자리로 한 발 쏩니다. 화면 이름 줄 오른쪽 끝의 불꽃 단추로도 끄고 켤 수 있습니다. 숫자는 원래 화면에 찍힌 값 그대로입니다.</span>
   </footer>
 </div>
 
@@ -72,6 +79,6 @@
 var f=document.createElement('iframe');f.className='pg wait';f.setAttribute('scrolling','no');f.title='본문';f.src='../'+s+'.html?'+Math.floor(Date.now()/60000);
 document.getElementById('stage').appendChild(f);window.__pu={f:f,slug:s};})();
 </script>
-<script src="festa.js?v=2" defer></script>
+<script src="festa.js?v=3" defer></script>
 </body>
 </html>
