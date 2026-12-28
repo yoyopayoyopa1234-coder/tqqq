@@ -22,7 +22,7 @@
   }
 
   /* ───────── 1. 전광판 띠 ───────── */
-  var KEY = 'lv-ticker-v1', tape = $('#lv-tape'), run = $('#lv-run'), track = $('#lv-track'), ageEl = $('#lv-age');
+  var KEY = 'lv-ticker-v2', tape = $('#lv-tape'), run = $('#lv-run'), track = $('#lv-track'), ageEl = $('#lv-age');
   var T = null;          // 지금 띠에 보이는 시세
   var base = null;       // 이 화면의 본문이 그려질 때의 시세 서명 (새 시세가 오면 이것과 비교)
   var SPEED = 46;        // 초당 픽셀
@@ -104,7 +104,7 @@
     var date = (sc && sc.date) || (tq && tq.spx && tq.spx.date);
     if (date) items.push({ plate: (+date.slice(5, 7)) + '/' + (+date.slice(8, 10)) + ' ' + (sc && sc.bar_final === false ? '장중' : '종가'), href: 'spband.html' });
     if (tq && tq.spx) items.push(chartItem('S&P500', 'spband.html', tq.spx.chart, 'idx'));
-    if (tq && tq.qqq) items.push(chartItem('QQQ', 'qqq.html', tq.qqq.chart, 'idx'));
+    if (tq && tq.qqq) items.push(chartItem('QQQ', 'ndx.html', tq.qqq.chart, 'idx'));   // QQQ 화면은 없앴다 → 같은 지수를 다루는 NDX 화면으로
     if (tq && tq.spx) items.push(chartItem('TQQQ', 'analysis.html', tq.spx.chart, 'tq'));
     items.push(daily('SOXL', 'soxl.html', S.so, 'SOXL_1d'), daily('MSTR', 'mstr.html', S.ms, 'MSTR_1d'), daily('BTC', 'btc.html', S.bt, 'BTC_1d'));
     var fg = tq && tq.fg;                             // 공탐: fg.html 과 같은 값·같은 색 기준

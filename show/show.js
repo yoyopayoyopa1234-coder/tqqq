@@ -21,18 +21,20 @@
   /* ───────── 1. 화면 목록과 묶음 ───────── */
   var GROUPS = [{ id: 'stk', t: '종목' }, { id: 'sig', t: '신호' }, { id: 'mood', t: '심리' }, { id: 'more', t: '더보기' }];
   // [주소, 이름, 묶음, 이 화면의 색] — 이름·순서는 원래 화면의 메뉴를 읽어 그때그때 맞춘다
-  var DEF = [['spband', 'S&P 반반형 진입탈출선', 'sig', '#4fe0c8'], ['soxl', 'SOXL', 'stk', '#4fb8ff'], ['analysis', 'TQQQ', 'stk', '#ffc94d'], ['qqq', 'QQQ', 'stk', '#b98bff'], ['ndx', 'NDX', 'stk', '#7fa8ff'], ['mstr', 'MSTR', 'stk', '#ff9a3d'],
+  var DEF = [['spband', 'S&P 반반형 진입탈출선', 'sig', '#4fe0c8'], ['soxl', 'SOXL', 'stk', '#4fb8ff'], ['analysis', 'TQQQ', 'stk', '#ffc94d'], ['ndx', 'NDX', 'stk', '#7fa8ff'], ['mstr', 'MSTR', 'stk', '#ff9a3d'],
     ['disp', '이격도', 'stk', '#ff7fb0'], ['btc', 'BTC', 'stk', '#ffb02e'], ['fg', '공탐', 'mood', '#9dff7a'], ['cfg', '가상자산 공탐', 'more', '#ffd24a'], ['fedwatch', 'FedWatch', 'mood', '#ff9a2e'],
     ['banban', '반반형', 'more', '#8df0a0'], ['simple', '간단지표', 'more', '#ffd24a'], ['board', 'TQQQ 신호판', 'more', '#d59bff'], ['limits', '매매법 한계', 'more', '#ff8fa3'], ['quotes', '명언', 'more', '#ffe08a'], ['tax', '절세', 'stk', '#5fd8ff'], ['realty', '부동산', 'stk', '#ffa97a']];
   var META = {}; DEF.forEach(function (p) { META[p[0]] = { g: p[2], c: p[3] }; });
+  var GONE = { qqq: 'ndx' };                           // 없앤 화면 → 옛 주소나 시세 칸으로 들어오면 대신 여는 화면 (QQQ 화면은 없앴다 — 같은 지수를 다루는 NDX 로)
+  function alias(s) { return Object.prototype.hasOwnProperty.call(GONE, s) ? GONE[s] : s; }
   var HOME = 'analysis', PAGES = [];
-  function setPages(list) { PAGES = list.map(function (p) { var m = META[p[0]] || { g: 'more', c: '#ffcf5a' }; return { s: p[0], t: p[1], g: m.g, c: m.c }; }); }
+  function setPages(list) { PAGES = list.filter(function (p) { return alias(p[0]) === p[0]; }).map(function (p) { var m = META[p[0]] || { g: 'more', c: '#ffcf5a' }; return { s: p[0], t: p[1], g: m.g, c: m.c }; }); }
   function page(s) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].s === s) return PAGES[i]; return null; }
   function idx(s) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].s === s) return i; return -1; }
   var savedNav = lget('sw-nav-v1');
   setPages(savedNav && savedNav.length ? savedNav : DEF.map(function (p) { return [p[0], p[1]]; }));
   var lastOf = lget('sw-last-v1') || {};
-  function accOf(s) { var p = page(s); return p ? p.c : '#ffcf5a'; }
+  function accOf(s) { var p = page(alias(s)); return p ? p.c : '#ffcf5a'; }
 
   /* ───────── 2. 불꽃 색: 뜻이 같은 색끼리 묶어 두고 한 발마다 골라 쓴다 ───────── */
   var FIRE = {
@@ -49,9 +51,9 @@
 
   /* ───────── 4. 길 찾기: 주소 끝의 #이름 이 곧 화면 ───────── */
   var BASE = new URL('../', location.href), stage = $('#stage'), fuse = $('#fuse'), CUR = null, scrollOf = {}, byUser = false;
-  function slugFromHash() { var m = /^#\/?([a-z0-9_-]{1,40})(?:\.html)?$/i.exec(location.hash), s = m ? m[1].toLowerCase() : HOME; return s === 'index' ? HOME : s; }
+  function slugFromHash() { var m = /^#\/?([a-z0-9_-]{1,40})(?:\.html)?$/i.exec(location.hash), s = m ? m[1].toLowerCase() : HOME; return s === 'index' ? HOME : alias(s); }
   function toTop() { W.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); }
-  function go(s) { if (!s) return; byUser = true; if (CUR && CUR.slug === s) { toTop(); byUser = false; return; } location.hash = s; }
+  function go(s) { if (!s) return; s = alias(s); byUser = true; if (CUR && CUR.slug === s) { toTop(); byUser = false; return; } location.hash = s; }
   W.addEventListener('hashchange', function () { route(slugFromHash(), false); });
 
   function route(s, first, force) {
@@ -536,7 +538,7 @@
   }
   function heroTitle(d) { var h = d.querySelector('.wrap > header h1'); if (CUR.slug === 'fedwatch' || !h) return; var c = h.cloneNode(true); $$('.tag,small', c).forEach(function (x) { x.remove(); }); var t = (c.textContent || '').replace(/\s+/g, ' ').trim(); if (t) hT.textContent = t; }
 
-  var SER = { analysis: 'TQQQ', board: 'TQQQ', qqq: 'QQQ', soxl: 'SOXL', mstr: 'MSTR', btc: 'BTC', cfg: 'CFG', fg: 'FG' }, fgP = null;
+  var SER = { analysis: 'TQQQ', board: 'TQQQ', soxl: 'SOXL', mstr: 'MSTR', btc: 'BTC', cfg: 'CFG', fg: 'FG' }, fgP = null;
   function fromPlot(st) {                                 // 자료 묶음에 없는 종목(NDX)은 본문 일봉 그래프에 올라와 있는 종가로
     var gd = st && st.gd, t = gd && gd.data && gd.data.filter(function (x) { return x.close && x.close.length > 45; })[0]; if (!t) return null; var n = t.close.length;
     return series(Array.prototype.slice.call(t.close, n - NDAY - 1), Array.prototype.slice.call(t.x, n - NDAY - 1));

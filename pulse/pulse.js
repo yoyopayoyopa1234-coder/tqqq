@@ -15,13 +15,15 @@
   /* ───────── 1. 화면 목록과 묶음 ───────── */
   var GROUPS = [{ id: 'stk', t: '종목' }, { id: 'sig', t: '신호' }, { id: 'mood', t: '심리' }, { id: 'more', t: '더보기' }];
   // [주소, 이름, 묶음, 색상(도)] — 이름·순서는 원래 화면의 메뉴를 읽어 그때그때 맞춘다. 색상은 오름(초록)·내림(빨강)과 헷갈리지 않는 범위에서 고름
-  var DEF = [['spband', 'S&P 반반형 진입탈출선', 'sig', 228], ['soxl', 'SOXL', 'stk', 205], ['analysis', 'TQQQ', 'stk', 292], ['qqq', 'QQQ', 'stk', 258], ['ndx', 'NDX', 'stk', 240], ['mstr', 'MSTR', 'stk', 52],
+  var DEF = [['spband', 'S&P 반반형 진입탈출선', 'sig', 228], ['soxl', 'SOXL', 'stk', 205], ['analysis', 'TQQQ', 'stk', 292], ['ndx', 'NDX', 'stk', 240], ['mstr', 'MSTR', 'stk', 52],
     ['disp', '이격도', 'stk', 328], ['btc', 'BTC', 'stk', 84], ['fg', '공탐', 'mood', 350], ['cfg', '가상자산 공탐', 'more', 62], ['fedwatch', 'FedWatch', 'mood', 212],
     ['banban', '반반형', 'more', 98], ['simple', '간단지표', 'more', 72], ['board', 'TQQQ 신호판', 'more', 305], ['limits', '매매법 한계', 'more', 340], ['quotes', '명언', 'more', 275], ['tax', '절세', 'stk', 195], ['realty', '부동산', 'stk', 28]];
   var META = {}; DEF.forEach(function (p) { META[p[0]] = { g: p[2], h: p[3] }; });
+  var GONE = { qqq: 'ndx' };                           // 없앤 화면 → 옛 주소나 시세 칸으로 들어오면 대신 여는 화면 (QQQ 화면은 없앴다 — 같은 지수를 다루는 NDX 로)
+  function alias(s) { return Object.prototype.hasOwnProperty.call(GONE, s) ? GONE[s] : s; }
   var HOME = 'analysis', PAGES = [];
   function setPages(list) {                            // list = [[주소, 이름], …]
-    PAGES = list.map(function (p) { var m = META[p[0]] || { g: 'more', h: 240 }; return { s: p[0], t: p[1], g: m.g, h: m.h }; });
+    PAGES = list.filter(function (p) { return alias(p[0]) === p[0]; }).map(function (p) { var m = META[p[0]] || { g: 'more', h: 240 }; return { s: p[0], t: p[1], g: m.g, h: m.h }; });
   }
   function page(s) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].s === s) return PAGES[i]; return null; }
   function idx(s) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].s === s) return i; return -1; }
@@ -38,7 +40,7 @@
     return [g(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), g(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), g(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)];
   }
   function hex(c) { return '#' + c.map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
-  function accOf(s) { var p = page(s); return oklch(0.82, 0.135, p ? p.h : 240); }
+  function accOf(s) { var p = page(alias(s)); return oklch(0.82, 0.135, p ? p.h : 240); }
   var ACC = { rgb: [169, 180, 255], hex: '#a9b4ff' };
   function setAccent(s) { ACC.rgb = accOf(s); ACC.hex = hex(ACC.rgb); root.style.setProperty('--acc', ACC.hex); }
 
@@ -51,9 +53,9 @@
   var BASE = new URL('../', location.href), stage = $('#stage'), CUR = null, scrollOf = {}, byUser = false;
   function slugFromHash() {
     var m = /^#\/?([a-z0-9_-]{1,40})(?:\.html)?$/i.exec(location.hash), s = m ? m[1].toLowerCase() : HOME;
-    return s === 'index' ? HOME : s;
+    return s === 'index' ? HOME : alias(s);
   }
-  function go(s) { if (!s) return; byUser = true; if (CUR && CUR.slug === s) { W.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); byUser = false; return; } location.hash = s; }
+  function go(s) { if (!s) return; s = alias(s); byUser = true; if (CUR && CUR.slug === s) { W.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); byUser = false; return; } location.hash = s; }
   W.addEventListener('hashchange', function () { route(slugFromHash(), false); });
 
   function route(s, first, force) {
@@ -553,7 +555,7 @@
   setInterval(function () { if (!D.hidden) mkTick(false); }, 1000);
 
   /* ───────── 9. 제목 뒤를 지나가는 시세선: 이 화면 종목의 최근 6개월 종가(진짜 값) ───────── */
-  var SER = { analysis: 'TQQQ', board: 'TQQQ', qqq: 'QQQ', soxl: 'SOXL', mstr: 'MSTR', btc: 'BTC', cfg: 'CFG', fg: 'FG' };
+  var SER = { analysis: 'TQQQ', board: 'TQQQ', soxl: 'SOXL', mstr: 'MSTR', btc: 'BTC', cfg: 'CFG', fg: 'FG' };
   var SNAME = { 'S&P500': 'S&P 500', CFG: '가상자산 공포·탐욕 지수', FG: '공포·탐욕 지수' };
   var cv = $('#trace'), cx = cv.getContext ? cv.getContext('2d') : null, cap = $('#cap');
   var TR = { a: null, key: '', t0: 0, raf: 0, timer: 0, vis: true, w: 0, h: 0 }, fgP = null;

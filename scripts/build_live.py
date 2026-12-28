@@ -125,7 +125,7 @@ def ticker():
             stamps.append(float(t40["ts"]))
     tq = load("tqqq_data.json")
     if tq:
-        stamp(tq); px("QQQ", "qqq.html", tq["ohlc"].get("QQQ_1d")); px("TQQQ", "analysis.html", tq["ohlc"].get("TQQQ_1d"))
+        stamp(tq); px("QQQ", "ndx.html", tq["ohlc"].get("QQQ_1d")); px("TQQQ", "analysis.html", tq["ohlc"].get("TQQQ_1d"))   # QQQ 화면은 없앴다 → 같은 지수를 다루는 NDX 화면으로
     so = load("soxl_data.json")
     if so:
         stamp(so); px("SOXL", "soxl.html", so["ohlc"].get("SOXL_1d"))
