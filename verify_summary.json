@@ -1,19 +1,19 @@
 {
- "at": "2026-12-28T14:31+00:00",
- "at_kst": "12/28 23:31",
- "market": "closed",
- "verdict": "신호 판단은 일치, 수치 1건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
+ "at": "2026-12-28T14:46+00:00",
+ "at_kst": "12/28 23:46",
+ "market": "unknown",
+ "verdict": "신호 판단은 일치, 수치 2건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
  "level": "minor",
  "checks": [
   {
    "name": "SPX 가격",
-   "ok": true,
-   "detail": "+0.000%"
+   "ok": false,
+   "detail": "-0.097%"
   },
   {
    "name": "SPX 200일선",
    "ok": true,
-   "detail": "+0.000%"
+   "detail": "-0.001%"
   },
   {
    "name": "SPX 밴드 위치",
@@ -28,33 +28,34 @@
   {
    "name": "TQQQ 가격",
    "ok": false,
-   "detail": "+2.290%"
+   "detail": "-0.454%"
   },
   {
    "name": "공포·탐욕 지수",
    "ok": true,
-   "detail": "AgiTQ 52 / 사이트 52"
+   "detail": "AgiTQ 52 / 사이트 50"
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 밴드 안 (상단 대비 -1.92%, 하단 대비 +3.11%).",
-  "차이: TQQQ 가격 — +2.290%"
+  "SPX: TradingView 기준 밴드 안 (상단 대비 -2.49%, 하단 대비 +2.51%).",
+  "차이: SPX 가격 — -0.097%",
+  "차이: TQQQ 가격 — -0.454%"
  ],
  "items": {
   "spx": {
-   "tv_px": 7430.93,
-   "tv_ma": 7391.33,
-   "my_px": 7430.93,
-   "my_ma": 7391.33,
+   "tv_px": 7391.11,
+   "tv_ma": 7394.95,
+   "my_px": 7383.94,
+   "my_ma": 7394.89,
    "my_zone": "band",
    "my_state": "OUT",
-   "tv_up": 7576.11,
-   "tv_lo": 7206.55,
+   "tv_up": 7579.82,
+   "tv_lo": 7210.08,
    "tv_zone": "band",
-   "tv_dist_up": -1.92,
-   "tv_dist_lo": 3.11,
-   "px_diff_pct": 0.0,
-   "ma_diff_pct": 0.0,
+   "tv_dist_up": -2.49,
+   "tv_dist_lo": 2.51,
+   "px_diff_pct": -0.097,
+   "ma_diff_pct": -0.001,
    "zone_match": true,
    "ag_state": "OUT",
    "ag_days": null,
@@ -65,19 +66,19 @@
    "my_ts": false
   }
  },
- "tqqq_tv": 53.27,
- "tqqq_my": 54.49,
+ "tqqq_tv": 52.81,
+ "tqqq_my": 52.57,
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.25. 03:41 기준",
+  "26.12.28. 23:44 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
   "TQQQ 최고점 대비 N/A",
   "아기티큐 200큐큐단 (QQQ)",
   "v3.0-γ (26.08.12)",
-  "26.12.25. 03:00 기준",
+  "26.12.28. 23:45 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
@@ -89,12 +90,6 @@
   "30일 평균 32"
  ],
  "history": [
-  {
-   "at": "12/28 11:51",
-   "level": "ok",
-   "ok": 6,
-   "n": 6
-  },
   {
    "at": "12/28 12:05",
    "level": "ok",
@@ -375,6 +370,12 @@
    "at": "12/28 23:31",
    "level": "minor",
    "ok": 5,
+   "n": 6
+  },
+  {
+   "at": "12/28 23:46",
+   "level": "minor",
+   "ok": 4,
    "n": 6
   }
  ]
