@@ -1,19 +1,19 @@
 {
- "at": "2026-12-29T18:44+00:00",
- "at_kst": "12/30 03:44",
+ "at": "2026-12-29T18:55+00:00",
+ "at_kst": "12/30 03:55",
  "market": "extended",
  "verdict": "신호 판단은 일치, 수치 1건 차이 — 매수·탈출 판단에는 영향이 없습니다.",
  "level": "minor",
  "checks": [
   {
    "name": "SPX 가격",
-   "ok": true,
-   "detail": "-0.017%"
+   "ok": false,
+   "detail": "+0.050%"
   },
   {
    "name": "SPX 200일선",
    "ok": true,
-   "detail": "-0.000%"
+   "detail": "+0.000%"
   },
   {
    "name": "SPX 밴드 위치",
@@ -27,34 +27,34 @@
   },
   {
    "name": "TQQQ 가격",
-   "ok": false,
-   "detail": "+0.170%"
+   "ok": true,
+   "detail": "-0.038%"
   },
   {
    "name": "공포·탐욕 지수",
    "ok": true,
-   "detail": "AgiTQ 49 / 사이트 50"
+   "detail": "AgiTQ 49 / 사이트 49"
   }
  ],
  "notes": [
-  "SPX: TradingView 기준 밴드 안 (상단 대비 -2.67%, 하단 대비 +2.32%).",
-  "차이: TQQQ 가격 — +0.170%"
+  "SPX: TradingView 기준 밴드 안 (상단 대비 -2.72%, 하단 대비 +2.27%).",
+  "차이: SPX 가격 — +0.050%"
  ],
  "items": {
   "spx": {
-   "tv_px": 7381.49,
-   "tv_ma": 7398.81,
-   "my_px": 7380.22,
-   "my_ma": 7398.8,
+   "tv_px": 7377.81,
+   "tv_ma": 7398.79,
+   "my_px": 7381.51,
+   "my_ma": 7398.81,
    "my_zone": "band",
    "my_state": "OUT",
-   "tv_up": 7583.78,
-   "tv_lo": 7213.84,
+   "tv_up": 7583.76,
+   "tv_lo": 7213.82,
    "tv_zone": "band",
-   "tv_dist_up": -2.67,
-   "tv_dist_lo": 2.32,
-   "px_diff_pct": -0.017,
-   "ma_diff_pct": -0.0,
+   "tv_dist_up": -2.72,
+   "tv_dist_lo": 2.27,
+   "px_diff_pct": 0.05,
+   "ma_diff_pct": 0.0,
    "zone_match": true,
    "ag_state": "OUT",
    "ag_days": null,
@@ -65,19 +65,19 @@
    "my_ts": false
   }
  },
- "tqqq_tv": 52.9,
- "tqqq_my": 52.99,
+ "tqqq_tv": 53.04,
+ "tqqq_my": 53.02,
  "agitq": [
   "아기티큐 200슨피단 (SPX)",
   "v3.0-γ (26.08.12)",
-  "26.12.30. 03:42 기준",
+  "26.12.30. 03:53 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
   "TQQQ 최고점 대비 N/A",
   "아기티큐 200큐큐단 (QQQ)",
   "v3.0-γ (26.08.12)",
-  "26.12.30. 03:42 기준",
+  "26.12.30. 03:53 기준",
   "TQQQ·SPYM 전량 매도",
   "SGOV 대피 완료",
   "하단 밴드 이탈 (전량 탈출)",
@@ -372,7 +372,7 @@
    "n": 6
   },
   {
-   "at": "12/30 03:44",
+   "at": "12/30 03:55",
    "level": "minor",
    "ok": 5,
    "n": 6
