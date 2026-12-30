@@ -1,4 +1,4 @@
-"""뉴스 요약(FedWatch 5줄 · 경제·유튜브 10줄 · 블라인드 핫토픽 문구 15개) → news_sum.json  (fedwatch.html 용 · 15분마다, fedwatch.py 와 kr_news.py 뒤에 실행)
+"""뉴스 요약(FedWatch 5줄 · 경제·유튜브 10줄 · 블라인드·경제·유튜브 핫토픽 문구 15개씩) → news_sum.json  (fedwatch.html 용 · 15분마다, fedwatch.py 와 kr_news.py 뒤에 실행)
 
 FedWatch·경제·유튜브 뉴스를 나열하지 않고 FedWatch 5줄, 경제·유튜브 10줄로 줄인다.
   · 같은 사건을 다룬 제목끼리 묶고(겹치는 낱말의 희귀도 기준) 많이 다뤄진 묶음부터 한 줄씩 쓴다.
@@ -235,12 +235,78 @@ def blind(kr, now):
     return out
 
 
+# ── 핫토픽 문구(블라인드 핫토픽과 같은 모양): 같은 사건 묶음마다 대표 제목에서 이어진 두세 어절을 그대로 떼어 쓴다(없는 말을 만들지 않음) ──
+KBAD = re.compile(r"다시보기|풀버전|다시 ?보는|뉴스특보|모아보기|shorts|\blive\b|라이브|생중계|직캠|헤드라인|클로징|날씨와|이슈픽$", re.I)
+# 문구가 이런 말로 끝나면 잘린 느낌이 나므로 뒤로 미룬다. NOUN 은 꼴은 같지만 멀쩡한 이름씨
+TAIL = re.compile(r"([은는이가의에도로와과서며고라네나까다듯히게지만뿐]|[가-힣](?:한|된|진|인|질|할|될|린|친|킨|난|운|던|온|른|든|간|째|중)|vs|및|등|속|때|또|더|덜|올해|내년|지난해|최대|역대|사상|첫|약|총|전|후|두|세|한|위해|대해|통해|계속|이미|美|中|日|北)$")
+NOUN = re.compile(r"(증가|평가|물가|주가|추가|국가|휴가|고가|유가|종가|시가|원가|단가|허가|회의|합의|논의|결의|동의|협의|강의|차이|효과|결과|성과|사과|통과|도로|경로|최고|광고|사고|재고|창고|경고|보고|신고|권고|해고|나라|북한|제한|시한|기한|권한|사진|부진|추진|지진|확인|승인|요인|원인|할인|개인|외국인|상인|노인|군인|법인|본인|재난|비난|품질|역할|인상안|기간|시간|공간|민간|주간|야간|집중|비중|열대야|한도|속도|제도|온도|보도|태도|의도|강도|무기|정지|유지|금지|복지|주지|폐지|저지|편지|배터리|대사|김정은|조사|군|배당|이스라엘|가격|미사|방사|게이트)$")
+
+
+def phrase(g, idf):
+    """묶음 g → 읽히는 짧은 문구. 여러 제목에 되풀이되는 낱말이 많이 든 토막일수록 좋다."""
+    c = Counter(w for x in g for w in toks(x["title"])); best = None; key = [w for w, k_ in c.most_common(3) if k_ >= 2]
+    for r_, x in enumerate(g[:6]):
+        for ch in re.split(r"\s*(?:…|⋯|‥|·{2,}|\.{2,}|[,:;!?\"“”‘’'()<>〈〉「」『』\[\]~→])\s*|\s[-–—/]\s", clean(x["title"])):
+            W = ch.split()
+            for a in range(len(W)):
+                for b in range(a + 1, min(len(W), a + 4) + 1):
+                    w = W[a:b]; last = w[-1]; t = " ".join(w)
+                    m = re.sub(r"(?<=[가-힣]{2})(을|를|에서|에게)$", "", last)
+                    if m != last: t = " ".join(w[:-1] + [m])
+                    if not 6 <= len(t) <= 18 or " " not in t: continue
+                    k = toks(t); s_ = sum((1 + math.log(c[z] or 1)) * idf(z) for z in k)
+                    if len(k) < 2: continue
+                    s_ /= (len(w) + 1.5) ** .55
+                    if TAIL.search(t.split()[-1]) and not NOUN.search(t): s_ *= .4
+                    if len(g) == 1 and len(w) < 3: s_ *= .8                    # 영상·기사 하나뿐이면 두 어절로는 무슨 일인지 알기 어렵다
+                    if key and not any(z in k for z in key): s_ *= .6      # 이 사건의 중심 낱말이 빠진 문구
+                    if re.match(r"[\d\-+]", t): s_ *= .75
+                    if a == 0: s_ *= 1.12
+                    if b == len(W): s_ *= 1.15                          # 토막의 끝에서 끝나면 말이 덜 잘린다
+                    s_ *= 1 - .06 * r_
+                    if best is None or s_ > best[0]: best = (s_, t.strip(" ·-"))
+    return best and best[1]
+
+
+def hot(rows, gs, sc, k_of, cap, views):
+    T = [toks(x["title"]) for x in rows]; df = Counter(w for t in T for w in t); n = max(2, len(rows)); idf = lambda w: math.log(n / (df[w] or 1)) + .3
+    out, cnt, used = [], Counter(), []
+    for g in sorted(gs, key=sc, reverse=True):
+        g = [x for x in g if not KBAD.search(x["title"])]
+        if not g: continue
+        a = k_of(g); t = phrase(g, idf); c = Counter(w for x in g for w in toks(x["title"])); u = toks(t or "") | toks(g[0]["title"]) | {w for w, z in c.items() if z >= 3}
+        if not t or cnt[a] >= cap or any(len(u & w) >= 2 for w in used): continue
+        cnt[a] += 1; used.append(u); d = dict(k=str(len(out) + 1), t=t, n=len(g), src=clean(g[0]["title"])[:60], link=max(g, key=lambda x: x.get("views", 0))["link"] if views else g[0]["link"], ts=max(x["ts"] for x in g))
+        if views: d["v"] = sum(x.get("views", 0) for x in g)
+        out.append(d)
+        if len(out) == 15: break
+    if views:
+        out.sort(key=lambda x: -x["v"])
+        for i, x in enumerate(out): x["k"] = str(i + 1)
+    return out
+
+
+def yt_kw(kr, now):
+    pool = [x for x in (kr.get("yt_pool") or kr.get("yt") or []) if age_h(x, now) <= 24] or kr.get("yt", [])
+    return hot(pool, cluster(pool), lambda g: sum(x.get("views", 0) for x in g), lambda g: next((a for a, rx in YTH if re.search(rx, clean(g[0]["title"]).lower())), "사회·생활"), 5, True)
+
+
+def econ_kw(kr, now):
+    rows, seen = [], set()
+    for x in [y for v in (kr.get("econ_pool") or {}).values() for y in v] + kr.get("econ", []):
+        key = re.sub(r"\W", "", clean(x["title"]))[:28]
+        if key in seen or age_h(x, now) > 26 or BAD.search(x["src"] + " " + x["title"]) or SOFT.search(x["title"]): continue
+        seen.add(key); rows.append(x)
+    return hot(rows, cluster(rows), lambda g: len({x["src"] for x in g}) - min(age_h(x, now) for x in g) / 24, lambda g: theme(clean(g[0]["title"])), 3, False)
+
+
 def main():
     now = datetime.now(timezone.utc); rd = lambda f: json.load(open(os.path.join(ROOT, f), encoding="utf-8")); fn = os.path.join(ROOT, "news_sum.json")
     try: old = rd("news_sum.json")
     except Exception: old = {}
     out = {"updated": now.isoformat(timespec="minutes")}
-    for k, f, fun in (("fed", "fedwatch.json", fed), ("econ", "kr_news.json", econ), ("yt", "kr_news.json", yt), ("blind", "kr_news.json", blind)):
+    for k, f, fun in (("fed", "fedwatch.json", fed), ("econ", "kr_news.json", econ), ("yt", "kr_news.json", yt), ("blind", "kr_news.json", blind),
+                      ("econ_kw", "kr_news.json", econ_kw), ("yt_kw", "kr_news.json", yt_kw)):
         try:
             J = rd(f); L = fun(J, now); assert L
             up = J.get("updated") or datetime.fromtimestamp(J["ts"], timezone.utc).isoformat(timespec="minutes")
