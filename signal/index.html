@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>S&amp;P 신호 매매 성과</title>
+<!-- S&P500 200일선 ±2.5% 신호 매매의 성과를 기간별로 그려 보는 화면.
+     자료 ../tq40.json · ../bt_data.json, 규칙 엔진은 ../banban.html 의 build() 와 같다(규칙을 바꾸면 두 곳을 같이 고칠 것). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#e9eef2;--sheet:#f8fafb;--ink:#13212c;--ink2:#4b5c69;--line:#d3dce2;--sig:#1f5fd0;--hold:#c8622a;--mid:#dde3e7;--off:rgba(19,33,44,.065)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a22;--sheet:#17252f;--ink:#eaf1f5;--ink2:#a3b4c0;--line:#2b3c48;--sig:#4d8df0;--hold:#d0702f;--mid:#33434f;--off:rgba(234,241,245,.07)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-x:clip}
+.w{max-width:1040px;margin:0 auto;padding:0 18px calc(56px + env(safe-area-inset-bottom))}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px;padding:22px 0 14px}
+h1{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0}
+.now{color:var(--ink2);font-size:14px}.now b{color:var(--ink);font-weight:650}
+.ctl{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -18px;padding:8px 18px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.seg{display:flex;background:var(--mid);border-radius:10px;padding:3px}
+button,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.seg button{padding:7px 13px;border-radius:8px;font-size:14px;color:var(--ink2);font-weight:550}
+.seg button[aria-pressed=true]{background:var(--sheet);color:var(--ink);font-weight:700}
+.yr{display:flex;align-items:center;gap:5px;font-weight:650}
+.yr select{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:7px 6px;font-size:16px;font-weight:650}
+.pre{display:flex;gap:16px;flex-wrap:wrap}
+.pre button{padding:7px 0;font-size:14px;color:var(--ink2);border-bottom:2px solid transparent}
+.pre button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--sig)}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.lead{padding:34px 0 26px}
+.lead h2{font-size:clamp(31px,7.4vw,60px);line-height:1.2;letter-spacing:-.045em;font-weight:750;margin:0;text-wrap:balance}
+.lead p{margin:14px 0 0;color:var(--ink2);max-width:60ch;font-size:16px}
+.duel{display:grid;gap:12px;margin-top:26px}
+.duel .r{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}
+.duel .n{font-size:14px;line-height:1.3;color:var(--ink2)}
+.duel .b{display:flex;align-items:center;gap:10px;min-width:0}
+.duel i{display:block;height:26px;border-radius:0 4px 4px 0;min-width:2px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.duel b{font-size:21px;font-weight:720;letter-spacing:-.03em;white-space:nowrap}
+section{background:var(--sheet);border-radius:14px;padding:20px 16px 16px;margin-top:14px}
+section h3{font-size:19px;letter-spacing:-.025em;line-height:1.35;margin:0;font-weight:700}
+section p{margin:5px 0 0;color:var(--ink2);font-size:14px;max-width:68ch}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink2);margin:12px 0 4px;min-height:21px}
+.key span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:middle}
+.key span.sq::before{height:11px;background:var(--c)}
+.key span.no::before{display:none}.key b{color:var(--ink);font-weight:680}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+svg text{fill:var(--ink2);font-size:12px}svg text.s{fill:var(--ink);font-weight:680}
+.g{stroke:var(--line);stroke-width:1}
+.two{display:grid;gap:14px}.two section{min-width:0}
+@media(max-width:480px){.ctl{gap:4px 10px;justify-content:space-between}.seg button{padding:7px 9px}.yr{gap:3px}.yr select{padding:6px 1px 6px 4px}.pre{width:100%}}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}section{padding:24px 24px 20px}.duel .r{grid-template-columns:130px 1fr}}
+.tw{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:330px}
+th,td{padding:9px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}th{border:0;color:var(--ink2);font-weight:500;font-size:13px}
+th:first-child,td:first-child{text-align:left;padding-left:0}tr.me td{font-weight:700}
+footer{color:var(--ink2);font-size:13.5px;padding:22px 2px 0;max-width:76ch}footer p{margin:0 0 8px}footer a{color:inherit}
+#err{padding:60px 0;font-size:17px}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>S&amp;P 신호 매매 성과</h1><div class="now" id="now"></div></header>
+<div id="err" role="status">시세 자료를 불러오는 중입니다.</div>
+<main id="app" hidden>
+<div class="ctl">
+  <div class="seg" id="seg" role="group" aria-label="신호가 켜졌을 때 사는 것"><button data-k="S">S&amp;P500</button><button data-k="Q">QQQ</button><button data-k="H">반반형</button></div>
+  <div class="yr"><select id="y1" aria-label="시작 연도"></select><span>~</span><select id="y2" aria-label="끝 연도"></select></div>
+  <div class="pre" id="pre" role="group" aria-label="기간 바로 고르기"></div>
+</div>
+<div class="lead"><h2 id="h"></h2><p id="sub"></p><div class="duel" id="duel"></div></div>
+<section><h3>1억이 불어난 길</h3><p>세로 눈금은 같은 간격이 같은 배수입니다. 그래프를 짚으면 그날 값이 나옵니다.</p><div class="key" id="k1"></div><svg id="c1" role="img" aria-label="계좌 금액 곡선"></svg>
+<h3 style="margin-top:26px">고점에서 빠진 폭</h3><div class="key" id="k2"></div><svg id="c2" role="img" aria-label="고점 대비 낙폭"></svg></section>
+<section><h3 id="hmt"></h3><p>칸 하나가 투자 기간 하나입니다. 가로는 시작한 해, 세로는 끝낸 해. 칸을 누르면 위 그래프가 그 기간으로 바뀝니다.</p><div class="key" id="k3"></div><svg id="c3" role="img" aria-label="시작 연도와 끝 연도별 신호 매매와 계속 보유의 연수익률 차이" style="cursor:pointer"></svg></section>
+<div class="two">
+<section><h3>해마다 누가 나았나</h3><p id="yw"></p><div class="key" id="k4"></div><svg id="c4" role="img" aria-label="연도별 수익률 비교"></svg></section>
+<section><h3>매매 한 번 한 번의 결과</h3><p id="tw"></p><div class="key" id="k5"></div><svg id="c5" role="img" aria-label="매매별 수익률"></svg>
+<h3 style="margin-top:28px">같은 기간, 방법별 숫자</h3><div class="tw"><table id="tb"></table></div></section>
+</div>
+<footer>
+<p>신호: S&amp;P500 종가가 200일 평균보다 2.5% 넘게 오르면 그날 종가에 사고, 2.5% 넘게 내려가면 팔고 SGOV로 쉽니다. 그 사이에서는 하던 대로 둡니다.</p>
+<p>반반형: 신호가 켜진 동안 나스닥100이 52주 고점의 −10% 안이면 TQQQ 50%+SPYM 50%, 밖이면 QQQ 100%. TQQQ가 25% 빠지면 그 몫은 SGOV로 옮깁니다.</p>
+<p>세금과 수수료는 뺐습니다. 2010년 이전 S&amp;P500과 QQQ에는 배당이 빠져 있고, 이 차이는 계속 보유 쪽에 더 불리합니다. SGOV는 연방기금금리로, 2010년 이전 TQQQ는 나스닥100의 3배로 환산했습니다. 과거 결과이며 앞으로의 수익을 보장하지 않습니다.</p>
+<p><a href="../spband.html">오늘 신호와 진입·탈출선 보기</a></p>
+</footer>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s), day=t=>new Date(t*1000).toISOString().slice(0,10);
+const CFG={b:0.025,top:0.10,tw:0.5,ts:0.25};
+let J=null,B=null;
+function build(){
+  const d=J.d, N=d.length, nd=J.ndx, dff=J.dff, si=d.indexOf(J.start), dt=d.map(x=>new Date(x+'T00:00:00Z'));
+  const real=k=>new Map(B.adj[k].map(r=>[day(r[0]),r[1]]));
+  const RQ=real('QQQ'), RS=real('SPY'), T=d.map((_,i)=> i<si||J.real[i]==null? J.syn[i] : J.real[i]);
+  const ret={T:[0],Q:[0],C:[0],S:[0]}, sp=J.spx;
+  for(let i=1;i<N;i++){ const k=(dt[i]-dt[i-1])/864e5, r=dff[i-1]/100, x=nd[i]/nd[i-1]-1;
+    ret.T.push(T[i]/T[i-1]-1); ret.Q.push(i>si&&RQ.has(d[i])&&RQ.has(d[i-1]) ? RQ.get(d[i])/RQ.get(d[i-1])-1 : x); ret.C.push(r/360*k);
+    ret.S.push(RS.has(d[i])&&RS.has(d[i-1]) ? RS.get(d[i])/RS.get(d[i-1])-1 : sp[i]/sp[i-1]-1); }
+  const hi=[]; const dq=[]; for(let i=0;i<N;i++){ while(dq.length&&nd[dq.at(-1)]<=nd[i]) dq.pop(); dq.push(i); if(dq[0]<=i-252) dq.shift(); hi.push(nd[dq[0]]); }
+  const ps=[0]; sp.forEach(v=>ps.push(ps.at(-1)+v)); const sp200=sp.map((_,i)=>i<199?null:(ps[i+1]-ps[i-199])/200);
+  // 단계: C(SGOV) / T(신고가 구간: TQQQ 50%+SPYM 50%) / M(QQQ 100%)
+  const lv=[]; let inm=false;
+  for(let i=0;i<N;i++){ const m=sp200[i]; if(m==null){ lv.push('C'); continue; }
+    if(!inm){ if(sp[i]>m*(1+CFG.b)) inm=true; } else if(sp[i]<m*(1-CFG.b)) inm=false;
+    lv.push(!inm?'C':(nd[i]/hi[i]-1>=-CFG.top?'T':'M')); }
+  const W={T:{T:CFG.tw,S:1-CFG.tw},M:{Q:1},C:{C:1}};
+  function engine(a,b,tax){ let cur=lv[a], h={}, bs={}, v=1, pk=1, mdd=0, sw=0, pkd=d[a], w=['',''], yr=d[a].slice(0,4), yg=0, tpk=T[a], cut=false, vs=cur!=='C'?1:0, vsd=cur!=='C'?d[a]:null; const cv=[1], tr=[], ev=[], st=[];
+    const setW=tw=>{ const nh={}; for(const k in tw) nh[k]=v*tw[k];
+      for(const k of new Set([...Object.keys(h),...Object.keys(nh)])){ const o=h[k]||0, n=nh[k]||0; if(n<o-1e-12&&o>0){ const x=o-n; if(k!=='C') yg+=x*(1-(bs[k]||0)/o); bs[k]=(bs[k]||0)*(1-x/o); } else if(n>o) bs[k]=(bs[k]||0)+(n-o); }
+      h={}; for(const k in nh) if(nh[k]>1e-12) h[k]=nh[k]; for(const k in bs) if(!(k in h)) delete bs[k]; };
+    for(const k in W[cur]){ h[k]=W[cur][k]; bs[k]=W[cur][k]; } st.push(cur+(cut?'c':''));
+    for(let i=a+1;i<=b;i++){ v=0; for(const k in h){ h[k]*=1+ret[k][i]; v+=h[k]; }
+      if(tax&&d[i].slice(0,4)!==yr){ if(yg>0){ const f=1-yg*0.22/v; for(const k in h){ h[k]*=f; bs[k]*=f; } v*=f; } yr=d[i].slice(0,4); yg=0; }
+      const t=lv[i];
+      if(t!==cur){ sw++; ev.push([i,cur,t,cut,false]); if(cur==='C'&&t!=='C'){ vs=v; vsd=d[i]; } else if(cur!=='C'&&t==='C'&&vs){ tr.push([vsd,d[i],v/vs-1]); vs=0; } cur=t; cut=false; tpk=T[i]; setW(W[t]); }
+      else if(W[cur].T){ if(!cut){ tpk=Math.max(tpk,T[i]); if(T[i]<=tpk*(1-CFG.ts)){ cut=true; sw++; ev.push([i,cur,cur,false,true]); setW({S:(h.S||0)/v,C:((h.T||0)+(h.C||0))/v}); } }
+        if(!cut&&d[i].slice(5,7)!==d[i-1].slice(5,7)) setW(W[cur]); }
+      if(v>pk){pk=v;pkd=d[i];} if(v/pk-1<mdd){mdd=v/pk-1;w=[pkd,d[i]];} cv.push(v); st.push(cur+(cut?'c':'')); }
+    if(tax){ for(const k in h) if(k!=='C') yg+=h[k]-(bs[k]||0); if(yg>0) v-=yg*0.22; }
+    if(vs) tr.push([vsd,d[b],v/vs-1]);
+    const y=(dt[b]-dt[a])/31557600000; return {v,c:(v**(1/y)-1)*100,m:mdd*100,sw:sw/y,cv,w,cur,cut,tpk,tr,ev,st,h}; }
+  const hold=(k,a,b)=>{ let v=1,pk=1,mdd=0; const cv=[1]; for(let i=a+1;i<=b;i++){ v*=1+ret[k][i]; pk=Math.max(pk,v); mdd=Math.min(mdd,v/pk-1); cv.push(v); } const y=(dt[b]-dt[a])/31557600000; return {c:(v**(1/y)-1)*100,m:mdd*100,cv}; };
+  return {d,N,nd,sp,sp200,hi,T,dt,lv,engine,hold,ret};
+}
+
+const NAME={S:'S&P500',Q:'QQQ',H:'반반형'}, PART={S:'S',Q:'Q',H:'S'};
+let D,FY,LY,sig,st={k:'S',a:2000,b:2015},heat={},R;
+const endIdx=y=>{ let lo=0,hi=D.N-1,x=(y+1)+'-01-01'; while(lo<hi){ const m=(lo+hi+1)>>1; if(D.d[m]<x) lo=m; else hi=m-1; } return lo; };
+const pct=(x,g=1)=>(x<0?'−':'')+Math.abs(x*100).toFixed(g)+'%', sp=x=>(x>0?'+':'')+pct(x);
+const won=v=>v>=1?(v<100?v.toFixed(2):Math.round(v).toLocaleString('en-US'))+'억':Math.round(v*1e4).toLocaleString('en-US')+'만';
+const cagr=(v,i,j)=>{ const y=(D.dt[j]-D.dt[i])/31557600000; return y<1.02?v-1:v**(1/y)-1; };
+function run(k,a,b){
+  if(k==='H'){ const e=D.engine(a,b,false); return {cv:e.cv,tr:e.tr}; }
+  const cv=[1],tr=[]; let v=1,s=sig[a]?a:null,v0=1;
+  for(let i=a+1;i<=b;i++){ v*=1+(sig[i-1]?D.ret[k][i]:D.ret.C[i]); cv.push(v); if(sig[i]!==sig[i-1]){ if(sig[i]){ s=i; v0=v; } else if(s!=null){ tr.push([D.d[s],D.d[i],v/v0-1]); s=null; } } }
+  if(s!=null&&s<b) tr.push([D.d[s],D.d[b],v/v0-1]); return {cv,tr};
+}
+const hold=(k,a,b)=>{ const cv=[1]; let v=1; for(let i=a+1;i<=b;i++) cv.push(v*=1+D.ret[k][i]); return cv; };
+const dds=cv=>{ let p=0; return cv.map(v=>{ p=Math.max(p,v); return v/p-1; }); };
+const span=()=>st.a===st.b?`${st.a}년`:`${st.a}~${st.b}년`;
+const ks=(id,a)=>$(id).innerHTML=a.map(([c,t,q])=>`<span class="${c?q||'':'no'}" style="--c:${c||'none'}">${t}</span>`).join('');
+
+function render(){
+  const a=endIdx(st.a-1), b=endIdx(st.b), n=b-a+1, s=run(st.k,a,b), h=hold(PART[st.k],a,b), hn=NAME[PART[st.k]]+' 계속 보유', sn=st.k==='H'?'반반형':NAME[st.k]+' 신호 매매';
+  R={a,b,n,s:s.cv,h,sd:dds(s.cv),hd:dds(h),tr:s.tr,sn,hn};
+  const vs=s.cv[n-1],vh=h[n-1],cs=cagr(vs,a,b),ch=cagr(vh,a,b);
+  $('#h').textContent=`${span()}, 1억은 ${won(vs)}이 됐습니다`;
+  $('#sub').textContent=`${sn} 기준입니다. ${hn}만 했다면 ${won(vh)}입니다. 가장 크게 빠졌을 때는 신호 매매 ${pct(Math.min(...R.sd))}, 계속 보유 ${pct(Math.min(...R.hd))}였습니다.`;
+  const mx=Math.max(Math.abs(cs),Math.abs(ch),.001);
+  if(!$('#duel').children.length) $('#duel').innerHTML=['sig','hold'].map(c=>`<div class="r"><span class="n"></span><span class="b"><i style="background:var(--${c})"></i><b></b></span></div>`).join('');
+  [[sn,cs],[hn,ch]].forEach(([t,c],i)=>{ const r=$('#duel').children[i]; r.children[0].textContent=t; r.querySelector('i').style.width=`calc((100% - 118px) * ${Math.abs(c)/mx})`; r.querySelector('b').textContent='연 '+pct(c); });
+  document.querySelectorAll('#seg button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===st.k));
+  document.querySelectorAll('#pre button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.a===st.a&&+e.dataset.b===st.b));
+  $('#y1').value=st.a; $('#y2').value=st.b;
+  try{ history.replaceState(null,'',`#${st.k}-${st.a}-${st.b}`); }catch(e){}
+  charts(); table();
+}
+function xaxis(W,H,L,Rr,a,b){ // 연도 눈금
+  const X=i=>L+(W-L-Rr)*(D.dt[a+i]-D.dt[a])/(D.dt[b]-D.dt[a]), ny=st.b-st.a+1, step=Math.max(1,Math.ceil(ny/((W-L-Rr)/52))); let t='';
+  for(let y=st.a;y<=st.b;y++) if((y-st.a)%step===0){ const x=X(endIdx(y-1)-a); if(x<W-Rr-20) t+=`<text x="${x}" y="${H-4}">${y}</text>`; }
+  return [X,t];
+}
+function path(v,X,Y,W){ const n=v.length,q=Math.max(1,n/(W*1.5)); let p='',l=-1; for(let k=0;k<n;k+=q){ const i=Math.floor(k); if(i===l) continue; l=i; p+=(p?'L':'M')+X(i).toFixed(1)+' '+Y(v[i]).toFixed(1); } return p+'L'+X(n-1).toFixed(1)+' '+Y(v[n-1]).toFixed(1); }
+function offs(X,y,h){ let o='',s0=null; const {a,b}=R; for(let i=a;i<=b;i++){ const c=!sig[i]; if(c&&s0==null) s0=i; if((!c||i===b)&&s0!=null){ o+=`<rect x="${X(s0-a)}" y="${y}" width="${Math.max(0,X(i-a)-X(s0-a))}" height="${h}" fill="var(--off)"/>`; s0=null; } } return o; }
+const setS=(id,W,H,s)=>{ const e=$(id); e.setAttribute('viewBox',`0 0 ${W} ${H}`); e.style.height=H+'px'; e.innerHTML=s; };
+let XX;
+function charts(){
+  const {a,b,s,h,sd,hd}=R, W=Math.round($('#c1').clientWidth), wide=W>700, L=0, Rr=46;
+  { const H=wide?400:290, T=10,Bt=24, lo=Math.min(...s,...h)*.96, hi=Math.max(...s,...h)*1.05, Y=v=>T+(H-T-Bt)*(1-Math.log(v/lo)/Math.log(hi/lo)); const [X,t]=xaxis(W,H,L,Rr,a,b); XX=X; let g='',ly=1e9;
+    const tk=[]; for(let e=-3;e<5;e++) for(const m of (hi/lo>30?[1,3]:hi/lo<2.2?[1,1.2,1.4,1.6,1.8,2,2.5,3,4,5,6,7,8,9]:[1,1.5,2,3,5,7])) tk.push(m*10**e);
+    tk.forEach(v=>{ const y=Y(v); if(v<lo||v>hi||ly-y<20) return; ly=y; g+=`<line class="g" x1="0" x2="${W-Rr}" y1="${y}" y2="${y}"/><text x="${W-Rr+6}" y="${y+4}">${v>=1?+v.toFixed(1)+'억':Math.round(v*1e4).toLocaleString('en-US')+'만'}</text>`; });
+    setS('#c1',W,H,offs(X,T,H-T-Bt)+g+t+`<path d="${path(h,X,Y,W)}" fill="none" stroke="var(--hold)" stroke-width="2" stroke-linejoin="round"/><path d="${path(s,X,Y,W)}" fill="none" stroke="var(--sig)" stroke-width="2.5" stroke-linejoin="round"/>`+cross(H,Bt)); $('#c1')._Y=[Y,Y,s,h]; }
+  { const H=wide?210:170,T=4,Bt=24,lo=Math.min(...sd,...hd,-.05)*1.04,Y=v=>T+(H-T-Bt)*v/lo; const [X,t]=xaxis(W,H,L,Rr,a,b); let g=''; const q=lo<-.5?.25:lo<-.22?.1:.05;
+    for(let v=0;v>=lo;v-=q){ const y=Y(v); g+=`<line class="g" x1="0" x2="${W-Rr}" y1="${y}" y2="${y}"/><text x="${W-Rr+6}" y="${y+(v?4:8)}">${pct(v,0)}</text>`; }
+    const area=(v,c,o)=>{ const p=path(v,X,Y,W); return `<path d="${p}L${X(v.length-1)} ${Y(0)}L0 ${Y(0)}Z" fill="${c}" opacity="${o}"/><path d="${p}" fill="none" stroke="${c}" stroke-width="1.5"/>`; };
+    setS('#c2',W,H,g+t+area(hd,'var(--hold)',.16)+area(sd,'var(--sig)',.26)+cross(H,Bt)); $('#c2')._Y=[Y,Y,sd,hd]; }
+  read(null); heatmap(); years(); trades();
+}
+const cross=(H,Bt)=>`<g class="x" visibility="hidden"><line y1="0" y2="${H-Bt}" stroke="var(--ink2)"/><circle r="4.5" fill="var(--hold)" stroke="var(--sheet)" stroke-width="2"/><circle r="4.5" fill="var(--sig)" stroke="var(--sheet)" stroke-width="2"/></g>`;
+function read(i){
+  const {a,n,s,h,sd,hd,sn,hn}=R, j=i==null?n-1:i;
+  for(const id of ['#c1','#c2']){ const g=$(id+' .x'); g.setAttribute('visibility',i==null?'hidden':'visible'); if(i!=null){ const x=XX(i),[Y,,p,q]=$(id)._Y; g.children[0].setAttribute('x1',x); g.children[0].setAttribute('x2',x); [[1,q],[2,p]].forEach(([c,v])=>{ g.children[c].setAttribute('cx',x); g.children[c].setAttribute('cy',Y(v[i])); }); } }
+  const dt=D.d[a+j].replaceAll('-','. ');
+  ks('#k1',[['var(--sig)',`${sn} <b>${won(s[j])}</b>`],['var(--hold)',`${hn} <b>${won(h[j])}</b>`],['var(--off)','신호 꺼짐, SGOV로 쉼','sq'],['',i==null?'':dt]]);
+  ks('#k2',i==null?[['var(--sig)',`${sn} 최대 <b>${pct(Math.min(...sd))}</b>`],['var(--hold)',`${hn} 최대 <b>${pct(Math.min(...hd))}</b>`]]:[['var(--sig)',`${sn} <b>${pct(sd[j])}</b>`],['var(--hold)',`${hn} <b>${pct(hd[j])}</b>`],['',dt]]);
+}
+for(const id of ['#c1','#c2']){ const e=$(id), mv=ev=>{ const x=ev.clientX-e.getBoundingClientRect().left, t=+D.dt[R.a]+(D.dt[R.b]-D.dt[R.a])*Math.min(1,Math.max(0,x/(e.clientWidth-46))); let lo=R.a,hi=R.b; while(lo<hi){ const m=(lo+hi)>>1; if(+D.dt[m]<t) lo=m+1; else hi=m; } read(lo-R.a); };
+  e.addEventListener('pointermove',mv); e.addEventListener('pointerdown',mv); e.addEventListener('pointerleave',()=>read(null)); }
+
+function heatData(k){
+  if(heat[k]) return heat[k]; const N=D.N, o=[]; let win=0; const hv=hold(PART[k],0,N-1), E={}; for(let y=FY-1;y<=LY;y++) E[y]=endIdx(y);
+  for(let y=FY;y<=LY;y++){ const a=E[y-1], cv=run(k,a,N-1).cv; for(let z=y;z<=LY;z++){ const s=cagr(cv[E[z]-a],a,E[z]), h=cagr(hv[E[z]]/hv[a],a,E[z]); if(s>h) win++; o.push([y,z,s,h]); } }
+  return heat[k]={o,win};
+}
+let HM;
+function heatmap(){
+  const {o,win}=heatData(st.k), W=Math.round($('#c3').clientWidth), n=LY-FY+1, L=36, c=Math.min((W-L)/n,17), H=c*n+22, X=y=>L+(y-FY)*c, Y=z=>(LY-z)*c;
+  HM={L,c,n,o:new Map(o.map(r=>[r[0]+'-'+r[1],r]))};
+  $('#hmt').textContent=`가능한 기간 ${o.length}개 가운데 ${win}개에서 신호 매매가 이겼습니다 (${Math.round(win/o.length*100)}%)`;
+  let g=''; for(const [y,z,s,h] of o){ const d=s-h,p=Math.min(100,Math.abs(d)/.1*100); g+=`<rect x="${X(y)+.5}" y="${Y(z)+.5}" width="${c-1}" height="${c-1}" rx="1" style="fill:color-mix(in oklab,var(--${d>0?'sig':'hold'}) ${p.toFixed(0)}%,var(--mid))"/>`; }
+  for(let y=Math.ceil(FY/10)*10;y<=LY;y+=10) g+=`<text x="${X(y)+c/2}" y="${H-4}" text-anchor="middle">${y}</text><text x="0" y="${Y(y)+c/2+4}">${y}</text>`;
+  g+=`<rect id="hs" x="${X(st.a)}" y="${Y(st.b)}" width="${c}" height="${c}" fill="none" stroke="var(--ink)" stroke-width="2.5" rx="2"/>`;
+  setS('#c3',W,H,g); hread(st.a,st.b);
+}
+function hread(y,z){ const r=HM.o.get(y+'-'+z); if(!r) return; const e=$('#hs'); e.setAttribute('x',HM.L+(y-FY)*HM.c); e.setAttribute('y',(LY-z)*HM.c);
+  ks('#k3',[['var(--sig)','신호가 나음','sq'],['var(--hold)','계속 보유가 나음','sq'],['',`<b>${y}~${z}</b> 신호 연 ${pct(r[2])}, 보유 연 ${pct(r[3])}`]]); }
+{ const e=$('#c3'), at=ev=>{ const b=e.getBoundingClientRect(), y=FY+Math.floor((ev.clientX-b.left-HM.L)/HM.c), z=LY-Math.floor((ev.clientY-b.top)/HM.c); return y>=FY&&z<=LY&&y<=z?[y,z]:null; };
+  e.addEventListener('pointermove',ev=>{ const p=at(ev); if(p) hread(...p); }); e.addEventListener('pointerleave',()=>hread(st.a,st.b)); e.addEventListener('click',ev=>{ const p=at(ev); if(p){ [st.a,st.b]=p; render(); } }); }
+
+function years(){
+  const {a,s,h}=R, W=Math.round($('#c4').clientWidth), rows=[]; for(let y=st.a;y<=st.b;y++){ const i=endIdx(y-1)-a,j=endIdx(y)-a; rows.push([y,s[j]/s[i]-1,h[j]/h[i]-1]); }
+  const rh=rows.length>24?17:innerWidth>=900?30:22, H=rows.length*rh+24, L=44, lo=Math.min(0,...rows.flatMap(r=>[r[1],r[2]])), hi=Math.max(.05,...rows.flatMap(r=>[r[1],r[2]])), X=v=>L+8+(W-L-24)*(v-lo)/(hi-lo); let g='';
+  const q=[.05,.1,.2,.25,.5,1].find(q=>(hi-lo)/q<=(W-L)/52)||1; for(let k=Math.ceil(lo/q);k*q<=hi;k++) g+=`<line class="g" x1="${X(k*q)}" x2="${X(k*q)}" y1="0" y2="${H-20}" ${k?'':'style="stroke:var(--ink2)"'}/><text x="${X(k*q)}" y="${H-4}" text-anchor="middle">${pct(k*q,0)}</text>`;
+  rows.forEach(([y,p,r],i)=>{ const Y=i*rh+rh/2; g+=`<g><title>${y}년 신호 ${sp(p)}, 보유 ${sp(r)}</title><rect x="0" y="${Y-rh/2}" width="${W}" height="${rh}" fill="transparent"/><text x="0" y="${Y+4}">${y}</text><line x1="${X(p)}" x2="${X(r)}" y1="${Y}" y2="${Y}" stroke="var(--${p>=r?'sig':'hold'})" stroke-width="3" opacity=".45"/><circle cx="${X(r)}" cy="${Y}" r="4.5" fill="var(--hold)"/><circle cx="${X(p)}" cy="${Y}" r="4.5" fill="var(--sig)" stroke="var(--sheet)" stroke-width="1.2"/></g>`; });
+  setS('#c4',W,H,g); $('#c4')._r=[rows,rh];
+  const df=rows.map(r=>r[1]-r[2]), w=df.filter(x=>x>.001).length, e=df.filter(x=>Math.abs(x)<=.001).length;
+  $('#yw').textContent=`${rows.length}년 가운데 ${w}년은 신호 매매, ${rows.length-w-e}년은 계속 보유가 나았${e?`고 ${e}년은 같았`:''}습니다.`; yread(null);
+}
+function yread(i){ const r=$('#c4')._r[0][i]; ks('#k4',[['var(--sig)','신호'+(r?` <b>${sp(r[1])}</b>`:'')],['var(--hold)','계속 보유'+(r?` <b>${sp(r[2])}</b>`:'')],['',r?r[0]+'년':'']]); }
+{ const e=$('#c4'),f=ev=>{ const [r,h]=e._r,i=Math.floor((ev.clientY-e.getBoundingClientRect().top)/h); yread(i<r.length?i:null); }; e.addEventListener('pointermove',f); e.addEventListener('pointerdown',f); e.addEventListener('pointerleave',()=>yread(null)); }
+
+function trades(){
+  const {a,b,tr}=R, W=Math.round($('#c5').clientWidth), H=250,T=20,Bt=24,Rr=46, v=tr.map(t=>t[2]), lo=Math.min(-.02,...v)*1.1, hi=Math.max(.05,...v)*1.06, Y=x=>T+(H-T-Bt)*(hi-x)/(hi-lo); const [X,t]=xaxis(W,H,0,Rr,a,b), P=d=>(W-Rr)*(new Date(d+'T00:00:00Z')-D.dt[a])/(D.dt[b]-D.dt[a]); let g='';
+  const q=[.05,.1,.2,.25,.5,1,2,5].find(q=>(hi-lo)/q<=6)||10; for(let k=Math.ceil(lo/q);k*q<=hi;k++) g+=`<line class="g" x1="0" x2="${W-Rr}" y1="${Y(k*q)}" y2="${Y(k*q)}" ${k?'':'style="stroke:var(--ink2)"'}/><text x="${W-Rr+6}" y="${Y(k*q)+4}">${pct(k*q,0)}</text>`;
+  const box=tr.map(r=>{ const x=P(r[0]), w=Math.max(3,P(r[1])-x-2), y=Y(Math.max(0,r[2])), h=Math.max(2,Math.abs(Y(r[2])-Y(0))); g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(4,w/2,h/2)}" fill="var(--${r[2]>=0?'sig':'hold'})"/>`; return [x,w]; });
+  setS('#c5',W,H,g+t); $('#c5')._r=box; const w=v.filter(x=>x>0).length;
+  $('#tw').textContent=tr.length?`${tr.length}번 가운데 ${w}번 벌었습니다. 막대 폭은 들고 있던 기간, 높이는 수익률입니다.`:'이 기간에는 들고 있던 적이 없습니다.'; tread(-1);
+}
+function tread(i){ const r=R.tr[i], f=d=>d.slice(0,7).replace('-','. '); ks('#k5',[['var(--sig)','번 매매','sq'],['var(--hold)','잃은 매매','sq'],['',r?`${f(r[0])} ~ ${f(r[1])} <b>${sp(r[2])}</b>`:'']]); }
+{ const e=$('#c5'),f=ev=>{ const x=ev.clientX-e.getBoundingClientRect().left; let m=14,k=-1; e._r.forEach(([p,w],i)=>{ const d=x<p?p-x:x>p+w?x-p-w:0; if(d<m){ m=d; k=i; } }); tread(k); }; e.addEventListener('pointermove',f); e.addEventListener('pointerdown',f); e.addEventListener('pointerleave',()=>tread(-1)); }
+
+function table(){
+  const {a,b,n}=R, r=[['S','S&P500 신호'],['Q','QQQ 신호'],['H','반반형']].map(([k,t])=>[t,run(k,a,b).cv,k===st.k]).concat([['S&P500 계속 보유',hold('S',a,b)],['QQQ 계속 보유',hold('Q',a,b)]]);
+  $('#tb').innerHTML='<tr><th>방법</th><th>연수익률</th><th>1억이</th><th>최대낙폭</th></tr>'+r.map(([t,c,m])=>`<tr class="${m?'me':''}"><td>${t}</td><td>${pct(cagr(c[n-1],a,b))}</td><td>${won(c[n-1])}</td><td>${pct(Math.min(...dds(c)))}</td></tr>`).join('');
+}
+(async()=>{
+  try{
+    const q='?'+Math.floor(Date.now()/6e5), g=f=>fetch('../'+f+q).then(r=>{ if(!r.ok) throw Error(f); return r.json(); }); [J,B]=await Promise.all([g('tq40.json'),g('bt_data.json')]);
+    D=build(); sig=D.lv.map(x=>x!=='C'); FY=1987; LY=+D.d[D.N-1].slice(0,4);
+    const m=/^#([SQH])-(\d{4})-(\d{4})$/.exec(location.hash); if(m&&+m[2]>=FY&&+m[3]<=LY&&+m[2]<=+m[3]) st={k:m[1],a:+m[2],b:+m[3]};
+    let i=D.N-1; while(i&&sig[i-1]===sig[D.N-1]) i--; $('#now').innerHTML=`지금 신호 <b>${sig[D.N-1]?'켜짐, 투자 중':'꺼짐, SGOV로 쉬는 중'}</b> (${D.d[i].replaceAll('-','. ')}부터)`;
+    const op=[]; for(let y=FY;y<=LY;y++) op.push(`<option>${y}</option>`); $('#y1').innerHTML=$('#y2').innerHTML=op.join('');
+    $('#pre').innerHTML=[['2000~2015',2000,2015],['최근 10년',LY-9,LY],['전체',FY,LY]].map(p=>`<button data-a="${p[1]}" data-b="${p[2]}">${p[0]}</button>`).join('');
+    $('#seg').onclick=e=>{ const k=e.target.dataset.k; if(k){ st.k=k; render(); } }; $('#pre').onclick=e=>{ const t=e.target.dataset; if(t.a){ st.a=+t.a; st.b=+t.b; render(); } };
+    $('#y1').onchange=e=>{ st.a=+e.target.value; if(st.b<st.a) st.b=st.a; render(); }; $('#y2').onchange=e=>{ st.b=+e.target.value; if(st.b<st.a) st.a=st.b; render(); };
+    $('#err').hidden=true; $('#app').hidden=false; render(); let w=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==w){ w=innerWidth; charts(); } });
+  }catch(e){ console.error(e); $('#app').hidden=true; $('#err').hidden=false; $('#err').textContent='시세 자료를 불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.'; }
+})();
+</script>
+</body>
+</html>
