@@ -496,7 +496,7 @@ html.lv { --bg:#07080a; --panel:#0e1014; --line:#232730; --fg:#eef0f4; --muted:#
   </div>
 
   <div class="panel">
-    <h2>집값과 소득<span class="desc">대출자 중위값 · 만원</span></h2>
+    <h2>소득 흐름<span class="desc">대출자 연소득 중위값 · 분기 · 만원</span></h2>
     <div class="seg" id="seg-h"><button data-r="서울" class="on">서울</button><button data-r="경기">경기</button><button data-r="인천">인천</button></div>
     <div class="plot" id="plot-h"></div>
   </div>
@@ -563,11 +563,9 @@ function chartP(){
 function chartH(){
   const x = D.q.map(qdate), a = D.by[RH], L = base(); L.height = window.innerWidth < 600 ? 330 : 400;
   L.yaxis = { gridcolor:C.grid, zeroline:false, side:'right', tickfont:{size:10}, fixedrange:true, rangemode:'tozero', tickformat:',' };
-  L.yaxis2 = { overlaying:'y', side:'left', showgrid:false, zeroline:false, tickfont:{size:10, color:'#8a93a3'}, fixedrange:true, rangemode:'tozero', tickformat:',' };
-  L.margin.l = 44; L.margin.r = 52; L.xaxis.range = xr(x);
+  L.showlegend = false; L.margin.r = 52; L.xaxis.range = xr(x);
   Plotly.react('plot-h', [
-    { x, y:a.map(o => o.price), name:'집값(오른쪽)', mode:'lines', line:{color:COL[RH], width:2.4}, fill:'tozeroy', fillcolor:COL[RH]+'22', hovertemplate:'%{y:,.0f}만' },
-    { x, y:a.map(o => o.inc), name:'소득(왼쪽)', mode:'lines', yaxis:'y2', line:{color:'#c9cfd8', width:1.8, dash:'dot'}, hovertemplate:'%{y:,.0f}만' } ], L, cfg);
+    { x, y:a.map(o => o.inc), name:'소득', mode:'lines', line:{color:COL[RH], width:2.4}, fill:'tozeroy', fillcolor:COL[RH]+'22', hovertemplate:'%{y:,.0f}만' } ], L, cfg);
 }
 function calc(){
   const n = D.q.length-1, v = +String($('#inc').value).replace(/[^0-9]/g,'') || 0;
