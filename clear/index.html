@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" id="tc">
+<title>TQQQ</title>
+<!-- 클리어(clear) 화면: 원래 화면(../*.html)을 그대로 불러와, 읽기 쉽고 단순하게 다시 입힌 판.
+     · 메뉴는 한 줄(모든 화면이 원래 메뉴 순서대로) + '전체' 목록(오늘 시세 포함). 배경 효과·묶음 메뉴·접는 칸 없음.
+     · 밝은 판·어두운 판 두 가지(기기 설정을 따르고, '전체' 목록 아래에서 바꿀 수 있음).
+     · 계산·자료는 원래 화면 것 그대로. 글자·간격·칸 모양은 page.css, 색은 clear.js 의 tone(), 껍데기는 clear.css.
+     고친 뒤에는 아래 주소 끝의 ?v= 숫자(clear.css · clear.js)와 clear.js 안의 page.css?v= 숫자를 올려야 브라우저가 새 파일을 받는다. -->
+<script>
+(function () {            // 칠하기 전에 판을 정한다: 고른 적이 있으면 그것, 없으면 기기 설정(밝게/어둡게)을 따른다
+  var t = null; try { t = localStorage.getItem('clear-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  var m = document.getElementById('tc'); if (m) m.setAttribute('content', t === 'light' ? '#ffffff' : '#141518');
+})();
+</script>
+<link rel="preload" href="page.css?v=1" as="fetch" crossorigin>
+<link rel="stylesheet" href="clear.css?v=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+</head>
+<body>
+<i class="prog" id="prog" hidden aria-hidden="true"></i>
+
+<aside class="rail" id="rail" aria-label="전체 화면">
+  <p class="rail-h">전체 화면</p>
+  <p class="mk" data-mk></p>
+  <nav class="list" data-list aria-label="전체 화면"></nav>
+  <div class="opts">
+    <div class="thm" role="group" aria-label="화면 밝기"><button type="button" data-th="light">밝게</button><button type="button" data-th="dark">어둡게</button></div>
+  </div>
+</aside>
+
+<div class="col">
+  <header class="bar" id="bar">
+    <nav class="tabs" id="tabs" aria-label="화면"></nav>
+    <button class="all" id="all-btn" type="button" aria-haspopup="dialog" aria-controls="all">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>전체
+    </button>
+  </header>
+
+  <main id="stage"></main>
+
+  <footer class="foot">
+    <p id="age">숫자와 계산은 원래 화면 그대로입니다.</p>
+    <p><a id="f-orig" href="../analysis.html">원래 화면으로 보기</a><button type="button" id="f-th"></button></p>
+  </footer>
+</div>
+
+<dialog class="sheet" id="all" aria-labelledby="all-t">
+  <div class="sheet-h">
+    <div><h2 id="all-t">전체 화면</h2><p class="mk" data-mk></p></div>
+    <button class="x" id="all-x" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <nav class="list" data-list aria-label="전체 화면"></nav>
+  <div class="opts">
+    <div class="thm" role="group" aria-label="화면 밝기"><button type="button" data-th="light">밝게</button><button type="button" data-th="dark">어둡게</button></div>
+  </div>
+</dialog>
+
+<script>
+/* 첫 화면을 조금이라도 빨리: clear.js 가 오기 전에 본문(원래 화면)부터 불러오기 시작한다 */
+(function(){var m=/^#\/?([a-z0-9_-]{1,40})(?:\.html)?$/i.exec(location.hash),s=(m?m[1]:'analysis').toLowerCase();if(s==='index')s='analysis';if(s==='qqq')s='ndx';
+var f=document.createElement('iframe');f.setAttribute('scrolling','no');f.title='본문';f.style.height='78vh';f.src='../'+s+'.html?'+Math.floor(Date.now()/60000);
+document.getElementById('stage').appendChild(f);window.__cl0={f:f,slug:s};})();
+</script>
+<script src="clear.js?v=1"></script>
+</body>
+</html>

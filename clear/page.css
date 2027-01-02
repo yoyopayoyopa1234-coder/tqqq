@@ -1,0 +1,162 @@
+/* 클리어: 원래 화면 안에 입히는 겉모습.
+   색은 clear.js 의 tone() 이 원래 화면의 색을 다시 칠하므로, 여기서는 글자 크기·간격·칸 모양만 정한다.
+   생김새: 휴대폰에서는 칸이 화면 너비를 꽉 채우고(그래프를 넓게), 칸 사이는 옅은 띠로 나눈다. 글자는 크게, 선택된 것은 검정(어두운 판은 흰색)으로 채운다. */
+:root { --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; --pad:20px; }
+:root[data-cl="light"] { --card:#ffffff; --fill:#f0f2f5; --fill2:#e3e6eb; --ink:#14171c; --ink2:#3c424c; --mut:#646b77; --ln:rgba(20,23,28,.09); --ln2:rgba(20,23,28,.2); --gold:#9a6200; color-scheme:light !important; }
+:root[data-cl="dark"]  { --card:#141518; --fill:#202227; --fill2:#2d3036; --ink:#f4f5f7; --ink2:#c9cdd4; --mut:#9ba1ab; --ln:rgba(255,255,255,.1);  --ln2:rgba(255,255,255,.24); --gold:#f0b429; color-scheme:dark !important; }
+:root { --bg:transparent !important; --panel:var(--card) !important; --line:var(--ln) !important; --fg:var(--ink) !important; --muted:var(--mut) !important; --accent:var(--gold) !important; }
+
+html, body { background:transparent !important; color:var(--ink) !important; font-family:var(--sans) !important; letter-spacing:-.01em; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+*, *::before, *::after { text-shadow:none !important; box-shadow:none !important; animation-duration:.01s !important; animation-iteration-count:1 !important; }
+::selection { background:var(--ink); color:var(--card); }
+:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+button, input, select, textarea { font-family:var(--sans) !important; letter-spacing:inherit; }
+
+/* ── 화면 머리: 큰 제목, 날짜, 단추 ── */
+.wrap { display:block !important; max-width:none !important; margin:0 !important; padding:0 0 4px !important; }
+header .nav, header > span[style*="flex-basis"], header > script, header > style { display:none !important; }
+header { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:4px 10px !important; margin:0 0 8px !important; padding:8px var(--pad) 18px !important; background:var(--card); }
+header h1, .wrap > h1 { flex:1 0 100%; margin:0 !important; font-size:30px !important; line-height:1.22 !important; font-weight:800 !important; letter-spacing:-.035em !important; color:var(--ink) !important; word-break:keep-all; }
+.wrap > h1 { padding:8px var(--pad) 18px !important; margin:0 0 8px !important; background:var(--card); }
+.date { font-size:14px !important; line-height:1.5 !important; color:var(--mut) !important; font-variant-numeric:tabular-nums; }
+header .right { display:flex !important; flex-wrap:wrap; gap:6px !important; margin:10px 0 0 !important; flex:1 0 100%; }
+
+/* ── 칸 ── */
+.panel { border:0 !important; border-radius:0 !important; background:var(--card) !important; margin:0 0 8px !important; padding:22px 0 18px !important; overflow:visible !important; }
+.panel > h2, .panel h2 { display:block !important; margin:0 !important; padding:0 var(--pad) !important; border:0 !important; font-size:20px !important; line-height:1.35 !important; font-weight:700 !important; letter-spacing:-.025em !important; color:var(--ink) !important; word-break:keep-all; }
+.panel h2 .desc, .desc { display:block !important; margin:4px 0 0 !important; font-size:14px !important; line-height:1.55 !important; font-weight:400 !important; letter-spacing:-.01em !important; color:var(--mut) !important; }
+.panel h2 .tools { display:flex !important; flex-wrap:wrap; gap:6px 10px; align-items:center; margin:10px 0 0 !important; font-size:14px !important; font-weight:500 !important; letter-spacing:0 !important; color:var(--mut) !important; }
+.body { display:block !important; padding:12px var(--pad) 0 !important; font-size:15.5px !important; line-height:1.7 !important; color:var(--ink2); }
+.sum { padding:12px var(--pad) 0 !important; border:0 !important; font-size:15px !important; line-height:1.65 !important; color:var(--ink2); font-variant-numeric:tabular-nums; }
+.sum b, .body b, .body strong { color:var(--ink); font-weight:700; }
+/* 시세 요약 줄의 맨 앞 '값 + 등락률'만 크게 */
+.cl-lead { display:block; margin-bottom:3px; }
+.cl-lead > b, .sum > b:first-child:has(+ .up), .sum > b:first-child:has(+ .dn) { font-size:28px; line-height:1.2; font-weight:800; letter-spacing:-.03em; margin-right:2px; }
+.cl-lead > .up, .cl-lead > .dn, .sum > b:first-child + .up, .sum > b:first-child + .dn { font-size:17.5px; font-weight:700; }
+.status { margin:0 !important; padding:10px var(--pad) 6px !important; border:0 !important; font-size:13px !important; line-height:1.7 !important; color:var(--mut) !important; }
+.note, .muted, .fine { color:var(--mut) !important; }
+.note, .fine { font-size:13px !important; line-height:1.65 !important; }
+a { color:inherit; text-decoration-line:underline; text-decoration-thickness:1px; text-decoration-color:var(--ln2); text-underline-offset:3px; }
+
+/* ── 단추·고르는 칸: 옅은 회색 알약, 고른 것은 검정(어두운 판은 흰색)으로 채움 ── */
+.btn, button.btn, .krmore { display:inline-flex; align-items:center; justify-content:center; min-height:38px; border-radius:12px !important; border:0 !important; background:var(--fill) !important; color:var(--ink) !important; padding:0 14px !important; font-size:14.5px !important; font-weight:600 !important; line-height:1.2 !important; letter-spacing:-.01em !important; text-decoration:none !important; }
+.seg:has(> button), .krseg, .yr { display:flex !important; flex-wrap:nowrap !important; gap:2px !important; width:fit-content; max-width:calc(100% - var(--pad) * 2); margin:14px var(--pad) 0 !important; padding:3px !important; border-radius:12px; background:var(--fill); overflow-x:auto; scrollbar-width:none; }
+.seg:has(> button)::-webkit-scrollbar, .krseg::-webkit-scrollbar, .yr::-webkit-scrollbar { display:none; }
+.seg button, .krseg button, .yr button { flex:1 0 auto; min-height:36px; border-radius:9px !important; border:0 !important; margin:0 !important; background:transparent !important; color:var(--mut) !important; padding:0 14px !important; font-size:14.5px !important; font-weight:600 !important; white-space:nowrap; }
+button.on, .btn.on, .btn.rg.on, .seg button.on, .krseg button.on, .yr button.on { background:var(--ink) !important; border-color:var(--ink) !important; color:var(--card) !important; font-weight:700 !important; }
+input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea { min-height:40px; border-radius:12px !important; border:1px solid var(--ln2) !important; background:var(--card) !important; color:var(--ink) !important; font-size:16px !important; padding:6px 12px !important; }
+input[type=range] { accent-color:var(--ink); }
+details > summary { cursor:pointer; }
+.panel details > summary, .hero details > summary, .body details > summary { display:inline-flex !important; align-items:center; gap:6px; min-height:36px; padding:0 14px !important; border:0 !important; border-radius:12px !important; background:var(--fill) !important; color:var(--ink) !important; font-size:14px !important; font-weight:600 !important; }
+details .in { margin-top:8px !important; padding:12px 14px !important; border:0 !important; border-radius:14px !important; background:var(--fill) !important; }
+
+/* ── 표 ── */
+table { border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:14px !important; }
+div:has(> table) { overflow-x:auto !important; scrollbar-width:none; } div:has(> table)::-webkit-scrollbar { display:none; }
+th { font-weight:600 !important; color:var(--mut) !important; font-size:13px !important; border-bottom:1px solid var(--ln2) !important; }
+td { border-color:var(--ln) !important; }
+
+/* ── 그래프: 칸 너비를 꽉 채운다 ── */
+.plotbox { margin-top:6px; scrollbar-width:none; } .plotbox::-webkit-scrollbar { display:none; }
+/* 그래프 도구(확대·이동 단추)는 그래프 위에 겹치지 않게 그래프 바로 위 한 줄로 올린다 */
+.js-plotly-plot { margin-top:32px !important; }
+.js-plotly-plot .modebar { top:-30px !important; right:10px !important; background:transparent !important; opacity:.55; }
+.js-plotly-plot .modebar:hover, .js-plotly-plot .modebar:active { opacity:1; }
+.js-plotly-plot .modebar-group { background:transparent !important; }
+.js-plotly-plot .modebar-btn path { fill:var(--mut) !important; }
+.js-plotly-plot .modebar-btn.active path, .js-plotly-plot .modebar-btn:hover path { fill:var(--ink) !important; }
+
+/* ── 작은 숫자 칸 ── */
+.cards { padding:14px var(--pad) 0 !important; gap:8px !important; }
+.card, .mini { border:0 !important; border-radius:14px !important; background:var(--fill) !important; padding:14px !important; }
+
+/* ── 넓은 화면: 가운데 한 단, 칸은 둥근 모서리 ── */
+@media (min-width:720px) {
+  :root { --pad:28px; }
+  .wrap { max-width:1128px !important; margin:0 auto !important; padding:0 24px 8px !important; }
+  header, .wrap > h1, .panel, .hero, .minis { border-radius:20px !important; margin-bottom:14px !important; }
+  .hero { padding-top:26px !important; padding-bottom:26px !important; }
+  header, .wrap > h1 { padding-top:26px !important; padding-bottom:24px !important; }
+  header h1, .wrap > h1 { font-size:36px !important; }
+  .panel { padding:28px 0 24px !important; overflow:hidden !important; }
+  .panel > h2, .panel h2 { font-size:22px !important; }
+  .status { padding-left:4px !important; padding-right:4px !important; }
+}
+
+/* ── 머리 상자(그 화면의 결론) ── */
+.hero { position:relative; border:0 !important; border-radius:0 !important; background:var(--card) !important; margin:0 0 8px !important; padding:18px var(--pad) 22px !important; overflow:visible !important; }
+.hero::before, .hero::after { display:none !important; }
+.live { font-size:13px !important; font-weight:700 !important; } .live i { width:8px !important; height:8px !important; }
+
+/* ── 작은 숫자 칸·내용 상자: 테두리 없이 옅은 회색 바탕 ── */
+.kv4 > div, .out > div, .tile, .pick > div, .acc > div, .two > div, .exp > div, .fwc > div, .card, .mini { border:0 !important; border-radius:14px !important; background:var(--fill) !important; padding:12px 14px !important; }
+.now, .todo, .rb, .step, .st, .box, .fd .box, .memo { border:0 !important; border-radius:14px !important; background:var(--fill) !important; }
+.action { margin-top:14px !important; border:0 !important; border-radius:14px !important; background:var(--fill) !important; padding:14px 16px !important; font-size:15.5px !important; line-height:1.6 !important; color:var(--ink) !important; }
+.kv4, .pick, .out, .fwc, .tiles { gap:8px !important; }
+.kv4 .l, .pick .l, .out .l, .fwc .k, .tile .l { font-size:13px !important; }
+.kv4 .v, .pick .v, .out .v, .fwc .v, .tile .v { font-size:20px !important; font-weight:700 !important; letter-spacing:-.02em; line-height:1.3 !important; }
+.kv4 .s { font-size:13px !important; color:var(--ink2) !important; }
+.tag, .chip, .badge, .vbadge, .stage { border-radius:8px !important; }
+details { color:var(--ink2); }
+
+/* ── 표가 들어 있는 칸: 옆으로 밀어 보는 표는 칸 끝까지, 첫 칸·끝 칸에만 여백 ── */
+.tbl, .tw { margin-top:12px; padding:0 !important; }
+.tbl th, .tbl td, .tw th, .tw td { padding:11px 8px !important; }
+.tbl th:first-child, .tbl td:first-child, .tw th:first-child, .tw td:first-child { padding-left:var(--pad) !important; }
+.tbl th:last-child, .tbl td:last-child, .tw th:last-child, .tw td:last-child { padding-right:var(--pad) !important; }
+.body .tbl th:first-child, .body .tbl td:first-child, .body .tw th:first-child, .body .tw td:first-child { padding-left:0 !important; }
+.body .tbl th:last-child, .body .tbl td:last-child, .body .tw th:last-child, .body .tw td:last-child { padding-right:0 !important; }
+
+/* ── FedWatch ── */
+.hero .meet { font-size:14.5px !important; color:var(--ink2) !important; } .hero .meet b { color:var(--ink) !important; font-size:16px !important; }
+.cd { gap:6px !important; } .cd div { background:var(--fill) !important; border:0 !important; border-radius:12px !important; padding:8px 6px !important; min-width:54px !important; }
+.cd b { font-size:22px !important; font-weight:700 !important; letter-spacing:-.02em; } .cd span { font-size:12px !important; }
+.bigp .k { font-size:14.5px !important; color:var(--mut) !important; margin-bottom:2px; }
+.bigp .v { font-size:68px !important; font-weight:800 !important; letter-spacing:-.045em !important; line-height:1.02 !important; } .bigp .v small { font-size:28px !important; font-weight:700 !important; margin-left:3px !important; letter-spacing:-.02em; }
+.chg { margin-top:12px !important; gap:6px !important; } .chg span { background:var(--fill) !important; border:0 !important; border-radius:10px !important; padding:6px 11px !important; font-size:13.5px !important; font-weight:600; }
+.why { max-width:none !important; margin-top:14px !important; font-size:13.5px !important; line-height:1.65 !important; } .why .wh { font-size:14.5px !important; margin-bottom:4px !important; }
+.bar3 { height:28px !important; border-radius:14px !important; background:var(--fill) !important; } .bar3 i { font-size:13px !important; font-weight:700 !important; }
+.legend3 { margin-top:10px !important; gap:6px 16px !important; font-size:14.5px !important; }
+.hero .exp { margin-top:10px !important; font-size:14.5px !important; line-height:1.6 !important; color:var(--ink2) !important; }
+.hero .main { margin-top:18px !important; gap:14px 22px !important; }
+.minis { margin:0 0 8px !important; padding:18px var(--pad) !important; gap:8px !important; background:var(--card); }
+.mini .k { font-size:13.5px !important; } .mini .v { font-size:24px !important; font-weight:800 !important; letter-spacing:-.03em; line-height:1.3; } .mini .s { font-size:13.5px !important; color:var(--ink2) !important; }
+.mini .bar3 { height:8px !important; margin:8px 0 6px !important; background:var(--fill2) !important; }
+.lvl .name { font-size:30px !important; font-weight:800 !important; letter-spacing:-.03em !important; } .lvl .rate { font-size:22px !important; font-weight:700 !important; }
+.lvl .sub2 { font-size:15px !important; line-height:1.7 !important; color:var(--ink2) !important; }
+.thermo .pin b { color:var(--ink) !important; font-size:13px !important; } .thermo .pin::after { background:var(--ink) !important; } .thermo .pin, .thermo .tk { font-size:12px !important; }
+.bands { gap:8px !important; margin-top:6px; } .bands div { border:1px solid transparent !important; border-radius:12px !important; background:var(--fill) !important; padding:10px 12px !important; font-size:13px !important; line-height:1.55 !important; }
+.bands div b { font-size:14.5px !important; } .bands div.on { border-color:var(--bc) !important; color:var(--ink) !important; }
+table.fut th, table.fut td { padding:9px 10px !important; } table.mx th { font-size:13px !important; } table.mx td { padding:10px 6px !important; border-radius:8px !important; min-width:60px; }
+table.mx td.md { color:var(--ink2) !important; } table.mx th.curr { color:var(--ink) !important; }
+.s10 li { grid-template-columns:78px 1fr !important; gap:10px !important; padding:13px 0 !important; font-size:15.5px !important; line-height:1.6 !important; }
+.s10 b { font-size:13.5px !important; font-weight:700 !important; color:var(--mut) !important; padding-top:2px; } .s10 small { display:block; margin-top:3px; font-size:13px !important; }
+.blkw { gap:8px !important; } .blkw a { border:0 !important; border-radius:12px !important; background:var(--fill) !important; padding:9px 13px !important; font-size:15px !important; font-weight:600 !important; text-decoration:none !important; }
+.blkw a i { font-size:12.5px !important; } .blkw a:first-child { background:var(--ink) !important; color:var(--card) !important; } .blkw a:first-child i { color:inherit !important; opacity:.7; }
+.fwc { gap:8px !important; } .fwc .s { font-size:13px !important; }
+.fine { margin-top:10px; }
+.tag { font-size:12px !important; padding:1px 7px !important; }
+.snip { font-size:13px !important; }
+
+/* ── 그 밖의 화면별 손질 ── */
+.num { font-family:var(--sans) !important; font-variant-numeric:tabular-nums; }
+.wrap > .note, .wrap > .fine, .wrap > p { padding:10px var(--pad) 6px !important; margin:0 !important; }
+.body .cards { padding:0 !important; }
+.card .rg, .card .sub { line-height:1.5; }
+.news .row { padding:13px var(--pad) !important; }
+.calc { gap:12px !important; } .calc:has(> label) { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; } .calc label { font-size:13.5px !important; gap:6px !important; min-width:0; }
+.calc input, .calc select { width:100%; max-width:100%; min-width:0; }
+/* S&P 반반형: 밴드 눈금 글자가 서로 겹치지 않게 — 양끝 글자는 바깥쪽으로, 가운데(200일선)는 아래 숫자 칸에 있으므로 뺀다 */
+.gauge .tk:nth-child(4) { transform:translateX(-100%) !important; text-align:right !important; padding-right:5px; }
+.gauge .tk:nth-child(5) { display:none !important; }
+.gauge .tk:nth-child(6) { transform:none !important; text-align:left !important; padding-left:5px; }
+.gauge { margin-bottom:44px !important; }
+.gauge .pin b { color:var(--ink) !important; } .gauge .pin::after { background:var(--ink) !important; }
+.big { font-weight:800 !important; letter-spacing:-.02em !important; }
+.days b { color:var(--ink) !important; }
+/* 매매법 한계: 스크롤해야 나타나던 칸은 처음부터 보이게 */
+.card { opacity:1 !important; transform:none !important; transition:none !important; }
+/* 누르면 살짝 눌리는 느낌 */
+.btn, .seg button, .krseg button, .yr button, .krmore, .blkw a { transition:background-color .12s, transform .12s; }
+.btn:active, .seg button:active, .krseg button:active, .yr button:active, .krmore:active, .blkw a:active { transform:scale(.96); }
+@media (prefers-reduced-motion:reduce) { * { transition-duration:.01s !important; } }
