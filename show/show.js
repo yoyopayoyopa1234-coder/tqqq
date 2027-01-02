@@ -22,7 +22,7 @@
   var GROUPS = [{ id: 'stk', t: '종목' }, { id: 'sig', t: '신호' }, { id: 'mood', t: '심리' }, { id: 'more', t: '더보기' }];
   // [주소, 이름, 묶음, 이 화면의 색] — 이름·순서는 원래 화면의 메뉴를 읽어 그때그때 맞춘다
   var DEF = [['spband', 'S&P 반반형 진입탈출선', 'sig', '#4fe0c8'], ['soxl', 'SOXL', 'stk', '#4fb8ff'], ['analysis', 'TQQQ', 'stk', '#ffc94d'], ['ndx', 'NDX', 'stk', '#7fa8ff'], ['mstr', 'MSTR', 'stk', '#ff9a3d'],
-    ['disp', '이격도', 'stk', '#ff7fb0'], ['btc', 'BTC', 'stk', '#ffb02e'], ['fg', '공탐', 'mood', '#9dff7a'], ['cfg', '가상자산 공탐', 'more', '#ffd24a'], ['fedwatch', 'FedWatch', 'mood', '#ff9a2e'],
+    ['disp', '이격도', 'stk', '#ff7fb0'], ['btc', 'BTC', 'stk', '#ffb02e'], ['fg', '공탐', 'mood', '#9dff7a'], ['cfg', '가상자산 공탐', 'more', '#ffd24a'], ['fedwatch', 'FedWatch', 'mood', '#ff9a2e'], ['news', '뉴스', 'mood', '#7ff0ff'],
     ['banban', '반반형', 'more', '#8df0a0'], ['simple', '간단지표', 'more', '#ffd24a'], ['board', 'TQQQ 신호판', 'more', '#d59bff'], ['limits', '매매법 한계', 'more', '#ff8fa3'], ['quotes', '명언', 'more', '#ffe08a'], ['tax', '절세', 'stk', '#5fd8ff'], ['realty', '부동산', 'stk', '#ffa97a']];
   var META = {}; DEF.forEach(function (p) { META[p[0]] = { g: p[2], c: p[3] }; });
   var GONE = { qqq: 'ndx' };                           // 없앤 화면 → 옛 주소나 시세 칸으로 들어오면 대신 여는 화면 (QQQ 화면은 없앴다 — 같은 지수를 다루는 NDX 로)

@@ -255,7 +255,7 @@
 
   /* ───────── 4. 화면 목록·주소 ───────── */
   // [주소, 이름, 기타(1)] — 원래 화면의 메뉴 순서 그대로. 화면이 늘거나 이름이 바뀌면 원래 메뉴를 읽어 따라간다(learnNav).
-  var DEF = [['spband', 'S&P 반반형 진입탈출선', 0], ['soxl', 'SOXL', 0], ['analysis', 'TQQQ', 0], ['ndx', 'NDX', 0], ['mstr', 'MSTR', 0], ['disp', '이격도', 0], ['tax', '절세', 0], ['realty', '부동산', 0], ['btc', 'BTC', 0], ['fg', '공탐', 0], ['fedwatch', 'FedWatch', 0],
+  var DEF = [['spband', 'S&P 반반형 진입탈출선', 0], ['soxl', 'SOXL', 0], ['analysis', 'TQQQ', 0], ['ndx', 'NDX', 0], ['mstr', 'MSTR', 0], ['disp', '이격도', 0], ['tax', '절세', 0], ['realty', '부동산', 0], ['btc', 'BTC', 0], ['fg', '공탐', 0], ['fedwatch', 'FedWatch', 0], ['news', '뉴스', 0],
     ['cfg', '가상자산 공탐', 1], ['banban', '반반형', 1], ['simple', '간단지표', 1], ['board', 'TQQQ 신호판', 1], ['limits', '매매법 한계', 1], ['quotes', '명언', 1]];
   var GONE = { qqq: 'ndx', index: 'analysis' };         // 없앤 화면 → 옛 주소로 들어오면 대신 여는 화면 (QQQ 화면은 없앴다 — 같은 지수를 다루는 NDX 로)
   function alias(s) { return own(GONE, s) ? GONE[s] : s; }

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뉴스 %</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --fg:#e6e9ee; --muted:#8a93a3; --hike:#ff9f68; --hold:#8a93a3; --cut:#5ec8f2; --gd:#3ddc84; --bd:#ff6b6b; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif; }
+  .wrap { padding:12px 12px 40px; max-width:1100px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px; }
+  h1 { font-size:18px; margin:0; } .date { color:var(--muted); font-size:12px; }
+  .nav { display:flex; flex-wrap:wrap; gap:4px; } .nav a { font-size:12px; padding:5px 10px; border-radius:6px; color:var(--muted); text-decoration:none; border:1px solid transparent; } .nav a.cur { color:var(--fg); border-color:var(--line); background:var(--panel); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; margin-bottom:14px; overflow:hidden; }
+  .panel h2 { margin:0; padding:10px 14px; font-size:14px; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; border-bottom:1px solid var(--line); } .panel h2 .desc { color:var(--muted); font-weight:400; font-size:12px; }
+  .body { padding:14px; font-size:13.5px; line-height:1.7; }
+  .note { color:var(--muted); font-size:12px; line-height:1.65; }
+  .rk { font-size:13px; color:var(--muted); } .rv { font-size:54px; font-weight:900; line-height:1.1; color:var(--hike); font-variant-numeric:tabular-nums; } .rv small { font-size:22px; }
+  .mixbar { display:flex; height:14px; border-radius:7px; overflow:hidden; background:var(--line); margin:10px 0 8px; } .mixbar i { height:100%; }
+  .leg { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; } .leg b { font-variant-numeric:tabular-nums; }
+  table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; margin-top:12px; } th,td { padding:7px 6px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; } th { color:var(--muted); font-weight:500; } th:first-child,td:first-child { text-align:left; } tr.sum td { font-weight:800; border-bottom:0; }
+  .fl { display:block; width:100%; font:inherit; color:inherit; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:12px 14px; cursor:pointer; } .fl:last-child { border-bottom:0; } .fl.sel { background:rgba(127,160,200,.13); } .fl:focus-visible { outline:2px solid var(--cut); outline-offset:-2px; }
+  .fl .r1 { display:flex; align-items:baseline; gap:8px; } .fl .nm { font-size:15px; font-weight:700; } .fl .pc { margin-left:auto; font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; } .fl .pc small { font-size:12px; font-weight:600; } .fl .wd { font-size:13px; font-weight:700; }
+  .gb { display:flex; gap:2px; height:8px; margin:7px 0 5px; } .gb i { height:100%; border-radius:4px; } .fl .ct { font-size:12px; color:var(--muted); }
+  .gd { color:var(--gd); } .bd { color:var(--bd); } .mu { color:var(--muted); }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; padding:10px 14px 2px; } .seg button { font:inherit; font-size:13px; padding:6px 13px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; } .seg button.on { color:#0f1216; background:#9ad0f5; border-color:#9ad0f5; font-weight:700; }
+  .nl a { display:grid; grid-template-columns:44px 1fr; gap:10px; padding:10px 14px; border-bottom:1px solid var(--line); color:var(--fg); text-decoration:none; font-size:14px; line-height:1.5; } .nl a b { font-size:12.5px; padding-top:2px; } .nl a span { min-width:0; overflow-wrap:anywhere; } .nl small { display:block; color:var(--muted); font-size:12px; }
+  .btn { font:inherit; font-size:13px; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+  .err { color:var(--bd); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="ndx.html">NDX</a><a href="mstr.html">MSTR</a><a href="disp.html">이격도</a><a href="tax.html">절세</a><a href="realty.html">부동산</a><a href="btc.html">BTC</a><a href="fg.html">공탐</a><a href="fedwatch.html">FedWatch</a><a href="news.html" class="cur">뉴스</a><details class="more"><summary>기타 ▾</summary><div><a href="cfg.html">가상자산 공탐</a><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
+    <span style="flex-basis:100%;height:0"></span>
+    <h1>뉴스 %</h1>
+    <span class="date" id="upd"></span>
+  </header>
+
+  <div class="panel">
+    <h2>다음 금리 결정 <span class="desc" id="rd"></span></h2>
+    <div class="body" id="rate"><div class="note">불러오는 중…</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>분야별 뉴스 분위기 <span class="desc">최근 이틀 기사 · 누르면 아래에 근거 기사</span></h2>
+    <div id="fields"></div>
+  </div>
+
+  <div class="panel">
+    <h2>근거 기사 <span class="desc" id="nd"></span></h2>
+    <div class="seg" id="seg"></div>
+    <div class="nl" id="nl"></div>
+    <div class="body" style="padding-top:10px"><button class="btn" id="more" type="button">더보기</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>어떻게 구하나</h2>
+    <div class="body note">
+      <div><b>금리</b>: FedWatch 화면의 선물 계산값에 연준 기사 제목의 인상·동결·인하 비율을 최대 20%까지 섞습니다. 방향이 읽히는 소식이 10가지보다 적으면 그만큼 덜 섞습니다. 확률 숫자를 옮겨 적은 기사는 두 번 세는 셈이라 뺍니다. 선물 값은 실제 돈이 걸린 가격이므로 둘이 다르면 선물 쪽을 더 믿으세요.</div>
+      <div style="margin-top:8px"><b>분야별</b>: 호재 제목 ÷ (호재 + 악재). 같은 사건은 하나로 묶되 여러 매체가 다루면 조금 더 치고, 하루 지날 때마다 무게를 절반으로 줄입니다. 집값은 오른다는 기사와 내린다는 기사의 비율입니다.</div>
+      <div style="margin-top:8px"><b>주의</b>: 이미 나온 소식의 분위기이지 앞으로 오를 확률이 아닙니다. 이 %로 사고팔았을 때의 성적은 검증하지 않았습니다. 제목의 낱말로 자동 분류하므로 잘못 읽는 기사도 있습니다. 15분마다 다시 계산합니다.</div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago = t => { const m = Math.max(0, (Date.now()-new Date(t))/6e4); return m < 60 ? Math.round(m)+'분 전' : m < 1440 ? Math.round(m/60)+'시간 전' : Math.round(m/1440)+'일 전'; };
+const f1 = v => v == null ? '—' : (+v).toFixed(1)+'%';
+const K = [['hike','인상'],['hold','동결'],['cut','인하']];
+const word = (p, h) => p == null ? '기사 부족' : p >= 60 ? (h ? '오름 우세' : '호재 우세') : p <= 40 ? (h ? '내림 우세' : '악재 우세') : '팽팽';
+const cls = p => p == null ? 'mu' : p >= 60 ? 'gd' : p <= 40 ? 'bd' : 'mu';
+let D = null, CUR = 'us', N = 8;
+function past(fn){            // 하루 전(±6시간) 기록
+  const T = Date.now()-864e5; let b = null;
+  for(const h of D.hist || []){ const d = Math.abs(new Date(h.t)-T); if(d < 6*36e5 && fn(h) != null && (!b || d < b[0])) b = [d, fn(h)]; }
+  return b ? b[1] : null;
+}
+const chg = (now, was, d) => now == null || was == null ? '' : ` · 하루 전보다 ${now-was > 0 ? '+' : now-was < 0 ? '−' : ''}${Math.abs(now-was).toFixed(d)}%p`;
+function draw(){
+  if(!D){ $('#rate').innerHTML = '<div class="err">자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
+  const late = Date.now()-new Date(D.updated) > 3*36e5;
+  $('#upd').innerHTML = ago(D.updated)+' 계산'+(late ? ' <span class="err">(갱신 지연)</span>' : '');
+  const r = D.rate;
+  if(r){
+    const [y,m,d] = r.date.split('-'); $('#rd').textContent = `${+m}월 ${+d}일 FOMC`;
+    const L = K.map(([k,n]) => [k,n,r.mix[k]]).sort((a,b) => b[2]-a[2])[0];
+    $('#rate').innerHTML = `<div class="rk">선물 + 뉴스 종합 · 금리 ${L[1]}</div><div class="rv" style="color:var(--${L[0]})">${L[2].toFixed(1)}<small>%</small></div>
+      <div class="mixbar">${K.map(([k]) => `<i style="width:${r.mix[k]}%;background:var(--${k})"></i>`).join('')}</div>
+      <div class="leg">${K.map(([k,n]) => `<span>${n} <b style="color:var(--${k})">${f1(r.mix[k])}</b></span>`).join('')}</div>
+      <table><tr><th></th>${K.map(x => `<th>${x[1]}</th>`).join('')}<th>비중</th></tr>
+      <tr><td>FedWatch(선물)</td>${K.map(([k]) => `<td>${f1(r.fut[k])}</td>`).join('')}<td>${Math.round(100-r.w*100)}%</td></tr>
+      <tr><td>뉴스 제목 ${r.n}건</td>${K.map(([k]) => `<td>${f1(r.news[k])}</td>`).join('')}<td>${Math.round(r.w*100)}%</td></tr>
+      <tr class="sum"><td>종합</td>${K.map(([k]) => `<td>${f1(r.mix[k])}</td>`).join('')}<td></td></tr></table>
+      <div class="note" style="margin-top:8px">금리 인상은 보통 주식·코인에 부담입니다${chg(r.mix.hike, past(h => h.d === r.date ? h.r : null), 1).replace(' · ', '. 인상 %는 ')}.</div>`;
+  } else $('#rate').innerHTML = '<div class="note">선물 값을 아직 받지 못했습니다.</div>';
+  $('#fields').innerHTML = D.fields.map(f => { const h = f.k === 'home', p = f.pct;
+    return `<button type="button" class="fl ${CUR === f.k ? 'sel' : ''}" data-k="${f.k}"><div class="r1"><span class="nm">${f.name}</span><span class="wd ${cls(p)}">${word(p,h)}</span><span class="pc ${cls(p)}">${p == null ? '—' : `<small>${h ? '오름' : '호재'}</small> ${p}%`}</span></div>
+      ${p == null ? '' : `<div class="gb"><i style="width:${p}%;background:var(--gd)"></i><i style="width:${100-p}%;background:var(--bd)"></i></div>`}
+      <div class="ct">${h ? '오름' : '호재'} ${f.good} · ${h ? '내림' : '악재'} ${f.bad} · 중립 ${f.flat}${chg(p, past(x => x.f && x.f[f.k]), 0)}</div></button>`; }).join('');
+  list();
+}
+function list(){
+  const tabs = [...D.fields.map(f => [f.k, f.name]), ...(D.rate ? [['rate','금리']] : [])];
+  $('#seg').innerHTML = tabs.map(([k,n]) => `<button type="button" data-k="${k}" class="${k === CUR ? 'on' : ''}">${n}</button>`).join('');
+  const ev = CUR === 'rate' ? D.rate.ev : (D.fields.find(f => f.k === CUR) || D.fields[0]).ev, h = CUR === 'home';
+  const lab = e => CUR === 'rate' ? `<b style="color:var(--${e.lab})">${K.find(x => x[0] === e.lab)[1]}</b>` : e.lab > 0 ? `<b class="gd">${h ? '오름' : '호재'}</b>` : e.lab < 0 ? `<b class="bd">${h ? '내림' : '악재'}</b>` : '<b class="mu">중립</b>';
+  $('#nd').textContent = '영향이 큰 순서 · 누르면 원문';
+  $('#nl').innerHTML = ev.slice(0,N).map(e => `<a href="${esc(e.link)}" target="_blank" rel="noopener">${lab(e)}<span>${esc(e.t)}<small>${esc(e.src)}${e.n > 1 ? ` 외 ${e.n-1}곳` : ''} · ${ago(e.ts)}</small></span></a>`).join('') || '<div class="note" style="padding:12px 14px">최근 이틀 기사가 없습니다.</div>';
+  $('#more').style.display = N >= ev.length ? 'none' : '';
+}
+const pick = k => { CUR = k; N = 8; document.querySelectorAll('.fl').forEach(b => b.classList.toggle('sel', b.dataset.k === k)); list(); };
+$('#fields').addEventListener('click', e => { const b = e.target.closest('.fl'); if(b) pick(b.dataset.k); });
+$('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if(b) pick(b.dataset.k); });
+$('#more').addEventListener('click', () => { N += 10; list(); });
+async function load(){ const j = await fetch('news_pct.json?'+Math.floor(Date.now()/3e5)).then(r => r.ok ? r.json() : null).catch(() => null); if(j) D = j; draw(); }
+load(); setInterval(load, 5*60*1000);
+</script>
+</body>
+</html>
