@@ -231,7 +231,7 @@
   /* ───────── 4. 화면 목록·주소 ───────── */
   var G = [['stk', '종목'], ['sig', '신호'], ['mood', '심리'], ['more', '더보기']];
   var P = [['analysis', 'TQQQ', 'stk'], ['soxl', 'SOXL', 'stk'], ['ndx', 'NDX', 'stk'], ['mstr', 'MSTR', 'stk'], ['btc', 'BTC', 'stk'], ['disp', '이격도', 'stk'], ['tax', '절세', 'stk'], ['realty', '부동산', 'stk'],
-    ['spband', 'S&P 반반형 진입탈출선', 'sig'], ['vol', '변동성형', 'sig'],
+    ['vol', '변동성형', 'sig'],
     ['fedwatch', 'FedWatch', 'mood'], ['news', '뉴스', 'mood'], ['fg', '공탐', 'mood'],
     ['cfg', '가상자산 공탐', 'more'], ['banban', '반반형', 'more'], ['simple', '간단지표', 'more'], ['board', 'TQQQ 신호판', 'more'], ['limits', '매매법 한계', 'more'], ['quotes', '명언', 'more']];
   var HOME = 'analysis', by = {}; P.forEach(function (p) { by[p[0]] = p; });
@@ -324,7 +324,7 @@
   function compose(R, prev) {
     var it = [], keep = {}, tq = R.tq, add = function (k, s, pair, dec) { if (pair) it.push({ k: k, s: s, p: pair[0], c: pct(pair[0], pair[1]), d: dec }); else if (keep[k]) it.push(keep[k]); };
     if (prev && prev.items) prev.items.forEach(function (i) { keep[i.k] = i; });
-    add('S&P 500', 'spband', tq && tq.spx && lastTwo(tq.spx.chart && tq.spx.chart.idx), 2);
+    add('S&P 500', 'vol', tq && tq.spx && lastTwo(tq.spx.chart && tq.spx.chart.idx), 2);
     add('QQQ', 'ndx', tq && tq.qqq && lastTwo(tq.qqq.chart && tq.qqq.chart.idx), 2);
     add('TQQQ', 'analysis', tq && tq.spx && lastTwo(tq.spx.chart && tq.spx.chart.tq), 2);
     add('SOXL', 'soxl', daily(R.so, 'SOXL_1d'), 2); add('MSTR', 'mstr', daily(R.ms, 'MSTR_1d'), 2); add('BTC', 'btc', daily(R.bt, 'BTC_1d'), 0);

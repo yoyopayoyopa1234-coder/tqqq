@@ -21,7 +21,7 @@
   /* ───────── 1. 화면 목록과 묶음 ───────── */
   var GROUPS = [{ id: 'stk', t: '종목' }, { id: 'sig', t: '신호' }, { id: 'mood', t: '심리' }, { id: 'more', t: '더보기' }];
   // [주소, 이름, 묶음, 이 화면의 색] — 이름·순서는 원래 화면의 메뉴를 읽어 그때그때 맞춘다
-  var DEF = [['spband', 'S&P 반반형 진입탈출선', 'sig', '#4fe0c8'], ['vol', '변동성형', 'sig', '#ffd24a'], ['soxl', 'SOXL', 'stk', '#4fb8ff'], ['analysis', 'TQQQ', 'stk', '#ffc94d'], ['ndx', 'NDX', 'stk', '#7fa8ff'], ['mstr', 'MSTR', 'stk', '#ff9a3d'],
+  var DEF = [['vol', '변동성형', 'sig', '#ffd24a'], ['soxl', 'SOXL', 'stk', '#4fb8ff'], ['analysis', 'TQQQ', 'stk', '#ffc94d'], ['ndx', 'NDX', 'stk', '#7fa8ff'], ['mstr', 'MSTR', 'stk', '#ff9a3d'],
     ['disp', '이격도', 'stk', '#ff7fb0'], ['btc', 'BTC', 'stk', '#ffb02e'], ['fg', '공탐', 'mood', '#9dff7a'], ['cfg', '가상자산 공탐', 'more', '#ffd24a'], ['fedwatch', 'FedWatch', 'mood', '#ff9a2e'], ['news', '뉴스', 'mood', '#7ff0ff'],
     ['banban', '반반형', 'more', '#8df0a0'], ['simple', '간단지표', 'more', '#ffd24a'], ['board', 'TQQQ 신호판', 'more', '#d59bff'], ['limits', '매매법 한계', 'more', '#ff8fa3'], ['quotes', '명언', 'more', '#ffe08a'], ['tax', '절세', 'stk', '#5fd8ff'], ['realty', '부동산', 'stk', '#ffa97a']];
   var META = {}; DEF.forEach(function (p) { META[p[0]] = { g: p[2], c: p[3] }; });
@@ -32,6 +32,7 @@
   function page(s) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].s === s) return PAGES[i]; return null; }
   function idx(s) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].s === s) return i; return -1; }
   var savedNav = lget('sw-nav-v1');
+  savedNav = savedNav && savedNav.filter(function (p) { return p[0] !== 'spband'; });   // 없앤 화면
   setPages(savedNav && savedNav.length ? savedNav : DEF.map(function (p) { return [p[0], p[1]]; }));
   var lastOf = lget('sw-last-v1') || {};
   function accOf(s) { var p = page(alias(s)); return p ? p.c : '#ffcf5a'; }
@@ -424,7 +425,7 @@
   function compose(R) {                                   // R = 받은 자료 묶음. 없는 것은 그 칸만 빠진다
     var items = [], S = {}, ts = 0, sc = R.sc && R.sc.data, tq = R.tq, cf = R.cf; [R.tq, R.cf, R.so, R.ms, R.bt].forEach(function (d) { ts = Math.max(ts, stamp(d)); }); if (R.sc && R.sc.at) ts = Math.max(ts, Date.parse(R.sc.at) || 0);
     var live = !!(sc && sc.bar_final === false);
-    if (tq && tq.spx) items.push(chartItem('S&P500', 'spband', tq.spx.chart, 'idx', S)); if (tq && tq.qqq) items.push(chartItem('QQQ', 'qqq', tq.qqq.chart, 'idx', S)); if (tq && tq.spx) items.push(chartItem('TQQQ', 'analysis', tq.spx.chart, 'tq', S));
+    if (tq && tq.spx) items.push(chartItem('S&P500', 'vol', tq.spx.chart, 'idx', S)); if (tq && tq.qqq) items.push(chartItem('QQQ', 'qqq', tq.qqq.chart, 'idx', S)); if (tq && tq.spx) items.push(chartItem('TQQQ', 'analysis', tq.spx.chart, 'tq', S));
     items.push(daily('SOXL', 'soxl', R.so, 'SOXL_1d', S), daily('MSTR', 'mstr', R.ms, 'MSTR_1d', S), daily('BTC', 'btc', R.bt, 'BTC_1d', S));
     var fg = tq && tq.fg; if (fg && fg.score != null) { var z = zone5(fg.score, 25, 45, 55, 75); items.push({ k: '공탐', v: +fg.score.toFixed(0), z: z, slug: 'fg' }); }                      // fg.html 과 같은 값·같은 기준
     if (cf && cf.v && cf.v.length) { var v = cf.now && cf.now.v != null ? cf.now.v : cf.v[cf.v.length - 1]; items.push({ k: '가상자산 공탐', v: v, z: zone5(v, 20, 40, 60, 80), slug: 'cfg' }); S.CFG = series(cf.v, cf.d); }   // cfg.html 과 같은 값·같은 기준

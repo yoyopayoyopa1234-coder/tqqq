@@ -261,13 +261,13 @@ html.fe:not([data-page="fedwatch"]) .dn, html.fe:not([data-page="fedwatch"]) .ho
 .fe[data-page="fedwatch"] .blkw a:first-child { border-color:transparent; color:#1a1030; background:var(--foil) 0 0/200% 100%; box-shadow:0 0 20px -4px rgba(255,209,102,.8); }
 .fe[data-page="fedwatch"] .blkw a:first-child i { color:#3a2a5e; }
 
-/* ══════════ S&P 반반형 진입탈출선 · 반반형 ══════════ */
+/* ══════════ 변동성형 · 반반형 ══════════ */
 /* 진입탈출선의 큰 상자는 지금 상태의 색(--hc: 투자 중 초록 / 대기 빨강 …)을 유리에 그대로 물들인다 */
-.fe[data-page="spband"] .fe-show { box-shadow:0 26px 60px -34px #000, 0 0 60px -20px var(--hc), 0 0 34px -18px var(--gold); }
-.fe[data-page="spband"] .fe-show::after { background:radial-gradient(120% 120% at 0% 0%,var(--hg2),transparent 58%), radial-gradient(100% 90% at 100% 100%,var(--hg),transparent 62%), linear-gradient(180deg,#170f3a,#0a0620); opacity:1; }
-.fe[data-page="spband"] .fe-show .big { font-size:40px; }
-.fe[data-page="spband"] .days b { font-family:var(--disp); font-weight:400; font-size:24px; }
-.fe[data-page="spband"] .gauge { height:16px; border-radius:8px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
+.fe[data-page="vol"] .fe-show { box-shadow:0 26px 60px -34px #000, 0 0 60px -20px var(--hc), 0 0 34px -18px var(--gold); }
+.fe[data-page="vol"] .fe-show::after { background:radial-gradient(120% 120% at 0% 0%,var(--hg2),transparent 58%), radial-gradient(100% 90% at 100% 100%,var(--hg),transparent 62%), linear-gradient(180deg,#170f3a,#0a0620); opacity:1; }
+.fe[data-page="vol"] .fe-show .big { font-size:40px; }
+.fe[data-page="vol"] .days b { font-family:var(--disp); font-weight:400; font-size:24px; }
+.fe[data-page="vol"] .gauge { height:16px; border-radius:8px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
 .fe[data-page="banban"] .now.fe-show .big { font-size:34px; }
 .fe .rb { border-radius:14px; } .fe .rb .cd .n { font-family:var(--disp); font-weight:400; }
 

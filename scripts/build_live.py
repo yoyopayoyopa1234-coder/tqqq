@@ -117,10 +117,10 @@ def ticker():
     t40 = load("tq40.json")
     if t40 and t40.get("bar_date"):
         mm, dd = t40["bar_date"][5:7], t40["bar_date"][8:10]
-        items.append({"plate": f"{int(mm)}/{int(dd)} " + ("종가" if t40.get("bar_final") else "장중"), "href": "spband.html"})
+        items.append({"plate": f"{int(mm)}/{int(dd)} " + ("종가" if t40.get("bar_final") else "장중"), "href": "board.html"})
         sp = t40.get("spx") or []
         if len(sp) >= 2 and sp[-1] and sp[-2]:
-            items.append({"k": "S&P500", "p": round(sp[-1], 2), "c": round((sp[-1] / sp[-2] - 1) * 100, 2), "href": "spband.html"})
+            items.append({"k": "S&P500", "p": round(sp[-1], 2), "c": round((sp[-1] / sp[-2] - 1) * 100, 2), "href": "board.html"})
         if t40.get("ts"):
             stamps.append(float(t40["ts"]))
     tq = load("tqqq_data.json")

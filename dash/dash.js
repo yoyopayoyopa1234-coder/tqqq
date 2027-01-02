@@ -16,7 +16,7 @@
   /* ───────── 1. 화면 목록과 묶음 ───────── */
   var GROUPS = [{ id: 'stk', t: '종목' }, { id: 'sig', t: '신호' }, { id: 'mood', t: '심리' }, { id: 'more', t: '더보기' }];
   // [주소, 이름, 묶음, 색상(도)] — 이름·순서는 원래 화면의 메뉴를 읽어 그때그때 맞춘다. 색상은 오름(초록)·내림(빨강)과 헷갈리지 않는 범위에서 고름
-  var DEF = [['spband', 'S&P 반반형 진입탈출선', 'sig', 228], ['vol', '변동성형', 'sig', 46], ['soxl', 'SOXL', 'stk', 205], ['analysis', 'TQQQ', 'stk', 292], ['ndx', 'NDX', 'stk', 240], ['mstr', 'MSTR', 'stk', 52],
+  var DEF = [['vol', '변동성형', 'sig', 46], ['soxl', 'SOXL', 'stk', 205], ['analysis', 'TQQQ', 'stk', 292], ['ndx', 'NDX', 'stk', 240], ['mstr', 'MSTR', 'stk', 52],
     ['disp', '이격도', 'stk', 328], ['btc', 'BTC', 'stk', 84], ['fg', '공탐', 'mood', 350], ['cfg', '가상자산 공탐', 'more', 62], ['fedwatch', 'FedWatch', 'mood', 212], ['news', '뉴스', 'mood', 180],
     ['banban', '반반형', 'more', 98], ['simple', '간단지표', 'more', 72], ['board', 'TQQQ 신호판', 'more', 305], ['limits', '매매법 한계', 'more', 340], ['quotes', '명언', 'more', 275], ['tax', '절세', 'stk', 195], ['realty', '부동산', 'stk', 28]];
   var META = {}; DEF.forEach(function (p) { META[p[0]] = { g: p[2], h: p[3] }; });
@@ -29,6 +29,7 @@
   function page(s) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].s === s) return PAGES[i]; return null; }
   function idx(s) { for (var i = 0; i < PAGES.length; i++) if (PAGES[i].s === s) return i; return -1; }
   var savedNav = lget('da-nav-v1');
+  savedNav = savedNav && savedNav.filter(function (p) { return p[0] !== 'spband'; });   // 없앤 화면
   setPages(savedNav && savedNav.length ? savedNav : DEF.map(function (p) { return [p[0], p[1]]; }));
   var lastOf = lget('da-last-v1') || {};
 
@@ -643,7 +644,7 @@
     [R.tq, R.cf, R.so, R.ms, R.bt].forEach(function (d) { ts = Math.max(ts, stamp(d)); });
     if (R.sc && R.sc.at) ts = Math.max(ts, Date.parse(R.sc.at) || 0);
     var date = (tq && tq.spx && tq.spx.date) || (sc && sc.date), dl = date ? (+date.slice(5, 7)) + '/' + (+date.slice(8, 10)) + ' ' + (sc && sc.bar_final === false ? '장중' : '종가') : '';
-    if (tq && tq.spx) items.push(chartItem('S&P500', 'spband', tq.spx.chart, 'idx', S));
+    if (tq && tq.spx) items.push(chartItem('S&P500', 'vol', tq.spx.chart, 'idx', S));
     if (tq && tq.qqq) items.push(chartItem('QQQ', 'qqq', tq.qqq.chart, 'idx', S));
     if (tq && tq.spx) items.push(chartItem('TQQQ', 'analysis', tq.spx.chart, 'tq', S));
     items.push(daily('SOXL', 'soxl', R.so, 'SOXL_1d', 126, S), daily('MSTR', 'mstr', R.ms, 'MSTR_1d', 126, S), daily('BTC', 'btc', R.bt, 'BTC_1d', 182, S));

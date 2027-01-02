@@ -102,8 +102,8 @@
     [S.tq, S.cf, S.so, S.ms, S.bt].forEach(function (d) { ts = Math.max(ts, stamp(d)); });
     if (S.sc && S.sc.at) ts = Math.max(ts, Date.parse(S.sc.at) || 0);
     var date = (sc && sc.date) || (tq && tq.spx && tq.spx.date);
-    if (date) items.push({ plate: (+date.slice(5, 7)) + '/' + (+date.slice(8, 10)) + ' ' + (sc && sc.bar_final === false ? '장중' : '종가'), href: 'spband.html' });
-    if (tq && tq.spx) items.push(chartItem('S&P500', 'spband.html', tq.spx.chart, 'idx'));
+    if (date) items.push({ plate: (+date.slice(5, 7)) + '/' + (+date.slice(8, 10)) + ' ' + (sc && sc.bar_final === false ? '장중' : '종가'), href: 'board.html' });
+    if (tq && tq.spx) items.push(chartItem('S&P500', 'board.html', tq.spx.chart, 'idx'));
     if (tq && tq.qqq) items.push(chartItem('QQQ', 'ndx.html', tq.qqq.chart, 'idx'));   // QQQ 화면은 없앴다 → 같은 지수를 다루는 NDX 화면으로
     if (tq && tq.spx) items.push(chartItem('TQQQ', 'analysis.html', tq.spx.chart, 'tq'));
     items.push(daily('SOXL', 'soxl.html', S.so, 'SOXL_1d'), daily('MSTR', 'mstr.html', S.ms, 'MSTR_1d'), daily('BTC', 'btc.html', S.bt, 'BTC_1d'));
