@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>변동성형</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --fg:#e6e9ee; --muted:#8a93a3; --accent:#f0b429; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif; }
+  .wrap { padding:12px 12px 40px; max-width:1650px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px; }
+  h1 { font-size:18px; margin:0; }
+  .date { color:var(--muted); font-size:12px; }
+  .btn { font:inherit; font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; text-decoration:none; }
+  .right { margin-left:auto; display:flex; gap:6px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; overflow:hidden; }
+  .panel h2 { margin:0; padding:9px 12px; font-size:14px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; border-bottom:1px solid var(--line); }
+  .panel h2 .desc { color:var(--muted); font-weight:400; font-size:12px; }
+  .panel h2 .tools { margin-left:auto; display:flex; gap:4px; align-items:center; font-weight:400; font-size:12px; color:var(--muted); }
+  .sum { padding:8px 12px; font-size:13px; font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); line-height:1.6; }
+  .sum b { font-weight:600; }
+  .up { color:#089981; } .dn { color:#f23645; } .on { color:#5ad445; font-weight:600; } .hot { color:#f23645; font-weight:600; }
+  .plot { width:100%; }
+  .status { font-size:12px; color:var(--muted); padding:6px 2px; line-height:1.6; }
+  .err { color:#f23645; }
+  .note { color:var(--muted); font-size:11px; }
+  input[type=range] { width:90px; vertical-align:middle; }
+  .al { display:grid; gap:4px; }
+  .al .row { display:flex; gap:8px; align-items:baseline; }
+  .al .ok { color:#5ad445; } .al .no { color:#5d6675; } .al .wr { color:#f0a030; }
+  .al .v { color:var(--muted); font-size:12px; margin-left:auto; text-align:right; }
+  .stage { display:inline-block; padding:1px 9px; border-radius:999px; font-weight:700; font-size:12px; margin-right:6px; }
+  .s-투매 { background:rgba(90,212,69,.15); color:#8be37a; } .s-회복 { background:rgba(90,212,69,.22); color:#a6f095; }
+  .s-전환 { background:rgba(41,98,255,.2); color:#8fb0ff; } .s-과열 { background:rgba(242,54,69,.18); color:#ff8a8d; } .s-관망 { background:rgba(139,148,162,.18); color:#c9cfd8; }
+  .nav { display:flex; flex-wrap:wrap; gap:4px; } .nav a { font-size:12px; padding:5px 10px; border-radius:6px; color:var(--muted); text-decoration:none; border:1px solid transparent; } .nav a.cur { color:var(--fg); border-color:var(--line); background:var(--panel); }
+  #plot-d { height:720px; } #plot-b, #plot-btc { height:560px; } #plot-c { height:920px; }
+  @media (max-width:599px){ #plot-d { height:600px; } #plot-b, #plot-btc { height:460px; } #plot-c { height:780px; } }
+  /* 휴대폰: 그래프를 화면의 3배 너비로 — 옆으로 밀어서 봄 */
+  @media (max-width:599px){ .plotbox { overflow-x:auto; -webkit-overflow-scrolling:touch; } .plotbox .plot { width:300%; } }
+
+  #plot-e { height:620px; } @media (max-width:599px){ #plot-e { height:520px; } }
+  table.t { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  table.t th, table.t td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  table.t th:first-child, table.t td:first-child { text-align:left; } table.t th { color:var(--muted); font-weight:500; }
+  table.t tr.me td { color:var(--accent); font-weight:700; } .tw { overflow-x:auto; padding:0 4px; }
+  .sig { font-size:22px; font-weight:800; } .rl { padding:10px 12px; font-size:13px; line-height:1.75; }
+
+  .body { padding:12px; display:flex; flex-direction:column; gap:12px; font-size:13.5px; line-height:1.6; }
+  .hero { position:relative; margin-bottom:14px; border-radius:14px; padding:16px; border:1px solid var(--hc); background:radial-gradient(120% 140% at 0% 0%, var(--hg), transparent 60%), var(--panel); overflow:hidden; }
+  .hero .row1 { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--hc); }
+  .live i { width:9px; height:9px; border-radius:50%; background:var(--hc); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 var(--hg2)} 70%{box-shadow:0 0 0 10px rgba(0,0,0,0)} 100%{box-shadow:0 0 0 0 rgba(0,0,0,0)} }
+  .big { font-size:34px; font-weight:900; letter-spacing:.5px; color:var(--hc); text-shadow:0 0 18px var(--hg2); animation:glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 0%,100%{ text-shadow:0 0 8px var(--hg2);} 50%{ text-shadow:0 0 26px var(--hg2);} }
+  .days { font-size:13px; color:#c9cfd8; } .days b { font-size:20px; color:#fff; font-variant-numeric:tabular-nums; }
+  .action { margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(240,180,41,.08); border:1px solid rgba(240,180,41,.28); font-size:13.5px; line-height:1.65; } .action b { color:var(--accent); }
+  .gauge { position:relative; height:14px; border-radius:7px; margin:34px 4px 30px; background:linear-gradient(90deg, rgba(242,54,69,.45) 0 var(--lo), rgba(138,147,163,.25) var(--lo) var(--up), rgba(90,212,69,.45) var(--up) 100%); }
+  .gauge .pin { position:absolute; top:-26px; transform:translateX(-50%); text-align:center; font-size:11px; white-space:nowrap; transition:left 1.4s cubic-bezier(.2,.9,.2,1); }
+  .gauge .pin b { display:block; font-size:12px; color:#fff; }
+  .gauge .pin::after { content:''; display:block; margin:1px auto 0; width:3px; height:24px; background:#fff; border-radius:2px; box-shadow:0 0 10px #fff; }
+  .gauge .tk { position:absolute; top:18px; transform:translateX(-50%); font-size:10.5px; color:var(--muted); white-space:nowrap; text-align:center; }
+  .gauge .ln { position:absolute; top:-3px; width:2px; height:20px; background:var(--c); transform:translateX(-50%); }
+  .kv4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } @media (max-width:640px){ .kv4 { grid-template-columns:repeat(2,1fr); } }
+  .kv4 > div { border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:rgba(255,255,255,.02); } .kv4 .l { font-size:11px; color:var(--muted); } .kv4 .v { font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; } .kv4 .s { font-size:11.5px; color:#c9cfd8; }
+  #plot-s { height:560px; } @media (max-width:599px){ #plot-s { height:460px; } }
+  .vf { display:grid; gap:2px; } .vf .r { display:grid; grid-template-columns:22px 1fr auto; gap:8px; padding:5px 0; border-bottom:1px solid var(--line); font-size:12.5px; } .vf .ok { color:#5ad445; } .vf .no { color:#f23645; } .vf .d { color:var(--muted); font-variant-numeric:tabular-nums; text-align:right; }
+  .vhead { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; } .vbadge { font-weight:800; padding:3px 10px; border-radius:8px; }
+
+  #plot-v { height:420px; } @media (max-width:599px){ #plot-v { height:380px; } }
+  .wbar { display:flex; height:30px; border-radius:8px; overflow:hidden; margin:12px 0 0; font-size:12.5px; font-weight:800; } .wbar span { display:flex; align-items:center; justify-content:center; min-width:0; overflow:hidden; white-space:nowrap; } .wbar .q { background:#f0b429; color:#14171c; } .wbar .c { background:#3a4250; color:#e6e9ee; }
+  @media (max-width:640px){ #hero .gauge { margin-bottom:84px; } #hero .gauge .tk:nth-child(4) { top:18px; transform:translateX(-100%); text-align:right; padding-right:4px; } #hero .gauge .tk:nth-child(5) { top:48px; } #hero .gauge .tk:nth-child(6) { top:18px; transform:none; text-align:left; padding-left:4px; } }
+  .rl ul { margin:0; padding-left:18px; } .rl li { margin:4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <style>.nav .more{position:relative;display:inline-block;margin:0;font-size:12px;line-height:normal;color:inherit}.nav .more>summary::before{content:none!important}.nav .more>summary{display:inline-block;background:transparent;gap:0}.nav .more>summary{list-style:none;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted);border:1px solid transparent;user-select:none}.nav .more>summary::-webkit-details-marker{display:none}.nav .more>summary.cur,.nav .more[open]>summary{color:var(--fg);border-color:var(--line);background:var(--panel)}.nav .more>div{position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.55);animation:navdrop .18s ease-out}.nav .more>div a{white-space:nowrap}@keyframes navdrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}</style><nav class="nav"><a href="spband.html">S&amp;P 반반형 진입탈출선</a><a href="vol.html" class="cur">변동성형</a><a href="soxl.html">SOXL</a><a href="analysis.html">TQQQ</a><a href="ndx.html">NDX</a><a href="mstr.html">MSTR</a><a href="disp.html">이격도</a><a href="tax.html">절세</a><a href="realty.html">부동산</a><a href="btc.html">BTC</a><a href="fg.html">공탐</a><a href="fedwatch.html">FedWatch</a><a href="news.html">뉴스</a><details class="more"><summary>기타 ▾</summary><div><a href="cfg.html">가상자산 공탐</a><a href="banban.html">반반형</a><a href="simple.html">간단지표</a><a href="board.html">TQQQ 신호판</a><a href="limits.html">매매법 한계</a><a href="quotes.html">명언</a></div></details></nav><script>document.addEventListener("click",e=>{document.querySelectorAll(".nav .more[open]").forEach(d=>{if(!d.contains(e.target))d.removeAttribute("open");});});</script>
+    <span style="flex-basis:100%;height:0"></span>
+    <h1>변동성형</h1>
+    <span class="date" id="today"></span>
+  </header>
+
+  <div id="hero" class="hero" style="--hc:#8a93a3;--hg:rgba(138,147,163,.12);--hg2:rgba(138,147,163,.5)">불러오는 중…</div>
+
+  <div class="panel">
+    <h2>규칙<span class="desc">레버리지 없음 · QQQ와 SGOV 둘만</span></h2>
+    <div class="rl"><b>①</b> S&amp;P500 종가가 <b>200일선 +2.5%</b> 위로 마감 → 그날 종가에 들어감 (S&amp;P 반반형과 같은 신호)<br><b>②</b> 들어갈 때 QQQ 비중 = <b>20 ÷ 나스닥100 20일 변동성</b>, 최대 100%. 나머지는 SGOV<br><b>③</b> <b>매달 마지막 거래일</b> 종가에만 비중을 다시 맞춤. 그 사이엔 그대로 둠<br><b>④</b> S&amp;P500 종가가 <b>200일선 −2.5%</b> 아래로 마감 → 그날 종가에 전부 SGOV
+      <div class="tw" style="padding:0;margin-top:8px"><table class="t"><tr><th>변동성</th><td>20 이하</td><td>25</td><td>30</td><td>40</td><td>50</td></tr><tr><th>QQQ 비중</th><td>100%</td><td>80%</td><td>67%</td><td>50%</td><td>40%</td></tr></table></div>
+      <div class="note" style="margin-top:8px">변동성 = 최근 20거래일 하루 등락률의 표준편차를 1년 기준(×√252)으로 바꾼 %. 비중은 10% 단위로 반올림해도 40년 성적이 거의 같았습니다(연 13.1% · −21%).</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>나스닥 변동성과 QQQ 비중<span class="desc">최근 3년 · 노란 면 = QQQ 비중 · 파란 선 = 20일 변동성 · 점선 = 기준 20</span></h2>
+    <div class="plot" id="plot-v"></div>
+  </div>
+
+  <div class="panel">
+    <h2>최근 비중 조정<span class="desc">이 규칙대로 했다면</span></h2>
+    <div class="tw"><table class="t" id="adj"></table></div>
+  </div>
+
+  <div class="panel">
+    <h2>40년 백테스트<span class="desc" id="period"></span></h2>
+    <div class="tw"><table class="t" id="tbl"></table></div>
+    <div class="rl note">가성비 = 연복리 ÷ 최대낙폭. 과최적화는 <b>낮을수록 좋음</b>(2027-01-02 계산, 이웃 숫자로 바꿔 본 성적·전후반 차이로 매김). 2010년 이전은 배당 제외. 세금·수수료 제외.</div>
+  </div>
+
+  <div class="panel">
+    <h2>큰 하락장마다 최대낙폭</h2>
+    <div class="tw"><table class="t" id="crisis"></table></div>
+  </div>
+
+  <div class="panel">
+    <h2>계좌 곡선<span class="desc">1에서 출발 · 로그 눈금 · 아래는 고점 대비 낙폭</span></h2>
+    <div class="plotbox"><div class="plot" id="plot-e"></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>알고 쓸 약점</h2>
+    <div class="rl"><ul>
+      <li><b>나스닥 의존</b>: S&amp;P 반반형보다 연복리가 높은 건 나스닥이 S&amp;P500보다 연 3.5%p 더 오른 덕입니다. 그 차이를 없앤 모의실험에서는 연복리가 같고 낙폭만 더 깊었습니다(−30% 대 −24%).</li>
+      <li><b>변동성 규칙은 보험</b>: 2000년·2022년 낙폭을 크게 줄였지만 해외 7개 지수에서는 효과가 없었습니다.</li>
+      <li><b>낙폭은 더 깊게 잡기</b>: 과거를 섞어 만든 가상 역사 4,000개의 낙폭 가운데값은 −28%, 나쁜 5%는 −39%였습니다.</li>
+      <li><b>종가에 바로 해야 함</b>: 1987년 블랙먼데이 때 하루 늦게 팔았다면 −33%입니다. 1988년 이후로는 하루 늦어도 거의 차이가 없었습니다.</li>
+    </ul><div class="note" style="margin-top:6px">과거 계산이며 투자 자문이 아닙니다.</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>2차 검증<span class="desc">이 화면 ↔ 서버 파이썬이 따로 계산</span></h2>
+    <div class="body" id="verify">불러오는 중…</div>
+  </div>
+
+  <div class="status">데이터: Yahoo Finance(나스닥100·S&amp;P500·QQQ·SPY) · FRED 기준금리 · 15분마다 갱신</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+$('#today').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+const pc=(v,dg=1)=>(v>=0?'+':'−')+Math.abs(v).toFixed(dg)+'%';
+const TARGET=20, NV=20;
+const sma=(a,n)=>{ const o=new Array(a.length).fill(null); let s=0; for(let i=0;i<a.length;i++){ s+=a[i]; if(i>=n) s-=a[i-n]; if(i>=n-1) o[i]=s/n; } return o; };
+// 그 달의 마지막 거래일인가 (월말에 걸리는 휴장: 성금요일·메모리얼데이)
+function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,g=Math.floor((8*b+13)/25),h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),t=h+l-7*m+114; return Date.UTC(y,Math.floor(t/31)-1,t%31+1); }
+function monthEnd(s){ const t=new Date(s+'T00:00:00Z'), n=new Date(t); const shut=x=>{ const w=x.getUTCDay(); return w===0||w===6||+x===easter(x.getUTCFullYear())-2*864e5||(x.getUTCMonth()===4&&w===1&&x.getUTCDate()>24); };
+  do n.setUTCDate(n.getUTCDate()+1); while(shut(n)); return n.getUTCMonth()!==t.getUTCMonth(); }
+function nextMonthEnd(s){ const n=new Date(s+'T00:00:00Z'); for(let k=0;k<45;k++){ n.setUTCDate(n.getUTCDate()+1); const x=n.toISOString().slice(0,10), w=n.getUTCDay(); if(w!==0&&w!==6&&+n!==easter(n.getUTCFullYear())-2*864e5&&!(n.getUTCMonth()===4&&w===1&&n.getUTCDate()>24)&&monthEnd(x)) return x; } }
+function calc(J,B){
+  const d=J.d,N=d.length,nd=J.ndx,sp=J.spx, M=k=>{ const o={}; for(const r of (B&&B.adj&&B.adj[k])||[]) o[new Date(r[0]*1000).toISOString().slice(0,10)]=r[1]; return o; }, SPY=M('SPY'),QQQ=M('QQQ'), si=d.indexOf(J.start);
+  const rS=[0],rQ=[0],rC=[0],lr=[0];
+  for(let i=1;i<N;i++){ const a=d[i],b=d[i-1];
+    rS.push(SPY[a]!=null&&SPY[b]!=null?SPY[a]/SPY[b]-1:sp[i]/sp[i-1]-1); rQ.push(i>si&&QQQ[a]!=null&&QQQ[b]!=null?QQQ[a]/QQQ[b]-1:nd[i]/nd[i-1]-1);
+    rC.push((J.dff[i-1]||0)/36000*Math.round((new Date(a)-new Date(b))/864e5)); lr.push(Math.log(nd[i]/nd[i-1])); }
+  const vol=d.map((_,i)=>{ if(i<NV) return null; let m=0; for(let k=i-NV+1;k<=i;k++) m+=lr[k]; m/=NV; let s=0; for(let k=i-NV+1;k<=i;k++) s+=(lr[k]-m)**2; return Math.sqrt(s/(NV-1)*252)*100; });
+  const ma=sma(sp,200), on=[], w=[], set=[]; let o=false, x=0;
+  for(let i=0;i<N;i++){ const was=o; if(ma[i]!=null){ if(!o&&sp[i]>ma[i]*1.025) o=true; else if(o&&sp[i]<ma[i]*0.975) o=false; }
+    const last=i<N-1?d[i+1].slice(0,7)!==d[i].slice(0,7):monthEnd(d[i]); set[i]=false;
+    if(!o) x=0; else if(!was||last){ x=Math.min(1,TARGET/vol[i]); set[i]=true; } on[i]=o; w[i]=x; }
+  const a0=d.findIndex(t=>t>='1986-10-01');
+  // f(i) = [S&P 비중, QQQ 비중], r(i) = 그날 종가에 비중을 다시 맞추는가
+  const S={ v:{n:'변동성형',f:i=>[0,w[i]],me:1,of:12}, h:{n:'반반+변동성형',f:i=>on[i]?[.5,.5*w[i]]:[0,0],of:28}, b:{n:'S&P 반반형',f:i=>on[i]?[1,0]:[0,0],of:21}, q:{n:'같은 신호로 QQQ 100%',f:i=>on[i]?[0,1]:[0,0]}, sh:{n:'S&P500 계속 보유',f:()=>[1,0],hold:1}, qh:{n:'나스닥100 계속 보유',f:()=>[0,1],hold:1} };
+  for(const k in S){ const z=S[k]; let [s,q]=z.f(a0), c=1-s-q, pk=1, m=0, ent=s+q>0?1:null, win=0, n=0, wk=null, pd=d[a0]; const cv=[1],dd=[0];
+    for(let i=a0+1;i<N;i++){ s*=1+rS[i]; q*=1+rQ[i]; c*=1+rC[i]; const v=s+q+c; if(v>pk){ pk=v; pd=d[i]; } if(v/pk-1<m){ m=v/pk-1; wk=[pd,d[i]]; }
+      if(!z.hold&&(on[i]!==on[i-1]||set[i])){ const [a,b]=z.f(i); if(on[i]&&!on[i-1]) ent=v; if(!on[i]&&on[i-1]){ n++; if(v>ent) win++; ent=null; } s=v*a; q=v*b; c=v-s-q; }
+      cv.push(v); dd.push((v/pk-1)*100); }
+    const v=s+q+c, y=(new Date(d[N-1])-new Date(d[a0]))/31557600000; if(!z.hold&&ent){ n++; if(v>ent) win++; }
+    Object.assign(z,{cv,dd,c:(v**(1/y)-1)*100,m:m*100,wk,win:z.hold?null:win/n*100,num:n}); }
+  return {d,N,a0,S,on,w,set,vol,ma,sp,nd,fin:J.bar_final!==false};
+}
+function hero(R){
+  const {d,N,on,w,set,vol,ma,sp,fin}=R,i=N-1,m=ma[i],up=m*1.025,dn=m*.975,IN=on[i],f=v=>v.toLocaleString('en-US',{maximumFractionDigits:0}); let last=i; while(last>0&&on[last-1]===IN) last--; let sd=i; while(sd>0&&!set[sd]) sd--;
+  const now=Math.min(1,TARGET/vol[i])*100, W=IN?w[i]*100:0, C=IN?['#5ad445','rgba(90,212,69,.14)','rgba(90,212,69,.55)']:['#f23645','rgba(242,54,69,.13)','rgba(242,54,69,.55)'], el=$('#hero'); ['--hc','--hg','--hg2'].forEach((k,j)=>el.style.setProperty(k,C[j]));
+  const dist=(sp[i]/m-1)*100, P=v=>Math.max(1,Math.min(99,(v+10)/22*100)), nx=nextMonthEnd(d[i]), nd_=t=>`${+t.slice(5,7)}월 ${+t.slice(8,10)}일`, today=IN&&set[i];
+  const act=IN?(today?`<b>오늘 종가에 맞출 비중: QQQ ${W.toFixed(0)}% · SGOV ${(100-W).toFixed(0)}%.</b> ${last===i?'들어가는 날입니다.':'매달 마지막 거래일입니다.'}`:`<b>그대로 둡니다.</b> 비중은 ${nd_(nx)}(미국) 종가에 다시 맞춥니다. 오늘 변동성으로 다시 잡으면 QQQ ${now.toFixed(0)}%입니다.`)+` S&P500이 <b>${f(dn)}</b> 아래로 마감하면 전부 SGOV(${pc((dn/sp[i]-1)*100)}).`
+    :`<b>${last===i?'오늘 종가에 전부 SGOV로 옮깁니다.':'SGOV로 기다립니다.'}</b> S&P500이 <b>${f(up)}</b> 위로 마감하는 날(${pc((up/sp[i]-1)*100)}) 종가에 들어갑니다. 지금 변동성이라면 QQQ <b>${now.toFixed(0)}%</b> · SGOV ${(100-now).toFixed(0)}%입니다.`;
+  el.innerHTML=`<div class="row1"><span class="live"><i></i>${d[i]} ${fin?'종가':'장중 · 종가에 바뀔 수 있음'}</span><span class="big">${IN?`QQQ ${W.toFixed(0)}%`:'SGOV 대기'}</span><span class="days">${d[last]}부터 <b>${i-last}</b>거래일째</span></div>
+    <div class="wbar">${W>0?`<span class="q" style="width:${W}%">QQQ ${W.toFixed(0)}%</span>`:''}${W<99.5?`<span class="c" style="width:${100-W}%">SGOV ${(100-W).toFixed(0)}%</span>`:''}</div>
+    <div class="gauge" style="--lo:${P(-2.5)}%;--up:${P(2.5)}%"><span class="ln" style="left:${P(-2.5)}%;--c:#f23645"></span><span class="ln" style="left:${P(0)}%;--c:#2962ff"></span><span class="ln" style="left:${P(2.5)}%;--c:#5ad445"></span>
+      <span class="tk" style="left:${P(-2.5)}%">탈출 −2.5%<br>${f(dn)}</span><span class="tk" style="left:${P(0)}%">200일선<br>${f(m)}</span><span class="tk" style="left:${P(2.5)}%">진입 +2.5%<br>${f(up)}</span><span class="pin" style="left:${P(dist)}%"><b>${pc(dist)}</b>S&amp;P500</span></div>
+    <div class="kv4"><div><div class="l">S&amp;P500</div><div class="v">${f(sp[i])}</div><div class="s">200일선 대비 ${pc(dist,2)}</div></div>
+      <div><div class="l">나스닥 20일 변동성</div><div class="v">${vol[i].toFixed(1)}</div><div class="s">${vol[i]>TARGET?'기준 20보다 거침':'기준 20 이하'}</div></div>
+      <div><div class="l">${IN?'지금 QQQ 비중':'지금 들어간다면 QQQ'}</div><div class="v">${(IN?W:now).toFixed(0)}%</div><div class="s">${IN?nd_(d[sd])+'에 맞춘 값':'20 ÷ '+vol[i].toFixed(1)}</div></div>
+      <div><div class="l">${IN?'탈출선까지':'진입선까지'}</div><div class="v">${pc(((IN?dn:up)/sp[i]-1)*100)}</div><div class="s">${f(IN?dn:up)}</div></div></div>
+    <div class="action">${act}</div>`;
+  return {date:d[i],state:IN?'IN':'OUT',since:d[last],vol:vol[i],w:IN?W:null,now};
+}
+async function verify(R,me){
+  let V; try{ const r=await fetch('vol_check.json?'+Math.floor(Date.now()/60000)); if(!r.ok) throw 0; V=await r.json(); }catch(e){ $('#verify').innerHTML='<span class="note">검증 자료 준비 중 (다음 15분 갱신 때 생김)</span>'; return; }
+  const nr=(a,b,t)=>Math.abs(a-b)<=t, st=s=>s==='IN'?'투자 중':'SGOV 대기', v=R.S.v, rows=[['날짜',me.date,V.date,me.date===V.date],['상태',st(me.state),st(V.state),me.state===V.state],['신호 시작일',me.since,V.since,me.since===V.since],
+    ['20일 변동성',me.vol.toFixed(2),V.vol.toFixed(2),nr(me.vol,V.vol,.02)],[me.w!=null?'QQQ 비중':'들어간다면 QQQ',(me.w??me.now).toFixed(1)+'%',(V.w??V.w_now).toFixed(1)+'%',nr(me.w??me.now,V.w??V.w_now,.1)],
+    ['40년 연복리',v.c.toFixed(2)+'%',V.cagr.toFixed(2)+'%',nr(v.c,V.cagr,.02)],['40년 최대낙폭',v.m.toFixed(2)+'%',V.mdd.toFixed(2)+'%',nr(v.m,V.mdd,.02)]], ok=rows.every(r=>r[3]), mins=Math.round(Date.now()/6e4-V.ts/60);
+  $('#verify').innerHTML=`<div class="vhead"><span class="vbadge" style="background:${ok?'rgba(90,212,69,.16)':'rgba(242,54,69,.18)'};color:${ok?'#5ad445':'#f23645'}">${ok?'✓ 모두 일치':'✗ 불일치, 매매 전 확인 필요'}</span><span class="note">서버 계산 ${V.at_kst}${mins>90?' · <span class="err">갱신 지연</span>':''}</span></div>
+    <div class="tw"><table class="t"><tr><th>항목</th><th>이 화면</th><th>서버</th><th></th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td style="color:${r[3]?'#5ad445':'#f23645'};font-weight:700">${r[3]?'✓':'✗'}</td></tr>`).join('')}</table></div>`;
+}
+function render(R){
+  const {d,N,a0,S,on,w,set,vol}=R, me=hero(R); verify(R,me);
+  const ev=[]; for(let i=N-1;i>0&&ev.length<14;i--){ if(!on[i]&&on[i-1]) ev.push([i,'전부 SGOV',0,'dn']); else if(set[i]) ev.push([i,on[i-1]?'월말 조정':'들어감',w[i]*100,on[i-1]?'':'on']); }
+  $('#adj').innerHTML='<tr><th>날짜(미국)</th><th>할 일</th><th>변동성</th><th>QQQ</th><th>SGOV</th></tr>'+ev.map(([i,t,x,c])=>`<tr><td>${d[i]}</td><td class="${c}">${t}</td><td>${vol[i].toFixed(1)}</td><td>${x.toFixed(0)}%</td><td>${(100-x).toFixed(0)}%</td></tr>`).join('');
+  $('#period').textContent=`${d[a0]} ~ ${d[N-1]} · 거치식`;
+  $('#tbl').innerHTML='<tr><th>방법</th><th>연복리</th><th>최대낙폭</th><th>가성비</th><th>승률</th><th>과최적화</th></tr>'+Object.values(S).map(o=>`<tr class="${o.me?'me':''}"><td>${o.n}</td><td>${o.c.toFixed(1)}%</td><td>${o.m.toFixed(1)}%</td><td>${(o.c/-o.m).toFixed(2)}</td><td>${o.win==null?'—':o.win.toFixed(0)+'%'}</td><td>${o.of?o.of+'점':'—'}</td></tr>`).join('');
+  const C=[['1987 블랙먼데이','1987-08-01','1988-12-31'],['2000~2002 닷컴','2000-03-01','2003-03-31'],['2008 금융위기','2007-10-01','2009-06-30'],['2018 4분기','2018-09-01','2019-06-30'],['2020 코로나','2020-02-01','2020-06-30'],['2022 금리인상','2021-11-01','2023-03-31'],['2025 관세','2025-02-01','2025-06-30']], K=['v','b','sh','qh'];
+  const dip=(o,a,b)=>{ let p=0,m=0; o.cv.forEach((v,k)=>{ const t=d[a0+k]; if(t<a||t>b) return; p=Math.max(p,v); m=Math.min(m,v/p-1); }); return m*100; };
+  $('#crisis').innerHTML='<tr><th>하락장</th><th>변동성형</th><th>S&amp;P 반반형</th><th>S&amp;P 보유</th><th>나스닥 보유</th></tr>'+C.map(([n,a,b])=>`<tr><td>${n}</td>${K.map((k,j)=>`<td${j?'':' style="color:var(--accent);font-weight:700"'}>${dip(S[k],a,b).toFixed(0)}%</td>`).join('')}</tr>`).join('');
+  if(!window.Plotly) return;
+  const base={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c9cfd8',size:11},hovermode:'x unified',dragmode:window.innerWidth<600?false:'pan'}, cfg={responsive:true,displaylogo:false,displayModeBar:false}, k0=Math.max(a0,N-756), x3=d.slice(k0);
+  Plotly.react('plot-v',[{x:x3,y:w.slice(k0).map(v=>v*100),name:'QQQ 비중',mode:'lines',line:{color:'#f0b429',width:1,shape:'hv'},fill:'tozeroy',fillcolor:'rgba(240,180,41,.25)',hovertemplate:'%{y:.0f}%'},{x:x3,y:vol.slice(k0),name:'20일 변동성',mode:'lines',line:{color:'#5aa9ff',width:1.8},yaxis:'y2',hovertemplate:'%{y:.1f}'}],
+    {...base,margin:{l:8,r:44,t:26,b:28},legend:{orientation:'h',y:1.1,x:0},xaxis:{gridcolor:'#262c35'},yaxis:{domain:[0,.45],range:[0,105],side:'right',ticksuffix:'%',gridcolor:'#262c35'},yaxis2:{domain:[.52,1],side:'right',rangemode:'tozero',gridcolor:'#262c35'},shapes:[{type:'line',xref:'paper',x0:0,x1:1,yref:'y2',y0:TARGET,y1:TARGET,line:{color:'#8a93a3',width:1,dash:'dot'}}]},cfg);
+  const x=d.slice(a0), ln=(y,c,n,ax,wd)=>({x,y,name:n,mode:'lines',line:{color:c,width:wd},yaxis:ax,showlegend:ax==='y'});
+  Plotly.react('plot-e',[ln(S.sh.cv,'#8a93a3','S&P 보유','y',1.2),ln(S.b.cv,'#5aa9ff','S&P 반반형','y',1.5),ln(S.v.cv,'#f0b429','변동성형','y',2.2),ln(S.sh.dd,'#8a93a3','S&P 보유 낙폭','y2',1),ln(S.b.dd,'#5aa9ff','S&P 반반형 낙폭','y2',1.1),ln(S.v.dd,'#f0b429','변동성형 낙폭','y2',1.5)],
+    {...base,margin:{l:8,r:56,t:26,b:28},legend:{orientation:'h',y:1.07,x:0},xaxis:{gridcolor:'#262c35'},yaxis:{domain:[.32,1],type:'log',side:'right',gridcolor:'#262c35'},yaxis2:{domain:[0,.26],side:'right',ticksuffix:'%',gridcolor:'#262c35'}},cfg);
+}
+const loadScript=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+const load=()=>{ const q='?'+Math.floor(Date.now()/300000); return Promise.all([fetch('tq40.json'+q).then(r=>r.json()),fetch('bt_data.json'+q).then(r=>r.json())]); };
+(async()=>{
+  const P=load(); P.catch(()=>{});
+  try{ const [J,B]=await P, R=calc(J,B); render(R);      // 숫자부터 보여주고 그래프는 뒤에
+    for(const src of ['https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js','https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js','https://cdn.plot.ly/plotly-2.35.2.min.js']){ try{ await loadScript(src); if(window.Plotly) break; }catch(e){} }
+    render(R);
+  }catch(e){ $('#hero').innerHTML='<span class="err">자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</span>'; }
+})();
+</script>
+</body>
+</html>

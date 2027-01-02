@@ -231,7 +231,7 @@
   /* ───────── 4. 화면 목록·주소 ───────── */
   var G = [['stk', '종목'], ['sig', '신호'], ['mood', '심리'], ['more', '더보기']];
   var P = [['analysis', 'TQQQ', 'stk'], ['soxl', 'SOXL', 'stk'], ['ndx', 'NDX', 'stk'], ['mstr', 'MSTR', 'stk'], ['btc', 'BTC', 'stk'], ['disp', '이격도', 'stk'], ['tax', '절세', 'stk'], ['realty', '부동산', 'stk'],
-    ['spband', 'S&P 반반형 진입탈출선', 'sig'],
+    ['spband', 'S&P 반반형 진입탈출선', 'sig'], ['vol', '변동성형', 'sig'],
     ['fedwatch', 'FedWatch', 'mood'], ['news', '뉴스', 'mood'], ['fg', '공탐', 'mood'],
     ['cfg', '가상자산 공탐', 'more'], ['banban', '반반형', 'more'], ['simple', '간단지표', 'more'], ['board', 'TQQQ 신호판', 'more'], ['limits', '매매법 한계', 'more'], ['quotes', '명언', 'more']];
   var HOME = 'analysis', by = {}; P.forEach(function (p) { by[p[0]] = p; });
