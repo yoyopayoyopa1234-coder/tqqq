@@ -9,7 +9,7 @@
   var D = document, W = window, $ = function (s, el) { return (el || D).querySelector(s); }, $$ = function (s, el) { return Array.prototype.slice.call((el || D).querySelectorAll(s)); };
   var root = D.documentElement, THEME = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   var RM = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var PAGE_CSS = 'page.css?v=1';
+  var PAGE_CSS = 'page.css?v=2';
   function lget(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

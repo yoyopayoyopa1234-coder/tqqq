@@ -52,7 +52,7 @@ svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2;
 .mk i { width:8px; height:8px; border-radius:50%; background:var(--fill2); flex:none; }
 .mk[data-s="open"] i { background:var(--up); }
 .mk[data-s="ext"] i { background:#d99a1c; }
-.list { display:block; }
+.list { display:block; scrollbar-width:thin; scrollbar-color:var(--fill2) transparent; }
 .list a { display:flex; align-items:center; gap:12px; min-height:52px; padding:6px 20px; text-decoration:none; color:var(--ink); }
 .list a .nm { flex:1 1 auto; min-width:0; font-size:17px; line-height:1.3; font-weight:600; letter-spacing:-.02em; word-break:keep-all; overflow-wrap:anywhere; }
 .list a .q { flex:none; display:flex; align-items:baseline; gap:8px; font-variant-numeric:tabular-nums; white-space:nowrap; }
