@@ -85,6 +85,8 @@
 
   <div id="hero" class="hero" style="--hc:#8a93a3;--hg:rgba(138,147,163,.12);--hg2:rgba(138,147,163,.5)">불러오는 중…</div>
 
+  <div class="panel"><div class="rl" id="rebal"></div></div>
+
   <div class="panel">
     <h2>규칙<span class="desc">레버리지 없음 · QQQ와 SGOV 둘만</span></h2>
     <div class="rl"><b>①</b> S&amp;P500 종가가 <b>200일선 +2.5%</b> 위로 마감 → 그날 종가에 들어감 (S&amp;P 반반형과 같은 신호)<br><b>②</b> 들어갈 때 QQQ 비중 = <b>20 ÷ 나스닥100 20일 변동성</b>, 최대 100%. 나머지는 SGOV<br><b>③</b> <b>매달 마지막 거래일</b> 종가에만 비중을 다시 맞춤. 그 사이엔 그대로 둠<br><b>④</b> S&amp;P500 종가가 <b>200일선 −2.5%</b> 아래로 마감 → 그날 종가에 전부 SGOV
@@ -220,5 +222,6 @@ const load=()=>{ const q='?'+Math.floor(Date.now()/300000); return Promise.all([
   }catch(e){ $('#hero').innerHTML='<span class="err">자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</span>'; }
 })();
 </script>
+<script src="rebal.js?v=1" defer></script>
 </body>
 </html>

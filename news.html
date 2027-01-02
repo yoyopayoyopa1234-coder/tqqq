@@ -119,5 +119,6 @@ $('#more').addEventListener('click', () => { N += 10; list(); });
 async function load(){ const j = await fetch('news_pct.json?'+Math.floor(Date.now()/3e5)).then(r => r.ok ? r.json() : null).catch(() => null); if(j) D = j; draw(); }
 load(); setInterval(load, 5*60*1000);
 </script>
+<script src="rebal.js?v=1" defer></script>
 </body>
 </html>

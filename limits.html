@@ -149,4 +149,5 @@ const upd=()=>{ const k=+$('#keep').value/100; $('#keepV').textContent=Math.roun
 $('#keep').addEventListener('input',upd); upd();
 fetch('simple_check.json?'+Math.floor(Date.now()/600000)).then(r=>r.ok?r.json():null).then(C=>{ const b=C&&C.bt&&C.bt['반반형']; if(b&&b.c){ BB=b.c; upd(); } }).catch(()=>{});
 </script>
+<script src="rebal.js?v=1" defer></script>
 </body></html>

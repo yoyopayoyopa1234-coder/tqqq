@@ -320,5 +320,6 @@ const loadScript = src => new Promise((ok,no)=>{ const s=document.createElement(
 // 휴대폰: 넓힌 그래프는 최근 쪽(오른쪽 끝)부터 보이게
 (function(){ let n=0; const go=()=>{ document.querySelectorAll('.plotbox').forEach(b=>{ if(b.scrollWidth>b.clientWidth && !b.dataset.moved){ b.scrollLeft=b.scrollWidth; b.dataset.moved=1; } }); if(++n<20) setTimeout(go,500); }; setTimeout(go,800); })();
 </script>
+<script src="rebal.js?v=1" defer></script>
 </body>
 </html>

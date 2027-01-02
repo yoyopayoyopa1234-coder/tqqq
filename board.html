@@ -245,5 +245,6 @@ const SRC=['https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-
 const ls = s => new Promise((ok,no)=>{ const e=document.createElement('script'); e.src=s; e.onload=ok; e.onerror=no; document.head.appendChild(e); });
 (async()=>{ const p=load(); for(const s of SRC){ try{ await ls(s); if(window.Plotly) break; }catch(e){} } await p; if(TQ){ chart(TQ.spx,'spx'); btChart(); } })();
 </script>
+<script src="rebal.js?v=1" defer></script>
 </body>
 </html>
